@@ -1,0 +1,23 @@
+# Path prefix<TAB>owner. First match wins; specific entries precede fallback.
+# Directory prefixes end with /; other entries identify files.
+# Exactly one effective owner per path, including the project/ directory itself.
+# Shared: concept owns mission/customer/philosophy; engineer owns technical and
+# certification-basis descriptions; economics owns costs/market/benchmark economics.
+# Shared provenance follows its subject; coordinate sequential edits. Preserve
+# historical source text. The root fallback requires an explicitly assigned task.
+project/CHANGELOG.md	gate
+project/project-concept.md	concept
+project/project-baseline.md	shared
+project/project-requirements.md	shared
+project/project-state.md	shared
+project/project-data-rules.md	shared
+project/project-notes-map.md	shared
+project/project-form-and-systems.md	engineer
+project/aerodynamic-analysis-methods.md	engineer
+project/concept/	concept
+project/engineering/	engineer
+project/design/	engineer
+project/economics/	economics
+project/notes/	shared
+project/	shared
+proposals/design/	designer
