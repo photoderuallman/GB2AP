@@ -1,0 +1,78 @@
+diff --git a/project/concept/data/early-project-history.md b/project/concept/data/early-project-history.md
+new file mode 100644
+--- /dev/null
++++ b/project/concept/data/early-project-history.md
+@@ -0,0 +1,8 @@
++# Early GB2A-P project history
++
++Historical context from the [Apple Notes UI captures](../../../results/setup/apple-notes/source-captures.json). Last-modified timestamps identify the captured entries. The [project state](../../project-state.md) records the current development stage.
++
++- **Early work.** *BASIC PRINCIPLES* (capture `/24`, last modified 1 January 2026 at 17:57) and *Since 2022 working mostly on concept, design and videography projects…* (capture `/23`, last modified 15 January 2026 at 13:41) both describe the author's work on the GB2A-P private airplane project as dating to late calendar year 2024. The passages repeat the same account. They describe the early design approach as combining functionalism and brutalism around user convenience. For the current occupant experience direction, see `GB-EXP-01` in the [requirements register](../../project-requirements.md).
++- **Historical priority.** *Brake and adapt* (capture `/25`, last modified 10 September 2025 at 14:28) records an intention to keep GB2A-P active alongside other work because it was viewed as a long-term project and early project variables were expected to change frequently. This is evidence of a planning intention at the time. The capture does not establish that the work resumed on the proposed date.
++
++TODO: clarify what activity the production wording refers to and what was expected to be released in the two early-work accounts. The [task 000 conflict inventory](../../../tasks/000.md#conflicts-do-not-import) records why the claims were excluded from current project data.
+diff --git a/project/concept/log.md b/project/concept/log.md
+--- a/project/concept/log.md
++++ b/project/concept/log.md
+@@ -0,0 +1 @@
++2026-12-12 · task 000 · Recorded early project history and linked captured Notes to archive entries · To trace historical design intent and development priorities to their sources.
+diff --git a/project/notes/README.md b/project/notes/README.md
+--- a/project/notes/README.md
++++ b/project/notes/README.md
+@@ -37,3 +37,43 @@
+ | name-match-09 | Lucius GB2A–P repositioning and conceptualizing | name-match | yes |
+ | name-match-10 | GB2A-P development rebirth | name-match | yes |
+ | name-match-11 | GB2A-P development rebirth | name-match | yes |
++
++## Task 000 capture provenance
++
++The table links the archive to the later [Apple Notes UI captures](../../results/setup/apple-notes/source-captures.json). `/<index>` is a JSON Pointer to one record in the capture file. Timestamps are last-modified values shown by Apple Notes for the captured note in iCloud / Notes. The UI did not establish the time zone, the creation date, or the native identifier of the captured note. Where identical archive entries share a row, their titles and text correspond to the same captured text. The timestamp identifies the capture, and the archive entries may represent different copies.
++
++| Capture pointer | Note title | Last modified in the UI | Archive ID or project context |
++| --- | --- | --- | --- |
++| `/0` | Realize customizable landing gear height to make pick up like in car… | 16 March 2026 at 10:02 | `tagged-01` |
++| `/1` | gb2a-p its an airplane, where you turn on the airplane mode, just… | 3 February 2026 at 22:00 | `tagged-02`, `name-match-05`, `name-match-06` |
++| `/2` | Make as (co)pilots, as passengers seats like that chair from NRKMF… | 1 February 2026 at 18:56 | `tagged-03` |
++| `/3` | LISTEN UP RAF SIMONS ABOUT COMFORT BRO FOR AIRPLANEREE | 3 January 2026 at 21:21 | `tagged-04` |
++| `/4` | Cabin design | 22 October 2025 at 10:09 | `tagged-05` |
++| `/5` | CS-23 Amendment 4 | 22 October 2025 at 09:42 | `tagged-06` |
++| `/6` | Still double-panel windshield | 10 October 2025 at 23:25 | `tagged-07` |
++| `/7` | Synthetic vision | 8 October 2025 at 15:03 | `tagged-08` |
++| `/8` | Specifications | 10 September 2025 at 12:18 | `tagged-09` |
++| `/9` | Engines integration | 19 August 2025 at 21:25 | `tagged-10` |
++| `/10` | Cockpit controls release refs | 19 August 2025 at 20:51 | `tagged-11` |
++| `/11` | Lucius GB2A–P repositioning and conceptualizing | 19 August 2025 at 20:37 | `tagged-12`, `name-match-08`, `name-match-09` |
++| `/12` | Technical fuselage design | 9 August 2025 at 01:02 | `tagged-13` |
++| `/13` | GB2A-P development rebirth | 12 July 2025 at 14:33 | `tagged-14`, `name-match-10`, `name-match-11` |
++| `/14` | Visual fuselage design | 5 July 2025 at 19:51 | `tagged-15` |
++| `/15` | General carcass development | 5 July 2025 at 19:51 | `tagged-16` |
++| `/16` | High-lift device design | 5 July 2025 at 19:51 | `tagged-17` |
++| `/17` | Load-bearing surfaces design | 5 July 2025 at 19:51 | `tagged-18` |
++| `/18` | Communications design | 5 July 2025 at 19:51 | `tagged-19` |
++| `/19` | Tanks design | 5 July 2025 at 19:51 | `tagged-20` |
++| `/20` | AIRCO fuel compatibility | 5 July 2025 at 19:51 | `tagged-21` |
++| `/21` | Safety systems design | 5 July 2025 at 19:51 | `tagged-22` |
++| `/22` | GB2A-P AGENTIC STRUCTURE | 6 December 2026 at 15:23 | `name-match-01` |
++| `/23` | Since 2022 working mostly on concept, design and videography projects… | 15 January 2026 at 13:41 | [Historical context](../concept/data/early-project-history.md). Full body retained in the capture only. |
++| `/24` | BASIC PRINCIPLES | 1 January 2026 at 17:57 | [Historical context](../concept/data/early-project-history.md). Full body retained in the capture only. |
++| `/25` | Brake and adapt | 10 September 2025 at 14:28 | [Historical context](../concept/data/early-project-history.md). Full body retained in the capture only. |
++| `/26` | GB2A–P archive | 5 January 2026 at 16:05 | `name-match-07` |
++
++The task 000 capture set has no matching title for `name-match-02`, `name-match-03`, or `name-match-04`. Their original archive entries remain the available source.
++
++TODO: obtain a native identifier or direct export for each note if its identity must be verified across copies. TODO: establish the time zone for the displayed timestamps if needed for chronological comparison.
++
++See the [technical source notes](technical-source-provenance.md) for what the captures add to the attachment and reference trail.
+diff --git a/project/project-notes-map.md b/project/project-notes-map.md
+--- a/project/project-notes-map.md
++++ b/project/project-notes-map.md
+@@ -19,3 +19,9 @@
+ Several older Notes discuss four, two-to-six, or seven-to-nine seats, and some cabin passages assume propellers or piston-engine controls. The current user-confirmed baseline is **two seats total**, with power plant open. Preserve old passages for design history; do not silently mix their values into sizing or compliance work.
+ 
+ To make future note extraction reliable, the orchestrator should record each note's title, Notes identifier or export path, last-modified date, project topic, decision status and links to affected requirements. It should ask for approval before changing approved project data, as specified by **GB2A-P AGENTIC STRUCTURE**.
++
++## Task 000 source follow-up
++
++The [archive provenance table](notes/README.md#task-000-capture-provenance) maps the UI captures to offline note IDs and records the last-modified timestamps shown for the captures. The [technical source notes](notes/technical-source-provenance.md) describe the technical references and remaining source gaps.
++
++[Early project history](concept/data/early-project-history.md) records the author's account of early GB2A-P work and a historical plan to continue it as a long-term project. This context relates to the project's history and the occupant experience direction in `GB-EXP-01`. The [requirements register](project-requirements.md) remains the source for that direction.
