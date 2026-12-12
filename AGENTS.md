@@ -53,8 +53,9 @@ Require reviews/<id>-critic.md: line one exactly VERDICT: PASS or VERDICT: FAIL;
 On FAIL route each issue to its tagged agent, then run critic again.
 After two FAIL rounds stop and ask the user; preserve the review history in results/<id>/review-history/ before reruns.
 After PASS spawn certifier and require reviews/<id>-cert.md.
-Require COMPLIANCE: OK, COMPLIANCE: ISSUES or COMPLIANCE: CANNOT ASSESS on its first line.
-Send every certification finding to the user; do not trigger automatic rework.
+Require COMPLIANCE: OK, COMPLIANCE: ISSUES, COMPLIANCE: NOT AFFECTED or COMPLIANCE: CANNOT ASSESS on its first line.
+Certifier reviews only the current task's changes. Report its findings and any basis changes to the user. Never ask it for a full aircraft compliance audit unless the user explicitly requests one as a task.
+Do not trigger automatic rework.
 
 ## Finish
 Check manifests list all created, modified or deleted project/ and proposals/ files, one path per line, in results/<id>/<agent>.files.
