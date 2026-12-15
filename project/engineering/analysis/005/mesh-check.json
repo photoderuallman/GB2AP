@@ -1,0 +1,80 @@
+{
+  "method": "double chordwise and spanwise panel counts, changing no physical geometry or case; diagnostic only",
+  "takeoff_mass_kg": 6079.46977009,
+  "takeoff_fuel_kg": 2150.287602,
+  "fuel_fraction": 0.3536965694901658,
+  "vortices_template": 592,
+  "vortices_refined": 2368,
+  "cases": [
+    {
+      "case": "liftoff",
+      "CDff_template": 0.0085832,
+      "CDff_refined": 0.0086571,
+      "CDff_relative_change": 0.008609842482990127,
+      "Cma_refined_per_rad": -0.387288,
+      "trim_change_deg": 0.09047000000000005,
+      "lift_residual_N": 0.32160064176423475,
+      "refined_thrust_N": 3047.8515505622745
+    },
+    {
+      "case": "initial_climb",
+      "CDff_template": 0.0026048,
+      "CDff_refined": 0.0026254,
+      "CDff_relative_change": 0.007908476658476715,
+      "Cma_refined_per_rad": -0.388028,
+      "trim_change_deg": 0.09051999999999971,
+      "lift_residual_N": 0.4161953847942641,
+      "refined_thrust_N": 6330.654932680263
+    },
+    {
+      "case": "cruise_start",
+      "CDff_template": 0.001242,
+      "CDff_refined": 0.0012381,
+      "CDff_relative_change": -0.0031400966183575685,
+      "Cma_refined_per_rad": -0.550945,
+      "trim_change_deg": 0.09733999999999998,
+      "lift_residual_N": 0.5388304942462128,
+      "refined_thrust_N": 5357.786788784024
+    },
+    {
+      "case": "cruise_mid",
+      "CDff_template": 0.0009362,
+      "CDff_refined": 0.0009241,
+      "CDff_relative_change": -0.012924588763084888,
+      "Cma_refined_per_rad": -0.767688,
+      "trim_change_deg": 0.10399000000000003,
+      "lift_residual_N": 0.8400360134182847,
+      "refined_thrust_N": 5242.70562675413
+    },
+    {
+      "case": "cruise_end",
+      "CDff_template": 0.0007196,
+      "CDff_refined": 0.0007007,
+      "CDff_relative_change": -0.026264591439688845,
+      "Cma_refined_per_rad": -1.022917,
+      "trim_change_deg": 0.10965999999999987,
+      "lift_residual_N": 1.5817122527005267,
+      "refined_thrust_N": 5160.829411475537
+    },
+    {
+      "case": "maneuver",
+      "CDff_template": 0.0014823,
+      "CDff_refined": 0.0014748,
+      "CDff_relative_change": -0.0050597045132563245,
+      "Cma_refined_per_rad": -0.773657,
+      "trim_change_deg": 0.10429999999999984,
+      "lift_residual_N": 1.1069562786724418,
+      "refined_thrust_N": 5444.537460925667
+    },
+    {
+      "case": "approach",
+      "CDff_template": 0.0071138,
+      "CDff_refined": 0.0071385,
+      "CDff_relative_change": 0.0034721246028845965,
+      "Cma_refined_per_rad": -0.801496,
+      "trim_change_deg": 0.13466,
+      "lift_residual_N": 0.4940438696721685,
+      "refined_thrust_N": 6.0445154095199385
+    }
+  ]
+}

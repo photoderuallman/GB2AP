@@ -1,0 +1,361 @@
+{
+  "status": "PASS",
+  "sample_points": 44,
+  "worst_distance_m": 0.0017258057732227338,
+  "worst_fraction_local_chord": 0.0015007006723675948,
+  "tolerance_fraction_local_chord": 0.01,
+  "samples": [
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 1.4948822971183205e-05,
+      "distance_over_local_chord": 6.794919532356002e-06
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 1.4948822965545083e-05,
+      "distance_over_local_chord": 6.794919529793219e-06
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 1.2523369232504558e-06,
+      "distance_over_local_chord": 5.692440560229344e-07
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 1.2523369233041239e-06,
+      "distance_over_local_chord": 5.69244056047329e-07
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 8.855312574274207e-05,
+      "distance_over_local_chord": 4.0251420792155485e-05
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.00016319622910997882,
+      "distance_over_local_chord": 7.418010414089946e-05
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.000709307930731963,
+      "distance_over_local_chord": 0.0003224126957872559
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0007093079307036443,
+      "distance_over_local_chord": 0.00032241269577438375
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 1,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00017157913161325593,
+      "distance_over_local_chord": 0.0001003386734580444
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 1,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00018381078321692541,
+      "distance_over_local_chord": 0.00010749168609176924
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 1,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 0.0001339954949570933,
+      "distance_over_local_chord": 7.83599385713996e-05
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 1,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 6.982738346774818e-05,
+      "distance_over_local_chord": 4.083472717412174e-05
+    },
+    {
+      "marker": "wall_Wing_flap_source",
+      "interval_from_zero": 1,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.000244932432427636,
+      "distance_over_local_chord": 0.00014323534060095675
+    },
+    {
+      "marker": "wall_Wing_flap_mirror",
+      "interval_from_zero": 1,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0002136692062972398,
+      "distance_over_local_chord": 0.00012495275222060807
+    },
+    {
+      "marker": "wall_Wing_flap_source",
+      "interval_from_zero": 1,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0010048810252760824,
+      "distance_over_local_chord": 0.0005876497223836739
+    },
+    {
+      "marker": "wall_Wing_flap_mirror",
+      "interval_from_zero": 1,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0009814138064049435,
+      "distance_over_local_chord": 0.0005739262025759904
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 2,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00017602443174434968,
+      "distance_over_local_chord": 0.00017428161558846503
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 2,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00017534448752722835,
+      "distance_over_local_chord": 0.0001736084034923053
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 2,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 0.000246625176763133,
+      "distance_over_local_chord": 0.00024418334332983464
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 2,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00011190933213083704,
+      "distance_over_local_chord": 0.0001108013189414228
+    },
+    {
+      "marker": "wall_Wing_aileron_source",
+      "interval_from_zero": 2,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0003428789063938342,
+      "distance_over_local_chord": 0.0003394840657364695
+    },
+    {
+      "marker": "wall_Wing_aileron_mirror",
+      "interval_from_zero": 2,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.00034501705900335546,
+      "distance_over_local_chord": 0.0003416010485181737
+    },
+    {
+      "marker": "wall_Wing_aileron_source",
+      "interval_from_zero": 2,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0012433234516869653,
+      "distance_over_local_chord": 0.001231013318501946
+    },
+    {
+      "marker": "wall_Wing_aileron_mirror",
+      "interval_from_zero": 2,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.001463534964727409,
+      "distance_over_local_chord": 0.001449044519532088
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 3,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00021022673085936694,
+      "distance_over_local_chord": 0.0003503778847656115
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 3,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00012886692847892053,
+      "distance_over_local_chord": 0.0002147782141315342
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 3,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00030718315426837665,
+      "distance_over_local_chord": 0.0005119719237806277
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 3,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 2.0379081487720274e-05,
+      "distance_over_local_chord": 3.396513581286712e-05
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 3,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 2.5383299735150244e-05,
+      "distance_over_local_chord": 4.230549955858373e-05
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 3,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 2.5381495018277772e-05,
+      "distance_over_local_chord": 4.2302491697129616e-05
+    },
+    {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 3,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.00021237609143427792,
+      "distance_over_local_chord": 0.00035396015239046316
+    },
+    {
+      "marker": "wall_Wing_mirror",
+      "interval_from_zero": 3,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.00021237822625648842,
+      "distance_over_local_chord": 0.0003539637104274806
+    },
+    {
+      "marker": "wall_HorizontalTail_source",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.0017258057732227338,
+      "distance_over_local_chord": 0.0015007006723675948
+    },
+    {
+      "marker": "wall_HorizontalTail_mirror",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 0.001530975192506483,
+      "distance_over_local_chord": 0.0013312827760925939
+    },
+    {
+      "marker": "wall_HorizontalTail_source",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 0.0003428257328252314,
+      "distance_over_local_chord": 0.00029810933289150555
+    },
+    {
+      "marker": "wall_HorizontalTail_mirror",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00036208753837189007,
+      "distance_over_local_chord": 0.00031485872901903486
+    },
+    {
+      "marker": "wall_HorizontalTail_elevator_source",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0002458662558665731,
+      "distance_over_local_chord": 0.00021379674423180274
+    },
+    {
+      "marker": "wall_HorizontalTail_elevator_mirror",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.00024586625586667807,
+      "distance_over_local_chord": 0.000213796744231894
+    },
+    {
+      "marker": "wall_HorizontalTail_elevator_source",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 3.3449623066280005e-05,
+      "distance_over_local_chord": 2.9086628753286963e-05
+    },
+    {
+      "marker": "wall_HorizontalTail_elevator_mirror",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 3.344962306628599e-05,
+      "distance_over_local_chord": 2.9086628753292167e-05
+    },
+    {
+      "marker": "wall_VerticalTail",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.33,
+      "distance_m": 7.71023402902657e-05,
+      "distance_over_local_chord": 5.5073100207332645e-05
+    },
+    {
+      "marker": "wall_VerticalTail",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.33,
+      "distance_m": 0.00012162448533600812,
+      "distance_over_local_chord": 8.687463238286295e-05
+    },
+    {
+      "marker": "wall_VerticalTail_rudder",
+      "interval_from_zero": 0,
+      "side": "upper",
+      "x_over_chord": 0.9,
+      "distance_m": 0.0001403597124203591,
+      "distance_over_local_chord": 0.00010025693744311364
+    },
+    {
+      "marker": "wall_VerticalTail_rudder",
+      "interval_from_zero": 0,
+      "side": "lower",
+      "x_over_chord": 0.9,
+      "distance_m": 0.00012737576349886818,
+      "distance_over_local_chord": 9.098268821347727e-05
+    }
+  ]
+}

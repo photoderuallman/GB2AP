@@ -1,0 +1,207 @@
+{
+  "input_title": "GB2A-P S32 | task 003 | full-fuel static screening",
+  "source_sha256": {
+    "results/003/GB2A-P-sweptjet/sweptjet.avl": "a7747c7c65ca4e0e2dffc8402cea65a0bf1dac28c26a7b7e58d2559f2290967a",
+    "project/engineering/analysis/006/neutral-sea-level.json": "c87b1b2497598cd33abab3902b510b3950d5a5811e0ee7a51ac2b60245eecc15"
+  },
+  "mesh_sha256": "7362614edb4e20c4b6fbd96502d665d6274bd6c169bcb0a237b2821287a31187",
+  "gmsh": "4.15.2",
+  "metres_per_AVL_unit": 1.0,
+  "reference_area_m2": 34.246525792,
+  "reference_chord_m": 1.655706488,
+  "reference_span_m": 22.4866592,
+  "moment_origin_m": [
+    5.297356338,
+    0.0,
+    0.0
+  ],
+  "incidence_policy": "avl",
+  "controls": "neutral, sealed skin patches",
+  "surfaces": [
+    {
+      "surface": "Wing",
+      "YDUPLICATE": 0.0,
+      "ANGLE_deg": 0,
+      "station_Ainc_deg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "controls_per_station": [
+        {},
+        {
+          "flap": [
+            1.0,
+            0.7,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "flap": [
+            1.0,
+            0.7,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "aileron": [
+            -1.0,
+            0.7,
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "aileron": [
+            -1.0,
+            0.7,
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {}
+      ]
+    },
+    {
+      "surface": "HorizontalTail",
+      "YDUPLICATE": 0.0,
+      "ANGLE_deg": -2.0,
+      "station_Ainc_deg": [
+        0.0,
+        0.0
+      ],
+      "controls_per_station": [
+        {
+          "elevator": [
+            1.0,
+            0.73334,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "elevator": [
+            1.0,
+            0.5,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "VerticalTail",
+      "YDUPLICATE": null,
+      "ANGLE_deg": 0.0,
+      "station_Ainc_deg": [
+        0.0,
+        0.0
+      ],
+      "controls_per_station": [
+        {
+          "rudder": [
+            1.0,
+            0.8,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "rudder": [
+            1.0,
+            0.6,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "mesh_settings": {
+    "clearance_ratio": 5,
+    "chord_cells": 22,
+    "core_growth": 0.32
+  },
+  "CAD_bounds_m": [
+    [
+      1.8312481171959425,
+      -11.264055599638835,
+      -0.13162728809992016
+    ],
+    [
+      11.3000001,
+      11.264055599638835,
+      3.220000100000001
+    ]
+  ],
+  "farfield_clearance_m": 112.64055599638836,
+  "nominal_wall_edge_m": 0.07525938581818183,
+  "prism_layers": 26,
+  "growth_ratio": 1.35,
+  "requested_first_extrusion_m": 1.9868477856e-06,
+  "requested_total_extrusion_m": 0.01388663544664177,
+  "clipped_columns": 80,
+  "actual_total_extrusion_m": [
+    0.001079824772330864,
+    0.01388663544664177
+  ],
+  "first_normal_spacing_m": [
+    5.191292638389001e-09,
+    1.9868477856000002e-06
+  ],
+  "validation": {
+    "status": "PASS",
+    "points": 480544,
+    "tetrahedra": 227708,
+    "prisms": 870584,
+    "connected_fluid_regions": 1,
+    "closed_inner_wall_shells": 2,
+    "enclosed_solid_volume_m3": 5.54443535333814,
+    "outer_domain_volume_m3": 13300293.83026582,
+    "minimum_tetrahedron_volume_m3": 1.2048290909963497e-07,
+    "minimum_prism_jacobian_m3": 1.0567892630243691e-11,
+    "tetrahedron_mean_ratio_min_p01_median": [
+      0.042131912733791195,
+      0.44715529220154493,
+      0.8186067371057236
+    ],
+    "triangles_per_marker": {
+      "farfield": 680,
+      "wall_HorizontalTail_elevator_mirror": 1041,
+      "wall_HorizontalTail_elevator_source": 1041,
+      "wall_HorizontalTail_mirror": 1710,
+      "wall_HorizontalTail_source": 1702,
+      "wall_VerticalTail": 1997,
+      "wall_VerticalTail_rudder": 905,
+      "wall_Wing_aileron_mirror": 877,
+      "wall_Wing_aileron_source": 871,
+      "wall_Wing_flap_mirror": 2956,
+      "wall_Wing_flap_source": 2964,
+      "wall_Wing_mirror": 8730,
+      "wall_Wing_source": 8690
+    }
+  },
+  "gmsh_messages": [
+    "Warning: 1 ill-shaped tets are still in the mesh"
+  ],
+  "solver_executed": false,
+  "RANS_resolution": "requires y+, mesh and far-field studies"
+}

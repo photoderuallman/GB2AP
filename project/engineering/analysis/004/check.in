@@ -1,0 +1,24 @@
+LOAD sweptjet45.avl
+MASS sweptjet45.mass
+CASE sweptjet45.run
+OPER
+1
+X
+FT
+full.ft
+FS
+full.fs
+2
+X
+FT
+start.ft
+FS
+start.fs
+3
+X
+FT
+end.ft
+FS
+end.fs
+
+QUIT

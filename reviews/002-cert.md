@@ -1,0 +1,12 @@
+COMPLIANCE: OK
+
+Scope: Task 002's changed proposal, engineering study, calculation, section ordinates and two log entries only. This is concept-stage compatibility under the assumed basis, not a finding of aircraft compliance. Paragraph references are from the local CS-23 Amendment 6 / AMC & GM Issue 5, pages 20, 27, 41, 62 and 66/91.
+
+- Change: Retained two total seats and proposed a secured aft luggage bay as a form study (`proposals/design/002.md`); Requirement: CS 23.2005(a)-(b), 23.2270(e); Status: compliant; Reason: The unchanged pilot-plus-one layout has at most one passenger seat and belongs in the assumed Level 1 bracket. The bay is a fit proposal; its loading and restraint needs are explicitly left for design, so no incompatible baggage arrangement is selected.
+- Change: Screened a swept high-speed jet, slower propeller forms, 8,500 kg takeoff trial, fuel volumes and range (`project/engineering/analysis/002/study.md`, `screen.py`); Requirement: CS 23.2005(a),(c), 23.2100, 23.2160, 23.2430; Status: compliant; Reason: The trial mass is below 8,618 kg, and the study correctly says that Mach cruise estimates do not establish an approved high-speed operating limit. It labels the fuel, CG, buffet and installed-performance questions as unverified, with no tank or powerplant selected for release.
+- Change: Compared NACA and supercritical sections and aluminium and composite elements, with source ordinates (`project/engineering/analysis/002/study.md`, `screen.py`, `sc20612.csv`); Requirement: CS 23.2260; Status: compliant; Reason: The normalized comparison does not claim certified material values, a whole-aircraft mass saving or a qualified structure. Material suitability and durability remain design work if a candidate is selected.
+- Change: Logged the analytical work (`project/engineering/log.md`, `project/design/log.md`); Requirement: no additional CS-23 requirement; Status: compliant; Reason: These entries record the study without adopting a configuration.
+
+Basis changes: none. The task did not change the confirmed two-seat count, speed target, selected propulsion or approved operating limits. The requested Level 2 designation conflicts with CS 23.2005(b)(2), as the study states; the working Level 1 assumption remains appropriate for the fixed layout.
+
+Watch later: If centre-body fuel is pursued, show isolation from occupants and account for fuel-burn CG and emergency-landing loads under CS 23.2430(b)(2), 23.2100 and 23.2270.

@@ -1,0 +1,39 @@
+#-------------------------------------------------
+#
+#   GB2A-P
+#
+#  Dimensional unit and parameter data.
+#  Mass & Inertia breakdown.
+#-------------------------------------------------
+#  Names and scalings for units to be used for trim and eigenmode calculations.
+#  The Lunit and Munit values scale the mass, xyz, and inertia table data below.
+#  Lunit value will also scale all lengths and areas in the AVL input file.
+#
+Lunit =     1.0000 m
+Munit =     1.0000 kg
+Tunit = 1.0 s
+#-------------------------
+#  Gravity and density to be used as default values in trim setup (saves runtime typing).
+#  Must be in the unit names given above (i.e. m,kg,s).
+g   = 9.81
+rho = 1.225
+#-------------------------
+#  Mass & Inertia breakdown.
+#  x y z  is location of item's own CG.
+#  Ixx... are item's inertias about item's own CG.
+#
+#  x,y,z system here must be exactly the same one used in the .avl input file
+#     (same orientation, same origin location, same length units)
+#
+#     mass          x          y          z        Ixx        Iyy        Izz        Ixy        Ixz        Iyz 
+       500       3.48  -9.09e-16       0.14   1.17e+04        119   1.19e+04          0         11          0 ! Main Wing
+       100       10.3  -6.11e-17      0.692        213       9.63        223          0      0.479          0 ! Elevator
+        60       10.4    8.5e-07       1.74       28.7         37       8.31          0       5.31          0 ! Fin
+       500       4.63          0      0.484        3.3   3.37e+03   3.36e+03          0       90.6          0 ! Body's inertia
+       800        3.5        4.1        0.2      0.000      0.000      0.000 ! 
+       800        3.5       -4.1        0.2      0.000      0.000      0.000 ! 
+       298          3       -0.8        0.4      0.000      0.000      0.000 ! 
+       298          3        0.8        0.4      0.000      0.000      0.000 ! 
+       400        1.5          0        0.4      0.000      0.000      0.000 ! 
+       700        5.5          0        0.4      0.000      0.000      0.000 ! 
+       200        3.5          0          0      0.000      0.000      0.000 ! 

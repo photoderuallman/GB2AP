@@ -1,0 +1,83 @@
+--- project/engineering/analysis/002/study.md
++++ project/engineering/analysis/002/study.md
+@@ -29,3 +29,3 @@
+ | Aft single turbofan · SF50 G2 | Williams FJ33-5A, 1,846 lbf | 305 KTAS / 196 kg/h at FL310 | 1,565 + 226 + 908 = 2,699 kg | 2,360 (1,770) | 1,980 |
+-| Lightly swept tractor turboprop · TBM 960 | Pratt & Whitney PT6E-66XT, 850 shp | 252 KTAS / 109 kg/h at FL310 | 2,180 + 226 + 887 = 3,293 kg | 3,110 (2,830) | 2,490 |
++| Lightly swept tractor turboprop · TBM 960 | Pratt & Whitney PT6E-66XT, 850 shp | 252 KTAS / 109 kg/h at FL310 | 2,180 + 226 + 887 = 3,293 kg | 3,190 (2,830) | 2,550 |
+ | Lightly swept tractor piston diesel · DA50 RG | Continental CD-300, 300 hp takeoff / 272 hp max continuous | 149 KTAS / 31.1 kg/h at 12,000 ft, 60% power | 1,450 + 226 + 148 = 1,824 kg | 570 (430) | 380 |
+@@ -47,6 +47,6 @@
+ | Single turbofan · 2,722 kg | 1,451 / 1,045 | 1,722 / 773 | 1,842 / 654 | 2.15 m³ |
+-| Turboprop · 3,454 kg | 1,296 / 1,932 | 1,590 / 1,638 | 1,729 / 1,499 | 1.99 m³ |
++| Turboprop · 3,454 kg | 1,275 / 1,953 | 1,566 / 1,662 | 1,704 / 1,524 | 1.96 m³ |
+ | Piston diesel · 1,999 kg | 578 / 1,195 | 721 / 1,052 | 791 / 982 | 0.90 m³ |
+ 
+-A purpose-built turboprop gives the most credible initial slower-cruise design test. Direct Dublin–JFK asks for about 248 kg less equipped mass and 409 kg more fuel than the reference assumptions, with a 1.62 m³ usable tank. The two-seat cabin may release space, but there is no evidence that removing seats releases all the required structural and systems mass. At 7,000 km the turboprop needs about 542 kg less equipped mass. The diesel needs about 398 kg less than the DA50 proxy for the same distance. The cruise-equivalent still-air primary flight times for 7,000 km are about 15.0 h by turboprop and 25.4 h by diesel. Crew endurance, oxygen or pressurisation and amenities matter to that comparison. These alternatives trade away the confirmed speed target. [Calculation](screen.py) · [Human factors and project intent](../../../project-concept.md)
++A purpose-built turboprop gives the most credible initial slower-cruise design test. Direct Dublin–JFK asks for about 227 kg less equipped mass and 388 kg more fuel than the reference assumptions, with a 1.59 m³ usable tank. The two-seat cabin may release space, but there is no evidence that removing seats releases all the required structural and systems mass. At 7,000 km the turboprop needs about 518 kg less equipped mass. The diesel needs about 398 kg less than the DA50 proxy for the same distance. The cruise-equivalent still-air primary flight times for 7,000 km are about 15.0 h by turboprop and 25.4 h by diesel. Crew endurance, oxygen or pressurisation and amenities matter to that comparison. These alternatives trade away the confirmed speed target. [Calculation](screen.py) · [Human factors and project intent](../../../project-concept.md)
+ 
+@@ -81,2 +81,24 @@
+ 
++### Common-condition section and structure comparisons
++
++The following calculations hold other design choices fixed to show what each change buys. They use the actual reference stations, NACA coordinate file and NASA’s tabulated SC(2)-0612 ordinates. Each airfoil has a nominal thickness of 12% of chord. [NASA TP-2969, Table XVII](https://ntrs.nasa.gov/api/citations/19900007394/downloads/19900007394.pdf#page=34) · [SC ordinates as used](sc20612.csv) · [Reference section](../../data/gb2a/naca/naca2412.dat) · [Calculation](screen.py)
++
++| At fixed chord, span and root location | NACA 2412 | SC(2)-0612 |
++|---|---:|---:|
++| Section area / chord squared | 0.08219 | 0.08086 |
++| Gross volume of the two exposed panels | 4.064 m³ | 3.998 m³ |
++| Gross depth at 30% of the 2.2 m root chord | 264 mm | 260 mm |
++| Gross depth at 60% of the same chord | 201 mm | 217 mm |
++
++The SC section gives about 16 mm more depth at the aft comparison station and 4 mm less at the forward station. The volume integral gives 0.066 m³ **less** gross outboard volume, equivalent to about 53 kg of fuel at the trial density before tank deductions. Changing only the section therefore leaves the central jet route short by at least 1.50 m³ on this planform. Section depth comes from vertical ordinate differences, using linear interpolation for the NACA outline. Section area comes from trapezoidal integration of NASA’s thickness ordinates and polygon integration of the NACA outline. The transonic drag difference at matched Mach, lift and Reynolds number remains unmeasured.
++
++For structure, compare equal-length **axial tension elements**, representing only the fibre-direction tension part of a lower spar cap. Use a normalized length of 1 m and a reference aluminium area of 100 mm². At room temperature, nominal 2024-T3 aluminium has modulus 73.1 GPa and density 2,780 kg/m³; dry unidirectional HexPly AS4/8552 at 25 °C has 0° tensile modulus 141 GPa and nominal laminate density 1,580 kg/m³. Equal extension under equal axial load requires the same EA/L, here 7.31 MN/m. [2024-T3 properties](https://www.referansmetal.com/alasimli-aluminyum/product/97/uzay-havacilik-savunma/sac/ams-qq-a-2504-alcu4mg1-2024-t3?lang=en) · [Hexcel 8552 data, p. 2](https://www.hexcel.com/wp-content/uploads/2025/12/HexPly_8552_eu_DataSheet1.pdf#page=2) · [Calculation](screen.py)
++
++| Equal axial stiffness, normalized 1 m length | Required ideal area | Material mass |
++|---|---:|---:|
++| 2024-T3 aluminium | 100 mm² | 0.278 kg |
++| AS4/8552 unidirectional carbon/epoxy | 51.8 mm² | 0.082 kg |
++
++The calculated material difference is **0.196 kg per normalized element**. Any actual saving would free the same fuel mass at fixed takeoff weight, subject to tank volume. Applied loads and required area, ply rounding, off-axis plies, buckling, fittings, impact damage, hot/wet exposure, fatigue, lightning protection and tank sealing determine the installed saving. No part count or whole-wing saving is inferred, and the aircraft mass budgets above take zero automatic material credit.
++
+ ## Calculation method and limits
+@@ -85,3 +107,3 @@
+ 
+-For a reference aircraft at cruise mass m, true speed V and total fuel flow q, define **K = V m / q**, in km for consistent km/h, kg and kg/h units. Holding installed efficiency constant implies q scales with weight, yielding the Breguet logarithmic range relation. Assign K to each candidate as an analogue parameter. Equivalently, for a jet K = V (L/D)/c. Transonic drag, propulsive efficiency, altitude, engine count, mass, speed and scale all affect K; the transfer across configurations is the principal uncertainty. The SF50 and DA50 points use published maximum cruise test mass. For the SJ30 and TBM, whose point mass is unspecified, assume analogue maximum takeoff mass less half the published fuel capacity. This gives central K = 8,534, 7,834, 12,853 and 17,726 km for twin jet, single jet, turboprop and diesel, respectively. Using SJ30 maximum takeoff mass minus full fuel, or its full maximum takeoff mass, as the same uncertain calibration input gives K = 6,738 or 10,330 km. These are sensitivity endpoints and do not encompass all physical or modeling uncertainties. [MIT derivation](https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node98.html) · [Calculation](screen.py)
++For a reference aircraft at cruise mass m, true speed V and total fuel flow q, define **K = V m / q**, in km for consistent km/h, kg and kg/h units. Holding installed efficiency constant implies q scales with weight, yielding the Breguet logarithmic range relation. Assign K to each candidate as an analogue parameter. Equivalently, for a jet K = V (L/D)/c. Transonic drag, propulsive efficiency, altitude, engine count, mass, speed and scale all affect K; the transfer across configurations is the principal uncertainty. The SF50 and DA50 points use published maximum cruise test mass. For the TBM, the BCA handbook specifies basic operating weight plus four 200 lb passengers and half the fuel capacity for this turbine cruise point. Its 5,006 lb basic operating weight and 1,955 lb fuel capacity give a reference cruise mass of 6,783.5 lb (3,077 kg). This reference calibrates efficiency; the GB2A-P mission still has two occupants. For the SJ30, AOPA describes a general standard-day, sea-level, gross-weight convention unless otherwise indicated. The high-speed line quotes a speed and flow but omits an individual altitude and weight; interpreting the entire general convention literally would place the Mach comparison at the wrong altitude. Interpreting its *weight* as maximum takeoff weight gives the published-convention sensitivity K = 10,330 km. Our central engineering assumption uses half fuel removed from that gross weight (5,228 kg), K = 8,534 km. The low sensitivity removes all 4,850 lb of tank capacity, K = 6,738 km. For the 55% fuel trial, adopting the gross-weight interpretation raises still-air range from 5,710 to 7,090 km. Both interpretations need an altitude- and weight-specific SJ30 or installed-engine performance map. Central K for the single jet, turboprop and diesel is 7,834, 13,136 and 17,726 km, respectively. These tests do not represent a probability distribution. [BCA conventions, p. 10](https://aviationweek.com/sites/default/files/2023-06/BCA_2023_Q2_PPH.pdf#page=10) · [AOPA SJ30 table and footnote](https://www.aopa.org/news-and-media/all-news/2023/june/pilot/turbine-the-only-flying-sj30-syberjet) [MIT derivation](https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node98.html) · [Calculation](screen.py)
+ 
+--- project/engineering/analysis/002/screen.py
++++ project/engineering/analysis/002/screen.py
+@@ -39,3 +39,3 @@
+          64*(2001/296)*LB, 6000*LB),
+-    Case("Turboprop", tp_m, 2180, tp_fuel, 252*NM, 241*LB, tp_m-tp_fuel/2),
++    Case("Turboprop", tp_m, 2180, tp_fuel, 252*NM, 241*LB, (5006 + 4*200 + 1955/2)*LB),
+     Case("Diesel", 1999, 1450, 148, 149*NM, 38.9*DENSITY/1000, 1999),
+@@ -103,2 +103,24 @@
+     sweep=degrees(atan((xx-x+(cc-c)/4)/(yy-y)))
++    # NASA TP-2969 Table XVII, vertical ordinates normalized by chord.
++    import csv
++    with Path(__file__).with_name('sc20612.csv').open() as dat:
++        sc = [(float(row['x_over_c']), float(row['upper_y_over_c']) - float(row['lower_y_over_c']))
++              for row in csv.DictReader(dat)]
++    sc_area = sum((x1-x0)*(t0+t1)/2 for (x0,t0),(x1,t1) in zip(sc,sc[1:]))
++    print('SC(2)-0612 section area, reference wing outer volume m3, delta m3',
++          sc_area,volume*sc_area/a,volume*(sc_area/a-1))
++    root_chord = sections[0][3]
++    for station in (0.30,0.60):
++        yz = [z0+(z1-z0)*(station-x0)/(x1-x0) for (x0,z0),(x1,z1) in zip(xy,xy[1:])
++              if min(x0,x1)<station<max(x0,x1)]
++        print('x/c, NACA and SC root depths m', station,
++              root_chord*(max(yz)-min(yz)), root_chord*dict(sc)[station])
++    # Equal axial stiffness EA/L for two normalized 1 m axial tension members.
++    # Typical room-temperature longitudinal tensile moduli and densities.
++    length_m = 1.0
++    alu_area_m2 = 100e-6
++    composite_area_m2 = alu_area_m2 * 73.1/141.0
++    print('axial stiffness N/m, Al and CFRP areas mm2 and masses kg',
++          73.1e9*alu_area_m2/length_m, alu_area_m2*1e6, composite_area_m2*1e6,
++          2780*length_m*alu_area_m2, 1580*length_m*composite_area_m2)
+     print('foil area, exposed area, volume, quarter-chord sweep, wing-normal Mach at .80/.83',
+--- results/002/engineer.files
++++ results/002/engineer.files
+@@ -4 +4,2 @@
+ project/design/log.md
++project/engineering/analysis/002/sc20612.csv

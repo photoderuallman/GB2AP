@@ -1,0 +1,26 @@
+ M .DS_Store
+ M agents/.DS_Store
+ M agents/certifier/.DS_Store
+ M agents/designer/.DS_Store
+ M agents/engineer/.DS_Store
+ M project/design/log.md
+ M project/engineering/log.md
+?? agents/designer/knowledge/naca-sc.pdf
+?? project/engineering/analysis/
+?? project/engineering/data/
+?? project/engineering/geometry/
+?? proposals/design/002.md
+?? results/001/
+?? results/002/
+?? results/003/
+?? results/004/
+?? results/005/
+?? reviews/002-cert.md
+?? reviews/002-critic.md
+?? reviews/003-critic.md
+?? tasks/001.md
+?? tasks/002.md
+?? tasks/003.md
+?? tasks/004.md
+?? tasks/005.md
+?? tasks/005_limits.avl

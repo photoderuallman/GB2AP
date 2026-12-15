@@ -1,0 +1,12 @@
+# Task 003 | full-fuel static-equivalent point masses, NO eigenmode use.
+# Axes: x aft, y right, z up. All masses colocated at chosen wing quarter-chord datum.
+Lunit = 1.0 m
+Munit = 1.0 kg
+Tunit = 1.0 s
+g = 9.80665
+rho = 1.225
+# mass, x, y, z, Ixx, Iyy, Izz, Ixy, Ixz, Iyz (kg, m, kg m2)
+3599 5.297356338 0 0 0 0 0 0 0 0 ! equipped mass budget, task 002
+180  5.297356338 0 0 0 0 0 0 0 0 ! both occupants, task 002
+46   5.297356338 0 0 0 0 0 0 0 0 ! both bags, task 002
+4675 5.297356338 0 0 0 0 0 0 0 0 ! usable fuel load, task 002

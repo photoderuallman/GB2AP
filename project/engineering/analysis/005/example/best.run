@@ -1,0 +1,287 @@
+
+ ---------------------------------------------
+ Run case  1:  liftoff
+
+ alpha        ->  CL           =  0.4310823254
+ beta         ->  beta         =  0
+ pb/2V        ->  pb/2V        =  0
+ qc/2V        ->  qc/2V        =  0
+ rb/2V        ->  rb/2V        =  0
+ tailtrim     ->  Cm pitchmom  =  0
+
+ alpha     =  0
+ beta      =  0
+ pb/2V     =  0
+ qc/2V     =  0
+ rb/2V     =  0
+ CL        =  0.43108232536
+ CDo       =  0.01338067011
+ bank      =  0
+ elevation =  0
+ heading   =  0
+ Mach      =  0.24096810405
+ velocity  =  82
+ density   =  1.225
+ grav.acc. =  9.80665
+ turn_rad. =  0
+ load_fac. =  1
+ X_cg      =  6.1922154595
+ Y_cg      =  0
+ Z_cg      =  0.15946231224
+ mass      =  6079.46977
+ Ixx       =  49256.423659
+ Iyy       =  8903.1583051
+ Izz       =  57631.858147
+ Ixy       =  0
+ Iyz       =  0
+ Izx       =  1000.3574603
+ visc CL_a =  0
+ visc CL_u =  0
+ visc CM_a =  0
+ visc CM_u =  0
+
+ ---------------------------------------------
+ Run case  2:  initial_climb
+
+ alpha        ->  CL           =  0.2357716723
+ beta         ->  beta         =  0
+ pb/2V        ->  pb/2V        =  0
+ qc/2V        ->  qc/2V        =  0
+ rb/2V        ->  rb/2V        =  0
+ tailtrim     ->  Cm pitchmom  =  0
+
+ alpha     =  0
+ beta      =  0
+ pb/2V     =  0
+ qc/2V     =  0
+ rb/2V     =  0
+ CL        =  0.2357716723
+ CDo       =  0.01338067011
+ bank      =  0
+ elevation =  2.2906100426
+ heading   =  0
+ Mach      =  0.32324989568
+ velocity  =  110
+ density   =  1.225
+ grav.acc. =  9.80665
+ turn_rad. =  0
+ load_fac. =  1
+ X_cg      =  6.1851675093
+ Y_cg      =  0
+ Z_cg      =  0.15680993218
+ mass      =  5988.2777234
+ Ixx       =  47533.204898
+ Iyy       =  8741.9432878
+ Izz       =  55757.196806
+ Ixy       =  0
+ Iyz       =  0
+ Izx       =  977.19862687
+ visc CL_a =  0
+ visc CL_u =  0
+ visc CM_a =  0
+ visc CM_u =  0
+
+ ---------------------------------------------
+ Run case  3:  cruise_start
+
+ alpha        ->  CL           =  0.1577914702
+ beta         ->  beta         =  0
+ pb/2V        ->  pb/2V        =  0
+ qc/2V        ->  qc/2V        =  0
+ rb/2V        ->  rb/2V        =  0
+ tailtrim     ->  Cm pitchmom  =  0
+
+ alpha     =  0
+ beta      =  0
+ pb/2V     =  0
+ qc/2V     =  0
+ rb/2V     =  0
+ CL        =  0.1577914702
+ CDo       =  0.01338067011
+ bank      =  0
+ elevation =  0
+ heading   =  0
+ Mach      =  0.83
+ velocity  =  244.9081
+ density   =  0.36392
+ grav.acc. =  9.80665
+ turn_rad. =  0
+ load_fac. =  1
+ X_cg      =  6.1779015813
+ Y_cg      =  0
+ Z_cg      =  0.15407551974
+ mass      =  5897.0856769
+ Ixx       =  45809.899274
+ Iyy       =  8580.0280899
+ Izz       =  53881.922147
+ Ixy       =  0
+ Iyz       =  0
+ Izx       =  953.80898119
+ visc CL_a =  0
+ visc CL_u =  0
+ visc CM_a =  0
+ visc CM_u =  0
+
+ ---------------------------------------------
+ Run case  4:  cruise_mid
+
+ alpha        ->  CL           =  0.133982292
+ beta         ->  beta         =  0
+ pb/2V        ->  pb/2V        =  0
+ qc/2V        ->  qc/2V        =  0
+ rb/2V        ->  rb/2V        =  0
+ tailtrim     ->  Cm pitchmom  =  0
+
+ alpha     =  0
+ beta      =  0
+ pb/2V     =  0
+ qc/2V     =  0
+ rb/2V     =  0
+ CL        =  0.13398229205
+ CDo       =  0.01338067011
+ bank      =  0
+ elevation =  0
+ heading   =  0
+ Mach      =  0.83
+ velocity  =  244.9081
+ density   =  0.36392
+ grav.acc. =  9.80665
+ turn_rad. =  0
+ load_fac. =  1
+ X_cg      =  6.0931138399
+ Y_cg      =  0
+ Z_cg      =  0.12216704872
+ mass      =  5007.2735513
+ Ixx       =  28989.101296
+ Iyy       =  6955.513439
+ Izz       =  35544.729917
+ Ixy       =  0
+ Iyz       =  0
+ Izx       =  710.87521968
+ visc CL_a =  0
+ visc CL_u =  0
+ visc CM_a =  0
+ visc CM_u =  0
+
+ ---------------------------------------------
+ Run case  5:  cruise_end
+
+ alpha        ->  CL           =  0.1137656843
+ beta         ->  beta         =  0
+ pb/2V        ->  pb/2V        =  0
+ qc/2V        ->  qc/2V        =  0
+ rb/2V        ->  rb/2V        =  0
+ tailtrim     ->  Cm pitchmom  =  0
+
+ alpha     =  0
+ beta      =  0
+ pb/2V     =  0
+ qc/2V     =  0
+ rb/2V     =  0
+ CL        =  0.11376568428
+ CDo       =  0.01338067011
+ bank      =  0
+ elevation =  0
+ heading   =  0
+ Mach      =  0.83
+ velocity  =  244.9081
+ density   =  0.36392
+ grav.acc. =  9.80665
+ turn_rad. =  0
+ load_fac. =  1
+ X_cg      =  5.9932589847
+ Y_cg      =  0
+ Z_cg      =  0.084588317398
+ mass      =  4251.7253084
+ Ixx       =  14695.293721
+ Iyy       =  5486.6287495
+ Izz       =  19896.048306
+ Ixy       =  0
+ Iyz       =  0
+ Izx       =  475.09660116
+ visc CL_a =  0
+ visc CL_u =  0
+ visc CM_a =  0
+ visc CM_u =  0
+
+ ---------------------------------------------
+ Run case  6:  maneuver
+
+ alpha        ->  CL           =  0.1741769797
+ beta         ->  beta         =  0
+ pb/2V        ->  pb/2V        =  0
+ qc/2V        ->  qc/2V        =  0
+ rb/2V        ->  rb/2V        =  0
+ tailtrim     ->  Cm pitchmom  =  0
+
+ alpha     =  0
+ beta      =  0
+ pb/2V     =  0
+ qc/2V     =  0
+ rb/2V     =  0
+ CL        =  0.17417697966
+ CDo       =  0.01338067011
+ bank      =  0
+ elevation =  0
+ heading   =  0
+ Mach      =  0.83
+ velocity  =  244.9081
+ density   =  0.36392
+ grav.acc. =  9.80665
+ turn_rad. =  0
+ load_fac. =  1.3
+ X_cg      =  6.0931138399
+ Y_cg      =  0
+ Z_cg      =  0.12216704872
+ mass      =  5007.2735513
+ Ixx       =  28989.101296
+ Iyy       =  6955.513439
+ Izz       =  35544.729917
+ Ixy       =  0
+ Iyz       =  0
+ Izx       =  710.87521968
+ visc CL_a =  0
+ visc CL_u =  0
+ visc CM_a =  0
+ visc CM_u =  0
+
+ ---------------------------------------------
+ Run case  7:  approach
+
+ alpha        ->  CL           =  0.3905053666
+ beta         ->  beta         =  0
+ pb/2V        ->  pb/2V        =  0
+ qc/2V        ->  qc/2V        =  0
+ rb/2V        ->  rb/2V        =  0
+ tailtrim     ->  Cm pitchmom  =  0
+
+ alpha     =  0
+ beta      =  0
+ pb/2V     =  0
+ qc/2V     =  0
+ rb/2V     =  0
+ CL        =  0.39050536658
+ CDo       =  0.01338067011
+ bank      =  0
+ elevation = -2.9995555006
+ heading   =  0
+ Mach      =  0.2115817499
+ velocity  =  72
+ density   =  1.225
+ grav.acc. =  9.80665
+ turn_rad. =  0
+ load_fac. =  1
+ X_cg      =  5.9932589847
+ Y_cg      =  0
+ Z_cg      =  0.084588317398
+ mass      =  4251.7253084
+ Ixx       =  14695.293721
+ Iyy       =  5486.6287495
+ Izz       =  19896.048306
+ Ixy       =  0
+ Iyz       =  0
+ Izx       =  475.09660116
+ visc CL_a =  0
+ visc CL_u =  0
+ visc CM_a =  0
+ visc CM_u =  0

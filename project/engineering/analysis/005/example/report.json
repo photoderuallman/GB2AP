@@ -1,0 +1,1525 @@
+{
+  "status": "provisional_best_sampled",
+  "trials": 192,
+  "seed": 5,
+  "solver_completed": 192,
+  "feasible": 77,
+  "rejections": {
+    "cruise_start thrust": 58,
+    "liftoff pitch trim": 12,
+    "liftoff angle": 1,
+    "approach pitch trim": 5,
+    "maneuver thrust": 18,
+    "approach angle": 2,
+    "liftoff strip lift": 1,
+    "liftoff static margin": 8,
+    "approach strip lift": 1,
+    "approach thrust": 9
+  },
+  "source_sha256": {
+    "limits": "90dfe33330d465b584f5fc9fc15fd97abab90f9ef3c9a8b73e4d289b1d80b991",
+    "script": "4219f5d041e05f494e0f3c6368470d91d707d5372b5ca0be8dd1bd2675c97cfc",
+    "avl": "7e531256bc7baac07c42dd187c634655a9becada8af5033fd39326be9e2d7876"
+  },
+  "assumptions": {
+    "sea_density_kg_m3": 1.225,
+    "sea_sound_m_s": 340.294,
+    "cruise_density_kg_m3": 0.36392,
+    "cruise_sound_m_s": 295.07,
+    "liftoff_m_s": 82.0,
+    "climb_m_s": 110.0,
+    "approach_m_s": 72.0,
+    "climb_gradient": 0.04,
+    "approach_gradient": -0.0524,
+    "turn_load_factor": 1.3,
+    "max_strip_cl": 1.35,
+    "max_alpha_deg": 10.0,
+    "max_tail_deg": 12.0,
+    "min_static_margin_mac": 0.02,
+    "min_cnb_per_rad": 0.005,
+    "static_thrust_N": 20462.0,
+    "cruise_flow_lb_h": 1188.0,
+    "tsfc_weight_per_h": 0.95,
+    "phase_burn_fraction_mtow": 0.03,
+    "reserve_fraction_loaded_fuel": 0.15,
+    "fuel_kg_m3": 800.0,
+    "tank_fraction_gross_wing": 0.55,
+    "body_clear_width_m": 1.55,
+    "body_clear_height_m": 1.35,
+    "cabin_start_m": 1.1,
+    "body_radial_allowance_m": 0.06,
+    "body_wet_cylinder_fraction": 0.75,
+    "friction_form_coefficient": 0.0032,
+    "wave_onset_normal_mach": 0.7,
+    "wave_drag_gain": 1.5,
+    "base_core_kg": 3000.0,
+    "wing_kg_m2": 19.0,
+    "tail_kg_m2": 13.0,
+    "crew_kg": 180.0,
+    "bags_kg": 46.0
+  },
+  "search_history": [
+    [
+      1,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      2,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      3,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      4,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      5,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      6,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      7,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      8,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      9,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      10,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      11,
+      1352.1045728709146,
+      "passed"
+    ],
+    [
+      12,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      13,
+      1677.6764949682406,
+      "passed"
+    ],
+    [
+      14,
+      1386.4929239216804,
+      "passed"
+    ],
+    [
+      15,
+      null,
+      "liftoff angle"
+    ],
+    [
+      16,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      17,
+      1226.659008989921,
+      "passed"
+    ],
+    [
+      18,
+      null,
+      "approach pitch trim"
+    ],
+    [
+      19,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      20,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      21,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      22,
+      1075.520896409012,
+      "passed"
+    ],
+    [
+      23,
+      1172.5253211764657,
+      "passed"
+    ],
+    [
+      24,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      25,
+      1350.0779541315233,
+      "passed"
+    ],
+    [
+      26,
+      1824.5686312096832,
+      "passed"
+    ],
+    [
+      27,
+      1051.5852573937038,
+      "passed"
+    ],
+    [
+      28,
+      788.7153662670207,
+      "passed"
+    ],
+    [
+      29,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      30,
+      1605.8351714937492,
+      "passed"
+    ],
+    [
+      31,
+      1101.3828357229331,
+      "passed"
+    ],
+    [
+      32,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      33,
+      1730.1422744628137,
+      "passed"
+    ],
+    [
+      34,
+      1928.2100111665138,
+      "passed"
+    ],
+    [
+      35,
+      null,
+      "approach angle"
+    ],
+    [
+      36,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      37,
+      1381.4971798587237,
+      "passed"
+    ],
+    [
+      38,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      39,
+      1289.6670333728823,
+      "passed"
+    ],
+    [
+      40,
+      1446.2122502525253,
+      "passed"
+    ],
+    [
+      41,
+      1606.0877891355515,
+      "passed"
+    ],
+    [
+      42,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      43,
+      1545.639924257502,
+      "passed"
+    ],
+    [
+      44,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      45,
+      1322.0765202823748,
+      "passed"
+    ],
+    [
+      46,
+      1802.4373019291477,
+      "passed"
+    ],
+    [
+      47,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      48,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      49,
+      null,
+      "approach angle"
+    ],
+    [
+      50,
+      2297.4049461131835,
+      "passed"
+    ],
+    [
+      51,
+      1538.4206330976253,
+      "passed"
+    ],
+    [
+      52,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      53,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      54,
+      1561.8316000927382,
+      "passed"
+    ],
+    [
+      55,
+      null,
+      "approach pitch trim"
+    ],
+    [
+      56,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      57,
+      1939.870104623389,
+      "passed"
+    ],
+    [
+      58,
+      2041.6706293670134,
+      "passed"
+    ],
+    [
+      59,
+      null,
+      "approach pitch trim"
+    ],
+    [
+      60,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      61,
+      1948.3214591480732,
+      "passed"
+    ],
+    [
+      62,
+      1758.657121313395,
+      "passed"
+    ],
+    [
+      63,
+      1859.001197327135,
+      "passed"
+    ],
+    [
+      64,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      65,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      66,
+      1849.6493983374714,
+      "passed"
+    ],
+    [
+      67,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      68,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      69,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      70,
+      1835.0587339804674,
+      "passed"
+    ],
+    [
+      71,
+      1942.3114051218229,
+      "passed"
+    ],
+    [
+      72,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      73,
+      1985.5906366243369,
+      "passed"
+    ],
+    [
+      74,
+      null,
+      "approach pitch trim"
+    ],
+    [
+      75,
+      1872.6443414535727,
+      "passed"
+    ],
+    [
+      76,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      77,
+      1667.9800257621264,
+      "passed"
+    ],
+    [
+      78,
+      1533.488139612522,
+      "passed"
+    ],
+    [
+      79,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      80,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      81,
+      1675.3387072223074,
+      "passed"
+    ],
+    [
+      82,
+      1912.304995387494,
+      "passed"
+    ],
+    [
+      83,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      84,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      85,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      86,
+      1096.6289945712933,
+      "passed"
+    ],
+    [
+      87,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      88,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      89,
+      1928.1542792945218,
+      "passed"
+    ],
+    [
+      90,
+      1899.3471148848726,
+      "passed"
+    ],
+    [
+      91,
+      1792.4446374026654,
+      "passed"
+    ],
+    [
+      92,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      93,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      94,
+      1843.6775049874789,
+      "passed"
+    ],
+    [
+      95,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      96,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      97,
+      1794.2239932459165,
+      "passed"
+    ],
+    [
+      98,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      99,
+      null,
+      "approach pitch trim"
+    ],
+    [
+      100,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      101,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      102,
+      1866.7847805390381,
+      "passed"
+    ],
+    [
+      103,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      104,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      105,
+      1774.7760871745002,
+      "passed"
+    ],
+    [
+      106,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      107,
+      1928.7481832272806,
+      "passed"
+    ],
+    [
+      108,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      109,
+      1293.5872809117611,
+      "passed"
+    ],
+    [
+      110,
+      2182.5682215122542,
+      "passed"
+    ],
+    [
+      111,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      112,
+      null,
+      "approach strip lift"
+    ],
+    [
+      113,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      114,
+      2100.8037010411977,
+      "passed"
+    ],
+    [
+      115,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      116,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      117,
+      2045.961340980336,
+      "passed"
+    ],
+    [
+      118,
+      2094.2477181787735,
+      "passed"
+    ],
+    [
+      119,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      120,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      121,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      122,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      123,
+      1539.14310942635,
+      "passed"
+    ],
+    [
+      124,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      125,
+      null,
+      "approach thrust"
+    ],
+    [
+      126,
+      1570.30362979651,
+      "passed"
+    ],
+    [
+      127,
+      2228.726938341464,
+      "passed"
+    ],
+    [
+      128,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      129,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      130,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      131,
+      2158.8534054807183,
+      "passed"
+    ],
+    [
+      132,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      133,
+      1762.663174255677,
+      "passed"
+    ],
+    [
+      134,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      135,
+      2168.1457133039585,
+      "passed"
+    ],
+    [
+      136,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      137,
+      2061.4048548061414,
+      "passed"
+    ],
+    [
+      138,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      139,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      140,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      141,
+      2286.695421148206,
+      "passed"
+    ],
+    [
+      142,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      143,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      144,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      145,
+      1683.4722166482109,
+      "passed"
+    ],
+    [
+      146,
+      null,
+      "approach thrust"
+    ],
+    [
+      147,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      148,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      149,
+      null,
+      "approach thrust"
+    ],
+    [
+      150,
+      2122.8712737448714,
+      "passed"
+    ],
+    [
+      151,
+      2291.3430308865504,
+      "passed"
+    ],
+    [
+      152,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      153,
+      null,
+      "approach thrust"
+    ],
+    [
+      154,
+      1727.7849548450042,
+      "passed"
+    ],
+    [
+      155,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      156,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      157,
+      2726.076353129515,
+      "passed"
+    ],
+    [
+      158,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      159,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      160,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      161,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      162,
+      null,
+      "maneuver thrust"
+    ],
+    [
+      163,
+      2308.3911786438443,
+      "passed"
+    ],
+    [
+      164,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      165,
+      1912.8235356300434,
+      "passed"
+    ],
+    [
+      166,
+      null,
+      "approach thrust"
+    ],
+    [
+      167,
+      2062.095211263475,
+      "passed"
+    ],
+    [
+      168,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      169,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      170,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      171,
+      2296.486368317851,
+      "passed"
+    ],
+    [
+      172,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      173,
+      null,
+      "approach thrust"
+    ],
+    [
+      174,
+      1512.9773685897753,
+      "passed"
+    ],
+    [
+      175,
+      2250.94420929008,
+      "passed"
+    ],
+    [
+      176,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      177,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      178,
+      1494.8361968606578,
+      "passed"
+    ],
+    [
+      179,
+      2848.418422384195,
+      "passed"
+    ],
+    [
+      180,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      181,
+      2249.8885494047263,
+      "passed"
+    ],
+    [
+      182,
+      2102.4642708994484,
+      "passed"
+    ],
+    [
+      183,
+      null,
+      "approach thrust"
+    ],
+    [
+      184,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      185,
+      2105.3021006946965,
+      "passed"
+    ],
+    [
+      186,
+      2299.328708818873,
+      "passed"
+    ],
+    [
+      187,
+      null,
+      "approach thrust"
+    ],
+    [
+      188,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      189,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      190,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      191,
+      null,
+      "approach thrust"
+    ],
+    [
+      192,
+      null,
+      "cruise_start thrust"
+    ]
+  ],
+  "best": {
+    "range_km": 2848.418422384195,
+    "packaging": {
+      "human_volume_m3": 4.0,
+      "luggage_volume_m3": 2.0,
+      "clear_width_m": 1.55,
+      "clear_height_m": 1.35,
+      "cabin_start_m": 1.1,
+      "cabin_end_m": 3.0115890083632015,
+      "luggage_end_m": 3.9673835125448025,
+      "body_outer_diameter_m": 2.1754804791094466,
+      "forward_fuel_kg": 1253.3040339722966,
+      "aft_fuel_kg": 896.9835679261528,
+      "tank_capacity_kg": 2238.291043133257,
+      "fuel_loaded_kg": 2150.2876018984493
+    },
+    "cases": [
+      {
+        "name": "liftoff",
+        "mass_properties": [
+          6079.4697699710505,
+          6.192215459549567,
+          0.0,
+          0.15946231224302934,
+          49256.42365894089,
+          8903.158305089892,
+          57631.858146704515,
+          0.0,
+          1000.357460345616,
+          0.0
+        ],
+        "speed_m_s": 82.0,
+        "rho_kg_m3": 1.225,
+        "mach": 0.2409681040512028,
+        "target_CL": 0.43108232536292956,
+        "noninduced_CD": 0.013380670109752387,
+        "load": 1.0,
+        "gradient": 0.0,
+        "qS_N": 138301.26802228086,
+        "available_thrust_N": 20462.0,
+        "fuel_kg": 2150.2876018984493,
+        "CLtot": 0.43108,
+        "Cmtot": -0.0,
+        "CDff": 0.0085832,
+        "CLa": 4.56075,
+        "Cma": -0.379613,
+        "Cnb": 0.028997,
+        "Alpha": 4.80257,
+        "tailtrim": 1.63802,
+        "Mach": 0.241,
+        "Xref": 6.1922,
+        "Zref": 0.15946,
+        "CDvis": 0.01338,
+        "max_abs_strip_cl": 0.6575,
+        "static_margin_mac": 0.08323477498218496,
+        "L_over_D": 19.626777878666847,
+        "thrust_required_N": 3037.631086855428
+      },
+      {
+        "name": "initial_climb",
+        "mass_properties": [
+          5988.2777234214855,
+          6.185167509334927,
+          0.0,
+          0.1568099321763667,
+          47533.20489766677,
+          8741.943287769,
+          55757.19680572696,
+          0.0,
+          977.1986268736443,
+          0.0
+        ],
+        "speed_m_s": 110.0,
+        "rho_kg_m3": 1.225,
+        "mach": 0.32324989567844276,
+        "target_CL": 0.23577167229708398,
+        "noninduced_CD": 0.013380670109752387,
+        "load": 1.0,
+        "gradient": 0.04,
+        "qS_N": 248876.46387114786,
+        "available_thrust_N": 20462.0,
+        "fuel_kg": 2059.095555348884,
+        "CLtot": 0.23577,
+        "Cmtot": 0.0,
+        "CDff": 0.0026048,
+        "CLa": 4.646842,
+        "Cma": -0.379248,
+        "Cnb": 0.028202,
+        "Alpha": 2.18567,
+        "tailtrim": 2.46165,
+        "Mach": 0.323,
+        "Xref": 6.1852,
+        "Zref": 0.15681,
+        "CDvis": 0.01338,
+        "max_abs_strip_cl": 0.3868,
+        "static_margin_mac": 0.08161413708492778,
+        "L_over_D": 14.749018851573336,
+        "thrust_required_N": 6325.528077524517
+      },
+      {
+        "name": "cruise_start",
+        "mass_properties": [
+          5897.0856768719195,
+          6.177901581278598,
+          0.0,
+          0.15407551973650835,
+          45809.89927401639,
+          8580.0280898746,
+          53881.92214655216,
+          0.0,
+          953.8089811922565,
+          0.0
+        ],
+        "speed_m_s": 244.9081,
+        "rho_kg_m3": 0.36392,
+        "mach": 0.83,
+        "target_CL": 0.15779147020391704,
+        "noninduced_CD": 0.013380670109752387,
+        "load": 1.0,
+        "gradient": 0.0,
+        "qS_N": 366500.5160187702,
+        "available_thrust_N": 5562.618188346815,
+        "fuel_kg": 1967.903508799318,
+        "CLtot": 0.15779,
+        "Cmtot": 0.0,
+        "CDff": 0.001242,
+        "CLa": 5.845545,
+        "Cma": -0.530535,
+        "Cnb": 0.032241,
+        "Alpha": 0.74002,
+        "tailtrim": 2.69284,
+        "Mach": 0.83,
+        "Xref": 6.1779,
+        "Zref": 0.15408,
+        "CDvis": 0.01338,
+        "max_abs_strip_cl": 0.2923,
+        "static_margin_mac": 0.09075885995232266,
+        "L_over_D": 10.79077889439386,
+        "thrust_required_N": 5359.216140796497
+      },
+      {
+        "name": "cruise_mid",
+        "mass_properties": [
+          5007.273551335905,
+          6.0931138398835065,
+          0.0,
+          0.12216704871658497,
+          28989.101295809713,
+          6955.513438970519,
+          35544.729916690325,
+          0.0,
+          710.8752196774944,
+          0.0
+        ],
+        "speed_m_s": 244.9081,
+        "rho_kg_m3": 0.36392,
+        "mach": 0.83,
+        "target_CL": 0.1339822920459227,
+        "noninduced_CD": 0.013380670109752387,
+        "load": 1.0,
+        "gradient": 0.0,
+        "qS_N": 366500.5160187702,
+        "available_thrust_N": 5562.618188346815,
+        "fuel_kg": 1078.0913832633032,
+        "CLtot": 0.13398,
+        "Cmtot": 0.0,
+        "CDff": 0.0009362,
+        "CLa": 5.845374,
+        "Cma": -0.747232,
+        "Cnb": 0.033295,
+        "Alpha": 0.52464,
+        "tailtrim": 2.57732,
+        "Mach": 0.83,
+        "Xref": 6.0931,
+        "Zref": 0.12217,
+        "CDvis": 0.01338,
+        "max_abs_strip_cl": 0.2637,
+        "static_margin_mac": 0.12783305225636546,
+        "L_over_D": 9.358190650115299,
+        "thrust_required_N": 5247.140282997957
+      },
+      {
+        "name": "cruise_end",
+        "mass_properties": [
+          4251.725308357369,
+          5.9932589846955135,
+          0.0,
+          0.08458831739836667,
+          14695.293720656191,
+          5486.628749525869,
+          19896.048306487188,
+          0.0,
+          475.09660116182306,
+          0.0
+        ],
+        "speed_m_s": 244.9081,
+        "rho_kg_m3": 0.36392,
+        "mach": 0.83,
+        "target_CL": 0.1137656842836952,
+        "noninduced_CD": 0.013380670109752387,
+        "load": 1.0,
+        "gradient": 0.0,
+        "qS_N": 366500.5160187702,
+        "available_thrust_N": 5562.618188346815,
+        "fuel_kg": 322.5431402847674,
+        "CLtot": 0.11377,
+        "Cmtot": 0.0,
+        "CDff": 0.0007196,
+        "CLa": 5.845036,
+        "Cma": -1.002456,
+        "Cnb": 0.034516,
+        "Alpha": 0.34175,
+        "tailtrim": 2.47921,
+        "Mach": 0.83,
+        "Xref": 5.9933,
+        "Zref": 0.084588,
+        "CDvis": 0.01338,
+        "max_abs_strip_cl": 0.2396,
+        "static_margin_mac": 0.17150553050485917,
+        "L_over_D": 8.068639757568295,
+        "thrust_required_N": 5167.756271228292
+      },
+      {
+        "name": "maneuver",
+        "mass_properties": [
+          5007.273551335905,
+          6.0931138398835065,
+          0.0,
+          0.12216704871658497,
+          28989.101295809713,
+          6955.513438970519,
+          35544.729916690325,
+          0.0,
+          710.8752196774944,
+          0.0
+        ],
+        "speed_m_s": 244.9081,
+        "rho_kg_m3": 0.36392,
+        "mach": 0.83,
+        "target_CL": 0.17417697965969953,
+        "noninduced_CD": 0.013380670109752387,
+        "load": 1.3,
+        "gradient": 0.0,
+        "qS_N": 366500.5160187702,
+        "available_thrust_N": 5562.618188346815,
+        "fuel_kg": 1078.0913832633032,
+        "CLtot": 0.17418,
+        "Cmtot": 0.0,
+        "CDff": 0.0014823,
+        "CLa": 5.845498,
+        "Cma": -0.753357,
+        "Cnb": 0.032944,
+        "Alpha": 0.95124,
+        "tailtrim": 2.36777,
+        "Mach": 0.83,
+        "Xref": 6.0931,
+        "Zref": 0.12217,
+        "CDvis": 0.01338,
+        "max_abs_strip_cl": 0.3197,
+        "static_margin_mac": 0.12887815546254572,
+        "L_over_D": 11.719057410046947,
+        "thrust_required_N": 5447.286214795808
+      },
+      {
+        "name": "approach",
+        "mass_properties": [
+          4251.725308357369,
+          5.9932589846955135,
+          0.0,
+          0.08458831739836667,
+          14695.293720656191,
+          5486.628749525869,
+          19896.048306487188,
+          0.0,
+          475.09660116182306,
+          0.0
+        ],
+        "speed_m_s": 72.0,
+        "rho_kg_m3": 1.225,
+        "mach": 0.21158174989861708,
+        "target_CL": 0.3905053665757783,
+        "noninduced_CD": 0.013380670109752387,
+        "load": 1.0,
+        "gradient": -0.0524,
+        "qS_N": 106626.08171140747,
+        "available_thrust_N": 20462.0,
+        "fuel_kg": 322.5431402847674,
+        "CLtot": 0.39051,
+        "Cmtot": -0.0,
+        "CDff": 0.0071138,
+        "CLa": 4.548684,
+        "Cma": -0.793897,
+        "Cnb": 0.030117,
+        "Alpha": 4.58375,
+        "tailtrim": -0.1014,
+        "Mach": 0.212,
+        "Xref": 5.9933,
+        "Zref": 0.084588,
+        "CDvis": 0.01338,
+        "max_abs_strip_cl": 0.6279,
+        "static_margin_mac": 0.1745333375543344,
+        "L_over_D": 19.05440823347631,
+        "thrust_required_N": 3.4108511912481845
+      }
+    ],
+    "genes": {
+      "wing_taper": 1.0,
+      "wing_sweep_deg": 0.7124433658633121,
+      "wing_dihedral_deg": 0.6370019482919949,
+      "wing_twist_deg": 0.46443182306998065,
+      "kink_eta": 1.0,
+      "kink_chord_bias": 0.1027326316991404,
+      "outer_sweep_delta_deg": 0.5783291790425881,
+      "winglet_height_m": 0.029341214688911488,
+      "winglet_cant_deg": 0.4974142196826366,
+      "span_h_m": 1.0,
+      "span_v_m": 0.33748255658190685,
+      "root_h_m": 0.11843263612859259,
+      "root_v_m": 0.08858244146777738,
+      "taper_h": 0.0,
+      "taper_v": 0.05756124534534901,
+      "sweep_h_deg": 0.5970822645827989,
+      "sweep_v_deg": 0.6984813777457128,
+      "twist_h_deg": 0.7119161507485917,
+      "tail_bias_deg": 0.027002372221359816,
+      "tail_kink": 0.36302365709679896,
+      "fin_kink": 0.5109028882985246,
+      "core_station_m": 1.0,
+      "forward_tank_preference": 0.8120805727805724,
+      "fuel_fill": 0.8876650092938551,
+      "mac": 0.5733684789850406,
+      "span": 0.4893608961228165,
+      "wing_x": 0.5308508417385858,
+      "stab_x": 0.0,
+      "stab_z": 0.2637848358895221,
+      "fin_x": 0.0,
+      "fin_z": 0.6053897275137975,
+      "has_kink": 0.2277453532703256,
+      "has_winglet": 0.709662549405413,
+      "wing_root_foil": 0.21201912100593653,
+      "wing_tip_foil": 0.6038688382426856,
+      "tail_foil": 0.2371436813000452,
+      "fin_foil": 0.941109475082528,
+      "tail_sections": 0.8368275005228679,
+      "fin_sections": 0.07792998133989487
+    },
+    "assumptions": {
+      "sea_density_kg_m3": 1.225,
+      "sea_sound_m_s": 340.294,
+      "cruise_density_kg_m3": 0.36392,
+      "cruise_sound_m_s": 295.07,
+      "liftoff_m_s": 82.0,
+      "climb_m_s": 110.0,
+      "approach_m_s": 72.0,
+      "climb_gradient": 0.04,
+      "approach_gradient": -0.0524,
+      "turn_load_factor": 1.3,
+      "max_strip_cl": 1.35,
+      "max_alpha_deg": 10.0,
+      "max_tail_deg": 12.0,
+      "min_static_margin_mac": 0.02,
+      "min_cnb_per_rad": 0.005,
+      "static_thrust_N": 20462.0,
+      "cruise_flow_lb_h": 1188.0,
+      "tsfc_weight_per_h": 0.95,
+      "phase_burn_fraction_mtow": 0.03,
+      "reserve_fraction_loaded_fuel": 0.15,
+      "fuel_kg_m3": 800.0,
+      "tank_fraction_gross_wing": 0.55,
+      "body_clear_width_m": 1.55,
+      "body_clear_height_m": 1.35,
+      "cabin_start_m": 1.1,
+      "body_radial_allowance_m": 0.06,
+      "body_wet_cylinder_fraction": 0.75,
+      "friction_form_coefficient": 0.0032,
+      "wave_onset_normal_mach": 0.7,
+      "wave_drag_gain": 1.5,
+      "base_core_kg": 3000.0,
+      "wing_kg_m2": 19.0,
+      "tail_kg_m2": 13.0,
+      "crew_kg": 180.0,
+      "bags_kg": 46.0
+    },
+    "area_m2": 33.58090252941782,
+    "mac_m": 2.274726414274569,
+    "span_m": 14.893608961228164,
+    "translations_m": {
+      "Wing": [
+        3.0617016834771715,
+        0.0,
+        0.0
+      ],
+      "Stab": [
+        9.0,
+        0.0,
+        0.46929877024533095
+      ],
+      "Rudder": [
+        9.0,
+        0.0,
+        0.9475456185193164
+      ]
+    },
+    "angles_deg": {
+      "Wing": 0.0,
+      "Stab": -2.864988138893201
+    },
+    "surfaces": {
+      "Wing": [
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "c": 2.59045831355722,
+          "inc": -0.0,
+          "foil": "2412"
+        },
+        {
+          "x": 4.9446123182164605,
+          "y": 7.337040750805835,
+          "z": 0.6189472116291931,
+          "c": 1.942843735167915,
+          "inc": -2.213409061580116,
+          "foil": "23012"
+        },
+        {
+          "x": 5.293375242471111,
+          "y": 7.446804480614082,
+          "z": 0.921539946939655,
+          "c": 0.9714218675839575,
+          "inc": -2.213409061580116,
+          "foil": "23012"
+        }
+      ],
+      "Stab": [
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0,
+          "c": 1.142119163354311,
+          "inc": 0.0,
+          "foil": "0010"
+        },
+        {
+          "x": 1.1408884975172233,
+          "y": 1.7,
+          "z": 0,
+          "c": 0.6840232726999779,
+          "inc": 0.42383230149718343,
+          "foil": "0010"
+        },
+        {
+          "x": 2.258310499111056,
+          "y": 3.4,
+          "z": 0,
+          "c": 0.31979336573920714,
+          "inc": 0.8476646029943669,
+          "foil": "0010"
+        }
+      ],
+      "Rudder": [
+        {
+          "x": 0.0,
+          "y": 0,
+          "z": 0.0,
+          "c": 1.1461610284218327,
+          "inc": 0,
+          "foil": "0012"
+        },
+        {
+          "x": 1.8239186262553306,
+          "y": 0,
+          "z": 1.8737203461892418,
+          "c": 0.3552318051624919,
+          "inc": 0,
+          "foil": "0012"
+        }
+      ]
+    },
+    "trial": 179
+  },
+  "package_sha256": {
+    "c2.fs": "b4215c7207d36fa6310afc3b720812d426c4a133648ef0b2986efb9fcc923924",
+    "c6.fs": "f0e4a77c4924e64574d14cd454be3c4e92f3ba67261efb2567c964270f358d2d",
+    "best.run": "b5f38faaba449624b3bf68ad4efeb85b3c83e41d6561f3636cebc08e4fe57578",
+    "c7.fs": "093d875ba675d9ac92cb25adf32f1d5cc0ce3fb3bbb61b1250e47e385c528aa8",
+    "c3.fs": "f6c63cff9dead8b06b513d4ab10aaec2789141e72c77692095cb0b5a3bdff0d7",
+    "c6.st": "6779b989d9ac932a584ed3831482e2d884ba16e513c83ee36a4661729ce9b655",
+    "c2.st": "f2ef46258dbc2c0865653844db5e0b3b4bae6c19d3f61502b895a9280706d3d2",
+    "c3.st": "9304f6016d963599bcff4a444d87dc2fc4962aae8345c5e2fccad98a9326a772",
+    "best.avl": "de24e4449041c30ec0545b0cbb1ee1c34e2de7c46fbe0ab945b9f9cfc282fd84",
+    "c7.st": "7393125b979edbcd2858b4ee286dcf4513c32f4e9990d2814b2d5f96aaa182f3",
+    "check.in": "e24814033ab2c04a303369017319a313fc75d9068b0a604ea11af82523ffcd5a",
+    "c4.st": "19e3edae09c108c2ae371be7f0e17a1324e200e67e1593f66e45af949d7c17ce",
+    "c5.st": "5734e84cd5a18278caf7fbd7557ec0bdadda9671a6715e7c1dffab477b504a24",
+    "best.mass": "c2ad83cc11fb4b0fcfce4e7e6e0d140626318eb2e236b3511f7e7a32370ec485",
+    "c1.st": "fe42d39ca01afe3f10e96299d282a6fe5257f23fe64978cbe8aa4db64d3cd6c1",
+    "c4.fs": "a7418e3cf3cc182734102280c204d3882497490844eab2fc77f00fcac85075c3",
+    "c1.fs": "11be7d8343bfbd499ec515c860f40757bd3a4391b0442f88e91d03a5c3e30ac1",
+    "solver.log": "eb2b30dd28fe3788688c33f651ec249895f12d6e997344498306c34d71abeb3b",
+    "c5.fs": "2522e0f63a8a078ec4bfbb030d2a966465ba873b452f053624e352494608dc40"
+  }
+}

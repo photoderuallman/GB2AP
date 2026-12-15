@@ -1,0 +1,18 @@
+--- project/engineering/analysis/006/avl_geometry.py	2026-12-15 12:58:22
++++ agents/engineer/work/006/mirror-fix.py	2026-12-15 13:00:00
+@@ -229,6 +229,15 @@
+             raise ValueError("folded-back section frame")
+         station /= np.linalg.norm(station,axis=1)[:,None]
+         normals = np.c_[np.zeros(len(sec)),-station[:,1],station[:,0]]
++        # A section on the mirror plane must end on that plane. An oblique
++        # thickness axis here would penetrate the opposite half at the root.
++        if surf.mirror is not None:
++            for j in (0, len(sec)-1):
++                y = sec[j].data[1]*surf.scale[1] + surf.translate[1]
++                if abs(y-surf.mirror) <= 1e-12:
++                    if abs(normals[j,2]) < 1e-8:
++                        raise ValueError("duplicating a vertical section on the mirror plane is ambiguous")
++                    normals[j] = [0., 0., np.sign(normals[j,2])]
+         for mirror in ([False,True] if surf.mirror is not None else [False]):
+             wires = [section_wires(occ,s,n,surf,h,mirror,units,rotate) for s,n,h in zip(sec,normals,hinge)]
+             used = set()

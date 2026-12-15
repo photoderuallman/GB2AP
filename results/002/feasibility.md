@@ -1,0 +1,8 @@
+VERDICT: ACCEPT
+
+Accept the designer’s reference wing, swept jet and propeller forms for **comparative analysis**. The implemented deliverable is the [engineering feasibility study](../../project/engineering/analysis/002/study.md) and its [calculation](../../project/engineering/analysis/002/screen.py). No candidate has reached geometry release or demonstrated compliance.
+
+- **Weight and fuel.** For the 8,500 kg trial twin jet and 226 kg payload, direct Dublin–JFK in still air needs about 4,400 kg of usable fuel with equipped mass at most 3,874 kg, under the central efficiency and reserve assumptions in the study.
+- **Volume and CG.** The reference outboard panels enclose 4.06 m³ gross, against a 5.50 m³ usable fuel requirement for that case. Advance the centre-box or body-tank alternative. The two checked cases fit the trial 0.38 m³ bay envelope. TODO: establish the combined loading path, restraints, actual usable fuel volume and CG throughout the flight.
+- **Drag and structure.** Compare the existing NACA 2412 with a swept supercritical wing and size aluminium and composite options on equal load, stiffness and damage-tolerance criteria. Full-aircraft transonic drag, structural mass, buffet and flutter remain unknown.
+- **Systems and classification.** Aft single and twin engines differ in inlet losses, yaw, redundancy and oceanic diversion needs. The two-seat configuration implies a maximum of one passenger and points to CS 23.2005(b)(1). The literal request for (b)(2) cannot be met. High-speed classification depends on actual limits. [EASA CS 23.2005](https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-normal-category-CS-6-AMC-GM-5?erules-id=ERULES-1963177438-6869)

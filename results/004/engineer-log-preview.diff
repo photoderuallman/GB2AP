@@ -1,0 +1,7 @@
+--- a/project/engineering/log.md
++++ b/project/engineering/log.md
+@@ -1,3 +1,4 @@
+ 2026-12-12 · task 000 · Indexed technical source evidence in [Notes](../notes/technical-source-provenance.md) to distinguish captured references from missing attachments and approved aircraft data.
+ 2026-12-13 · task 002 · Compared candidate power plants, mass budgets and wing fuel volume in [the feasibility study](analysis/002/study.md) to test the transatlantic mission.
+ 2026-12-13 · task 003 · Prepared and checked a provisional [swept-jet AVL package](analysis/003/README.md) to examine lift distribution and static trim for the task 002 range trial.
++2026-12-14 · task 004 · Added the [45% fuel swept-jet AVL package](analysis/004/README.md) to examine lift and pitch trim at the loading points of the task 002 headwind trial.

@@ -1,0 +1,5227 @@
+{
+  "status": "no_feasible_candidate",
+  "trials": 1000,
+  "seed": 5,
+  "solver_completed": 686,
+  "feasible": 0,
+  "rejections": {
+    "liftoff pitch trim": 291,
+    "solver: Missing or non-finite AVL output tailtrim": 11,
+    "solver: Unresolved strip loading": 21,
+    "liftoff angle": 217,
+    "phase fuel and reserve": 61,
+    "liftoff strip lift": 97,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpqri5dao3/c7.st": 1,
+    "solver: AVL failure (status 0), inspect solver.log": 39,
+    "solver: Missing or non-finite AVL output CDff": 2,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpg7up2liy/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj4l75_w2/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpwemx84xe/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmppzczuhy0/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpad890qcd/c1.st": 1,
+    "cruise_start thrust": 27,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj0dl32yc/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj92ea6mw/c1.st": 1,
+    "solver: AVL case, lift, moment, reference or drag mismatch": 6,
+    "solver: Missing or non-finite AVL output Cma": 6,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpah1q_oqo/c1.st": 1,
+    "liftoff directional stability": 13,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2c1dyshs/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpus5cvvz0/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpe_w2tqye/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5rt9zrta/c1.st": 1,
+    "mass or tank capacity": 11,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpn4ojqvee/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphye550bc/c1.st": 1,
+    "liftoff static margin": 30,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8zvdbsqk/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp4uqdrei6/c7.st": 1,
+    "nonpositive induced drag or lift slope": 7,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0vjewdeu/c7.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2eh38rh7/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmps7ti0x_o/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpeo3hqnzx/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_vl748xi/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxwrmsgzf/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpipbn3eg8/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8uyakz7h/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpfl4udcl6/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpobpu61fo/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmppe46xkg5/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp33yaz2ek/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8b3ct1ii/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp38bi2ctr/c7.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmptff6svsd/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp35koh1zf/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0spmokaw/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpriq81s11/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp3c_cduig/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpkd3pc613/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplby0t9r_/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzv8rr36e/c3.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2abetydu/c7.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpmpcaqv2q/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp95jrylhb/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp1xnkq42t/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp96p02iuo/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpri24tj7r/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp67hi4p67/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpdjxa44oq/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpx_1qi93a/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpm7awjvmm/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpyfgjdowa/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpk2si9i0c/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpuroww9z9/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpmq6vn354/c1.st": 1,
+    "cruise_start strip lift": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpoch2_635/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphrh26yol/c1.st": 1,
+    "cruise_start static margin": 3,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp3aqkxn03/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpz4w4fcw5/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplc8703nr/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvfygtopt/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8es_lz14/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpic1og1qm/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmprg3mopew/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpa477wgfi/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpsk_0vzls/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpisi8arxo/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpbbky1ijj/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmph3i8i612/c3.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpamgv4yvl/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpo4vb_9as/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmptwm4q_bk/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8ecqp87n/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp1kmwy6iw/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpp_gp77l6/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpkpyj4ghj/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_hq1zhju/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5pz54pa8/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmph8xbtos9/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpe21nmeo1/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpdjfew4s0/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5ieha6dl/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp7xslabh6/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj__i07m1/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphhec91ta/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2lk6sfb7/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplmqfm2nh/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvvqjmfbt/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplc5wze9f/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpnqvx9fba/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpm_7y5xrn/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpkcplbcee/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpivhurzwx/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpyow0x7r1/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpsh3vfowj/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpwolmonrm/c7.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0k5nsnfw/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp1gsk842j/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpb3l_t6ns/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxkyo0_jz/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpatxm5v2c/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpp3gu4yv5/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpd2jasomo/c4.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpr2gihcuk/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp4bpufyar/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpiuxdvjxv/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_l78hstq/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpla20z9a8/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp89j77hnt/c7.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmppeszj3l2/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxxnz7yrk/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvzjxv6in/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphsy2smj_/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpnnhcn91n/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp03loil2e/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp9olnhy89/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpef_msjz_/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp652zou1q/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0wc1nw3g/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_s3t91ye/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpyz54ujf_/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpdghwea4v/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpymzp06lb/c7.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp7jczqsn5/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmprf5o531v/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplyj_5be3/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmptlxfb3wd/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpfje49yft/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp615myten/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpgc9ylb2o/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxo35qus1/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp989oa6_d/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpan58ba5t/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp42nwbqki/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzs2__54h/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplpuy9971/c7.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvrs5wgar/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpubv14dar/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpad1bvmdt/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp14z_bxxk/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpv4xakgic/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp6xk4dgj0/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0h8sa6dc/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzao44o2q/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp4axquaeq/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5hlfe2qt/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpy_awthea/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpffc93ryw/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplznshfbh/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0ob2lsx6/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpjf1ia7c5/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2z_34ld7/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzy34pljc/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpmifb09zr/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp9nlz7fa6/c2.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpfqo3vxj_/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_5aaiq4r/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpx_ra7otr/c1.st": 1,
+    "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphinbe4xy/c7.st": 1
+  },
+  "source_sha256": {
+    "limits": "90dfe33330d465b584f5fc9fc15fd97abab90f9ef3c9a8b73e4d289b1d80b991",
+    "script": "9cb6881d09289604b7c2eac536b2099988381ebbc423b90ab12f78ce51a7e606",
+    "avl": "7e531256bc7baac07c42dd187c634655a9becada8af5033fd39326be9e2d7876"
+  },
+  "assumptions": {
+    "sea_density_kg_m3": 1.225,
+    "sea_sound_m_s": 340.294,
+    "cruise_density_kg_m3": 0.36392,
+    "cruise_sound_m_s": 295.07,
+    "liftoff_m_s": 82.0,
+    "climb_m_s": 110.0,
+    "approach_m_s": 72.0,
+    "climb_gradient": 0.04,
+    "approach_gradient": -0.0524,
+    "turn_load_factor": 1.3,
+    "max_strip_cl": 1.35,
+    "max_alpha_deg": 10.0,
+    "max_tail_deg": 12.0,
+    "min_static_margin_mac": 0.02,
+    "min_cnb_per_rad": 0.005,
+    "static_thrust_N": 20462.0,
+    "cruise_flow_lb_h": 1188.0,
+    "tsfc_weight_per_h": 0.95,
+    "phase_burn_fraction_mtow": 0.03,
+    "reserve_fraction_loaded_fuel": 0.15,
+    "fuel_kg_m3": 800.0,
+    "tank_fraction_gross_wing": 0.55,
+    "body_clear_width_m": 1.55,
+    "body_clear_height_m": 1.35,
+    "cabin_start_m": 1.1,
+    "body_radial_allowance_m": 0.06,
+    "body_wet_cylinder_fraction": 0.75,
+    "friction_form_coefficient": 0.0032,
+    "wave_onset_normal_mach": 0.7,
+    "wave_drag_gain": 1.5,
+    "base_core_kg": 3000.0,
+    "wing_kg_m2": 19.0,
+    "tail_kg_m2": 13.0,
+    "crew_kg": 180.0,
+    "bags_kg": 46.0
+  },
+  "search_history": [
+    [
+      1,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      2,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      3,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      4,
+      null,
+      "liftoff angle"
+    ],
+    [
+      5,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      6,
+      null,
+      "liftoff angle"
+    ],
+    [
+      7,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      8,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      9,
+      null,
+      "liftoff angle"
+    ],
+    [
+      10,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      11,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpqri5dao3/c7.st"
+    ],
+    [
+      12,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      13,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      14,
+      null,
+      "solver: Missing or non-finite AVL output CDff"
+    ],
+    [
+      15,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      16,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      17,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      18,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      19,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      20,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      21,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      22,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpg7up2liy/c1.st"
+    ],
+    [
+      23,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj4l75_w2/c1.st"
+    ],
+    [
+      24,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      25,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      26,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpwemx84xe/c1.st"
+    ],
+    [
+      27,
+      null,
+      "liftoff angle"
+    ],
+    [
+      28,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      29,
+      null,
+      "liftoff angle"
+    ],
+    [
+      30,
+      null,
+      "liftoff angle"
+    ],
+    [
+      31,
+      null,
+      "liftoff angle"
+    ],
+    [
+      32,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      33,
+      null,
+      "liftoff angle"
+    ],
+    [
+      34,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      35,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      36,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      37,
+      null,
+      "liftoff angle"
+    ],
+    [
+      38,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmppzczuhy0/c1.st"
+    ],
+    [
+      39,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      40,
+      null,
+      "liftoff angle"
+    ],
+    [
+      41,
+      null,
+      "liftoff angle"
+    ],
+    [
+      42,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      43,
+      null,
+      "liftoff angle"
+    ],
+    [
+      44,
+      null,
+      "liftoff angle"
+    ],
+    [
+      45,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpad890qcd/c1.st"
+    ],
+    [
+      46,
+      null,
+      "liftoff angle"
+    ],
+    [
+      47,
+      null,
+      "liftoff angle"
+    ],
+    [
+      48,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      49,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      50,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      51,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      52,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj0dl32yc/c1.st"
+    ],
+    [
+      53,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      54,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      55,
+      null,
+      "liftoff angle"
+    ],
+    [
+      56,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      57,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      58,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj92ea6mw/c1.st"
+    ],
+    [
+      59,
+      null,
+      "liftoff angle"
+    ],
+    [
+      60,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      61,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      62,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      63,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      64,
+      null,
+      "liftoff angle"
+    ],
+    [
+      65,
+      null,
+      "solver: AVL case, lift, moment, reference or drag mismatch"
+    ],
+    [
+      66,
+      null,
+      "solver: Missing or non-finite AVL output Cma"
+    ],
+    [
+      67,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpah1q_oqo/c1.st"
+    ],
+    [
+      68,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      69,
+      null,
+      "liftoff angle"
+    ],
+    [
+      70,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      71,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      72,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      73,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      74,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      75,
+      null,
+      "liftoff angle"
+    ],
+    [
+      76,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      77,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      78,
+      null,
+      "liftoff angle"
+    ],
+    [
+      79,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      80,
+      null,
+      "liftoff angle"
+    ],
+    [
+      81,
+      null,
+      "liftoff angle"
+    ],
+    [
+      82,
+      null,
+      "liftoff angle"
+    ],
+    [
+      83,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      84,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      85,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      86,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      87,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2c1dyshs/c1.st"
+    ],
+    [
+      88,
+      null,
+      "liftoff angle"
+    ],
+    [
+      89,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      90,
+      null,
+      "liftoff angle"
+    ],
+    [
+      91,
+      null,
+      "liftoff angle"
+    ],
+    [
+      92,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      93,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      94,
+      null,
+      "liftoff angle"
+    ],
+    [
+      95,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      96,
+      null,
+      "liftoff angle"
+    ],
+    [
+      97,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      98,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      99,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      100,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpus5cvvz0/c1.st"
+    ],
+    [
+      101,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      102,
+      null,
+      "liftoff angle"
+    ],
+    [
+      103,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      104,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      105,
+      null,
+      "liftoff angle"
+    ],
+    [
+      106,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpe_w2tqye/c1.st"
+    ],
+    [
+      107,
+      null,
+      "solver: AVL case, lift, moment, reference or drag mismatch"
+    ],
+    [
+      108,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      109,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      110,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      111,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      112,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      113,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5rt9zrta/c1.st"
+    ],
+    [
+      114,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      115,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      116,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      117,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpn4ojqvee/c1.st"
+    ],
+    [
+      118,
+      null,
+      "liftoff angle"
+    ],
+    [
+      119,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      120,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      121,
+      null,
+      "liftoff angle"
+    ],
+    [
+      122,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphye550bc/c1.st"
+    ],
+    [
+      123,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      124,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      125,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      126,
+      null,
+      "liftoff angle"
+    ],
+    [
+      127,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      128,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      129,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      130,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      131,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8zvdbsqk/c1.st"
+    ],
+    [
+      132,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp4uqdrei6/c7.st"
+    ],
+    [
+      133,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      134,
+      null,
+      "nonpositive induced drag or lift slope"
+    ],
+    [
+      135,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0vjewdeu/c7.st"
+    ],
+    [
+      136,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      137,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2eh38rh7/c1.st"
+    ],
+    [
+      138,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      139,
+      null,
+      "solver: Missing or non-finite AVL output Cma"
+    ],
+    [
+      140,
+      null,
+      "liftoff angle"
+    ],
+    [
+      141,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      142,
+      null,
+      "liftoff angle"
+    ],
+    [
+      143,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmps7ti0x_o/c1.st"
+    ],
+    [
+      144,
+      null,
+      "liftoff angle"
+    ],
+    [
+      145,
+      null,
+      "liftoff angle"
+    ],
+    [
+      146,
+      null,
+      "solver: Missing or non-finite AVL output Cma"
+    ],
+    [
+      147,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      148,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      149,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpeo3hqnzx/c1.st"
+    ],
+    [
+      150,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      151,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_vl748xi/c1.st"
+    ],
+    [
+      152,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      153,
+      null,
+      "liftoff angle"
+    ],
+    [
+      154,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      155,
+      null,
+      "nonpositive induced drag or lift slope"
+    ],
+    [
+      156,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxwrmsgzf/c1.st"
+    ],
+    [
+      157,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      158,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpipbn3eg8/c1.st"
+    ],
+    [
+      159,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      160,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      161,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      162,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8uyakz7h/c1.st"
+    ],
+    [
+      163,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      164,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpfl4udcl6/c1.st"
+    ],
+    [
+      165,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpobpu61fo/c1.st"
+    ],
+    [
+      166,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      167,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      168,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmppe46xkg5/c1.st"
+    ],
+    [
+      169,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp33yaz2ek/c1.st"
+    ],
+    [
+      170,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      171,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      172,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      173,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      174,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8b3ct1ii/c1.st"
+    ],
+    [
+      175,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      176,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      177,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      178,
+      null,
+      "liftoff angle"
+    ],
+    [
+      179,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      180,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      181,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      182,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      183,
+      null,
+      "liftoff angle"
+    ],
+    [
+      184,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp38bi2ctr/c7.st"
+    ],
+    [
+      185,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      186,
+      null,
+      "liftoff angle"
+    ],
+    [
+      187,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmptff6svsd/c1.st"
+    ],
+    [
+      188,
+      null,
+      "liftoff angle"
+    ],
+    [
+      189,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp35koh1zf/c1.st"
+    ],
+    [
+      190,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      191,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      192,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      193,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      194,
+      null,
+      "liftoff angle"
+    ],
+    [
+      195,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0spmokaw/c1.st"
+    ],
+    [
+      196,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpriq81s11/c1.st"
+    ],
+    [
+      197,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      198,
+      null,
+      "liftoff angle"
+    ],
+    [
+      199,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      200,
+      null,
+      "solver: Missing or non-finite AVL output Cma"
+    ],
+    [
+      201,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      202,
+      null,
+      "liftoff angle"
+    ],
+    [
+      203,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      204,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      205,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp3c_cduig/c1.st"
+    ],
+    [
+      206,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      207,
+      null,
+      "liftoff angle"
+    ],
+    [
+      208,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      209,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      210,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpkd3pc613/c1.st"
+    ],
+    [
+      211,
+      null,
+      "liftoff angle"
+    ],
+    [
+      212,
+      null,
+      "liftoff angle"
+    ],
+    [
+      213,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      214,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      215,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      216,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      217,
+      null,
+      "liftoff angle"
+    ],
+    [
+      218,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      219,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      220,
+      null,
+      "liftoff angle"
+    ],
+    [
+      221,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplby0t9r_/c1.st"
+    ],
+    [
+      222,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzv8rr36e/c3.st"
+    ],
+    [
+      223,
+      null,
+      "liftoff angle"
+    ],
+    [
+      224,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2abetydu/c7.st"
+    ],
+    [
+      225,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      226,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      227,
+      null,
+      "liftoff angle"
+    ],
+    [
+      228,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      229,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpmpcaqv2q/c1.st"
+    ],
+    [
+      230,
+      null,
+      "liftoff angle"
+    ],
+    [
+      231,
+      null,
+      "liftoff angle"
+    ],
+    [
+      232,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      233,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      234,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      235,
+      null,
+      "liftoff angle"
+    ],
+    [
+      236,
+      null,
+      "liftoff angle"
+    ],
+    [
+      237,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      238,
+      null,
+      "liftoff angle"
+    ],
+    [
+      239,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      240,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp95jrylhb/c1.st"
+    ],
+    [
+      241,
+      null,
+      "liftoff angle"
+    ],
+    [
+      242,
+      null,
+      "liftoff angle"
+    ],
+    [
+      243,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      244,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      245,
+      null,
+      "liftoff angle"
+    ],
+    [
+      246,
+      null,
+      "liftoff angle"
+    ],
+    [
+      247,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      248,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      249,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      250,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      251,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      252,
+      null,
+      "liftoff angle"
+    ],
+    [
+      253,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp1xnkq42t/c1.st"
+    ],
+    [
+      254,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      255,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      256,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      257,
+      null,
+      "liftoff angle"
+    ],
+    [
+      258,
+      null,
+      "liftoff angle"
+    ],
+    [
+      259,
+      null,
+      "liftoff angle"
+    ],
+    [
+      260,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      261,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      262,
+      null,
+      "liftoff angle"
+    ],
+    [
+      263,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp96p02iuo/c1.st"
+    ],
+    [
+      264,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpri24tj7r/c1.st"
+    ],
+    [
+      265,
+      null,
+      "liftoff angle"
+    ],
+    [
+      266,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      267,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      268,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      269,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp67hi4p67/c2.st"
+    ],
+    [
+      270,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      271,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      272,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      273,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      274,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      275,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      276,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      277,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      278,
+      null,
+      "liftoff angle"
+    ],
+    [
+      279,
+      null,
+      "liftoff angle"
+    ],
+    [
+      280,
+      null,
+      "liftoff angle"
+    ],
+    [
+      281,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      282,
+      null,
+      "solver: AVL case, lift, moment, reference or drag mismatch"
+    ],
+    [
+      283,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      284,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      285,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      286,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpdjxa44oq/c1.st"
+    ],
+    [
+      287,
+      null,
+      "solver: AVL case, lift, moment, reference or drag mismatch"
+    ],
+    [
+      288,
+      null,
+      "liftoff angle"
+    ],
+    [
+      289,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      290,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      291,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      292,
+      null,
+      "solver: Missing or non-finite AVL output CDff"
+    ],
+    [
+      293,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpx_1qi93a/c1.st"
+    ],
+    [
+      294,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      295,
+      null,
+      "liftoff angle"
+    ],
+    [
+      296,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      297,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpm7awjvmm/c1.st"
+    ],
+    [
+      298,
+      null,
+      "liftoff angle"
+    ],
+    [
+      299,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpyfgjdowa/c1.st"
+    ],
+    [
+      300,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      301,
+      null,
+      "liftoff angle"
+    ],
+    [
+      302,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpk2si9i0c/c1.st"
+    ],
+    [
+      303,
+      null,
+      "liftoff angle"
+    ],
+    [
+      304,
+      null,
+      "liftoff angle"
+    ],
+    [
+      305,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpuroww9z9/c1.st"
+    ],
+    [
+      306,
+      null,
+      "liftoff angle"
+    ],
+    [
+      307,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      308,
+      null,
+      "liftoff angle"
+    ],
+    [
+      309,
+      null,
+      "liftoff angle"
+    ],
+    [
+      310,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      311,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      312,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpmq6vn354/c1.st"
+    ],
+    [
+      313,
+      null,
+      "liftoff angle"
+    ],
+    [
+      314,
+      null,
+      "cruise_start strip lift"
+    ],
+    [
+      315,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      316,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpoch2_635/c1.st"
+    ],
+    [
+      317,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      318,
+      null,
+      "liftoff angle"
+    ],
+    [
+      319,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      320,
+      null,
+      "liftoff angle"
+    ],
+    [
+      321,
+      null,
+      "liftoff angle"
+    ],
+    [
+      322,
+      null,
+      "liftoff angle"
+    ],
+    [
+      323,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      324,
+      null,
+      "liftoff angle"
+    ],
+    [
+      325,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      326,
+      null,
+      "solver: Missing or non-finite AVL output Cma"
+    ],
+    [
+      327,
+      null,
+      "liftoff angle"
+    ],
+    [
+      328,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      329,
+      null,
+      "liftoff angle"
+    ],
+    [
+      330,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      331,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      332,
+      null,
+      "liftoff angle"
+    ],
+    [
+      333,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      334,
+      null,
+      "liftoff angle"
+    ],
+    [
+      335,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      336,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      337,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      338,
+      null,
+      "liftoff angle"
+    ],
+    [
+      339,
+      null,
+      "liftoff angle"
+    ],
+    [
+      340,
+      null,
+      "liftoff angle"
+    ],
+    [
+      341,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      342,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      343,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      344,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      345,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      346,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      347,
+      null,
+      "solver: Missing or non-finite AVL output Cma"
+    ],
+    [
+      348,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      349,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      350,
+      null,
+      "liftoff angle"
+    ],
+    [
+      351,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      352,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphrh26yol/c1.st"
+    ],
+    [
+      353,
+      null,
+      "liftoff angle"
+    ],
+    [
+      354,
+      null,
+      "cruise_start static margin"
+    ],
+    [
+      355,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      356,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      357,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      358,
+      null,
+      "liftoff angle"
+    ],
+    [
+      359,
+      null,
+      "liftoff angle"
+    ],
+    [
+      360,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      361,
+      null,
+      "liftoff angle"
+    ],
+    [
+      362,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      363,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      364,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp3aqkxn03/c1.st"
+    ],
+    [
+      365,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpz4w4fcw5/c1.st"
+    ],
+    [
+      366,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      367,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      368,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      369,
+      null,
+      "nonpositive induced drag or lift slope"
+    ],
+    [
+      370,
+      null,
+      "liftoff angle"
+    ],
+    [
+      371,
+      null,
+      "liftoff angle"
+    ],
+    [
+      372,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      373,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplc8703nr/c1.st"
+    ],
+    [
+      374,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      375,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      376,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      377,
+      null,
+      "liftoff angle"
+    ],
+    [
+      378,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvfygtopt/c1.st"
+    ],
+    [
+      379,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      380,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8es_lz14/c1.st"
+    ],
+    [
+      381,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpic1og1qm/c1.st"
+    ],
+    [
+      382,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      383,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      384,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmprg3mopew/c1.st"
+    ],
+    [
+      385,
+      null,
+      "liftoff angle"
+    ],
+    [
+      386,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      387,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpa477wgfi/c2.st"
+    ],
+    [
+      388,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      389,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      390,
+      null,
+      "liftoff angle"
+    ],
+    [
+      391,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      392,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      393,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      394,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      395,
+      null,
+      "liftoff angle"
+    ],
+    [
+      396,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      397,
+      null,
+      "liftoff angle"
+    ],
+    [
+      398,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      399,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      400,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      401,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      402,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      403,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      404,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      405,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      406,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      407,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      408,
+      null,
+      "liftoff angle"
+    ],
+    [
+      409,
+      null,
+      "liftoff angle"
+    ],
+    [
+      410,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      411,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpsk_0vzls/c1.st"
+    ],
+    [
+      412,
+      null,
+      "liftoff angle"
+    ],
+    [
+      413,
+      null,
+      "liftoff angle"
+    ],
+    [
+      414,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      415,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      416,
+      null,
+      "liftoff angle"
+    ],
+    [
+      417,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpisi8arxo/c1.st"
+    ],
+    [
+      418,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      419,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      420,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      421,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      422,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpbbky1ijj/c1.st"
+    ],
+    [
+      423,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      424,
+      null,
+      "liftoff angle"
+    ],
+    [
+      425,
+      null,
+      "liftoff angle"
+    ],
+    [
+      426,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      427,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      428,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmph3i8i612/c3.st"
+    ],
+    [
+      429,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      430,
+      null,
+      "liftoff angle"
+    ],
+    [
+      431,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      432,
+      null,
+      "liftoff angle"
+    ],
+    [
+      433,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpamgv4yvl/c1.st"
+    ],
+    [
+      434,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      435,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      436,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      437,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      438,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      439,
+      null,
+      "liftoff angle"
+    ],
+    [
+      440,
+      null,
+      "liftoff angle"
+    ],
+    [
+      441,
+      null,
+      "liftoff angle"
+    ],
+    [
+      442,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpo4vb_9as/c1.st"
+    ],
+    [
+      443,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      444,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmptwm4q_bk/c1.st"
+    ],
+    [
+      445,
+      null,
+      "liftoff angle"
+    ],
+    [
+      446,
+      null,
+      "liftoff angle"
+    ],
+    [
+      447,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp8ecqp87n/c1.st"
+    ],
+    [
+      448,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      449,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      450,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      451,
+      null,
+      "nonpositive induced drag or lift slope"
+    ],
+    [
+      452,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp1kmwy6iw/c1.st"
+    ],
+    [
+      453,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      454,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpp_gp77l6/c1.st"
+    ],
+    [
+      455,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      456,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      457,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      458,
+      null,
+      "liftoff angle"
+    ],
+    [
+      459,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      460,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      461,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      462,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      463,
+      null,
+      "liftoff angle"
+    ],
+    [
+      464,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      465,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      466,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpkpyj4ghj/c1.st"
+    ],
+    [
+      467,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      468,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      469,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      470,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      471,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      472,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      473,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      474,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      475,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      476,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      477,
+      null,
+      "liftoff angle"
+    ],
+    [
+      478,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      479,
+      null,
+      "liftoff angle"
+    ],
+    [
+      480,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      481,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      482,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      483,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_hq1zhju/c1.st"
+    ],
+    [
+      484,
+      null,
+      "liftoff angle"
+    ],
+    [
+      485,
+      null,
+      "liftoff angle"
+    ],
+    [
+      486,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      487,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      488,
+      null,
+      "liftoff angle"
+    ],
+    [
+      489,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      490,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      491,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5pz54pa8/c1.st"
+    ],
+    [
+      492,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      493,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      494,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      495,
+      null,
+      "liftoff angle"
+    ],
+    [
+      496,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      497,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmph8xbtos9/c1.st"
+    ],
+    [
+      498,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      499,
+      null,
+      "liftoff angle"
+    ],
+    [
+      500,
+      null,
+      "liftoff angle"
+    ],
+    [
+      501,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      502,
+      null,
+      "liftoff angle"
+    ],
+    [
+      503,
+      null,
+      "liftoff angle"
+    ],
+    [
+      504,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      505,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      506,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      507,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      508,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpe21nmeo1/c1.st"
+    ],
+    [
+      509,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      510,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpdjfew4s0/c1.st"
+    ],
+    [
+      511,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      512,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      513,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      514,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      515,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      516,
+      null,
+      "liftoff angle"
+    ],
+    [
+      517,
+      null,
+      "liftoff angle"
+    ],
+    [
+      518,
+      null,
+      "nonpositive induced drag or lift slope"
+    ],
+    [
+      519,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      520,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      521,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5ieha6dl/c1.st"
+    ],
+    [
+      522,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      523,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      524,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp7xslabh6/c1.st"
+    ],
+    [
+      525,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      526,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      527,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpj__i07m1/c1.st"
+    ],
+    [
+      528,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      529,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      530,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      531,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      532,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      533,
+      null,
+      "liftoff angle"
+    ],
+    [
+      534,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      535,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      536,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      537,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphhec91ta/c1.st"
+    ],
+    [
+      538,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2lk6sfb7/c1.st"
+    ],
+    [
+      539,
+      null,
+      "liftoff angle"
+    ],
+    [
+      540,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      541,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      542,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      543,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      544,
+      null,
+      "liftoff angle"
+    ],
+    [
+      545,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      546,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplmqfm2nh/c1.st"
+    ],
+    [
+      547,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvvqjmfbt/c1.st"
+    ],
+    [
+      548,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      549,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      550,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      551,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      552,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      553,
+      null,
+      "liftoff angle"
+    ],
+    [
+      554,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplc5wze9f/c2.st"
+    ],
+    [
+      555,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      556,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpnqvx9fba/c1.st"
+    ],
+    [
+      557,
+      null,
+      "liftoff angle"
+    ],
+    [
+      558,
+      null,
+      "liftoff angle"
+    ],
+    [
+      559,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      560,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      561,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpm_7y5xrn/c1.st"
+    ],
+    [
+      562,
+      null,
+      "liftoff angle"
+    ],
+    [
+      563,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      564,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      565,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpkcplbcee/c1.st"
+    ],
+    [
+      566,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      567,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      568,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      569,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpivhurzwx/c1.st"
+    ],
+    [
+      570,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpyow0x7r1/c1.st"
+    ],
+    [
+      571,
+      null,
+      "liftoff angle"
+    ],
+    [
+      572,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      573,
+      null,
+      "liftoff angle"
+    ],
+    [
+      574,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      575,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      576,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      577,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpsh3vfowj/c1.st"
+    ],
+    [
+      578,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      579,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      580,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpwolmonrm/c7.st"
+    ],
+    [
+      581,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      582,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0k5nsnfw/c1.st"
+    ],
+    [
+      583,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      584,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      585,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      586,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      587,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      588,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      589,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      590,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      591,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      592,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      593,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      594,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      595,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp1gsk842j/c2.st"
+    ],
+    [
+      596,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      597,
+      null,
+      "liftoff angle"
+    ],
+    [
+      598,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpb3l_t6ns/c1.st"
+    ],
+    [
+      599,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      600,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      601,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      602,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      603,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      604,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      605,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      606,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxkyo0_jz/c1.st"
+    ],
+    [
+      607,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpatxm5v2c/c1.st"
+    ],
+    [
+      608,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      609,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      610,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpp3gu4yv5/c1.st"
+    ],
+    [
+      611,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      612,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      613,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      614,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      615,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpd2jasomo/c4.st"
+    ],
+    [
+      616,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      617,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      618,
+      null,
+      "liftoff angle"
+    ],
+    [
+      619,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      620,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      621,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      622,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      623,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      624,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      625,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpr2gihcuk/c1.st"
+    ],
+    [
+      626,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      627,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      628,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      629,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      630,
+      null,
+      "liftoff angle"
+    ],
+    [
+      631,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      632,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp4bpufyar/c1.st"
+    ],
+    [
+      633,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpiuxdvjxv/c1.st"
+    ],
+    [
+      634,
+      null,
+      "liftoff angle"
+    ],
+    [
+      635,
+      null,
+      "liftoff angle"
+    ],
+    [
+      636,
+      null,
+      "liftoff angle"
+    ],
+    [
+      637,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      638,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      639,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_l78hstq/c1.st"
+    ],
+    [
+      640,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      641,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpla20z9a8/c1.st"
+    ],
+    [
+      642,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      643,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      644,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp89j77hnt/c7.st"
+    ],
+    [
+      645,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      646,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      647,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      648,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      649,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmppeszj3l2/c1.st"
+    ],
+    [
+      650,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      651,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      652,
+      null,
+      "liftoff angle"
+    ],
+    [
+      653,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      654,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      655,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      656,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      657,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      658,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      659,
+      null,
+      "liftoff angle"
+    ],
+    [
+      660,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      661,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxxnz7yrk/c1.st"
+    ],
+    [
+      662,
+      null,
+      "liftoff angle"
+    ],
+    [
+      663,
+      null,
+      "liftoff angle"
+    ],
+    [
+      664,
+      null,
+      "liftoff angle"
+    ],
+    [
+      665,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      666,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      667,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      668,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      669,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      670,
+      null,
+      "nonpositive induced drag or lift slope"
+    ],
+    [
+      671,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      672,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      673,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      674,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      675,
+      null,
+      "cruise_start static margin"
+    ],
+    [
+      676,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      677,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      678,
+      null,
+      "liftoff angle"
+    ],
+    [
+      679,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      680,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      681,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      682,
+      null,
+      "liftoff angle"
+    ],
+    [
+      683,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvzjxv6in/c1.st"
+    ],
+    [
+      684,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      685,
+      null,
+      "nonpositive induced drag or lift slope"
+    ],
+    [
+      686,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      687,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      688,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      689,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      690,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      691,
+      null,
+      "liftoff angle"
+    ],
+    [
+      692,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      693,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphsy2smj_/c1.st"
+    ],
+    [
+      694,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      695,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      696,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      697,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpnnhcn91n/c1.st"
+    ],
+    [
+      698,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      699,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      700,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      701,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      702,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      703,
+      null,
+      "solver: AVL case, lift, moment, reference or drag mismatch"
+    ],
+    [
+      704,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      705,
+      null,
+      "liftoff angle"
+    ],
+    [
+      706,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      707,
+      null,
+      "solver: AVL case, lift, moment, reference or drag mismatch"
+    ],
+    [
+      708,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp03loil2e/c1.st"
+    ],
+    [
+      709,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      710,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp9olnhy89/c1.st"
+    ],
+    [
+      711,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpef_msjz_/c1.st"
+    ],
+    [
+      712,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      713,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      714,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp652zou1q/c1.st"
+    ],
+    [
+      715,
+      null,
+      "liftoff angle"
+    ],
+    [
+      716,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      717,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      718,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      719,
+      null,
+      "liftoff angle"
+    ],
+    [
+      720,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      721,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      722,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0wc1nw3g/c1.st"
+    ],
+    [
+      723,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      724,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      725,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      726,
+      null,
+      "liftoff angle"
+    ],
+    [
+      727,
+      null,
+      "liftoff angle"
+    ],
+    [
+      728,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_s3t91ye/c2.st"
+    ],
+    [
+      729,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      730,
+      null,
+      "liftoff angle"
+    ],
+    [
+      731,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      732,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      733,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      734,
+      null,
+      "liftoff angle"
+    ],
+    [
+      735,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      736,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      737,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpyz54ujf_/c1.st"
+    ],
+    [
+      738,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      739,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpdghwea4v/c1.st"
+    ],
+    [
+      740,
+      null,
+      "liftoff angle"
+    ],
+    [
+      741,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpymzp06lb/c7.st"
+    ],
+    [
+      742,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      743,
+      null,
+      "liftoff angle"
+    ],
+    [
+      744,
+      null,
+      "liftoff angle"
+    ],
+    [
+      745,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      746,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      747,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      748,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      749,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp7jczqsn5/c1.st"
+    ],
+    [
+      750,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      751,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      752,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      753,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      754,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      755,
+      null,
+      "liftoff angle"
+    ],
+    [
+      756,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      757,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      758,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      759,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmprf5o531v/c1.st"
+    ],
+    [
+      760,
+      null,
+      "liftoff angle"
+    ],
+    [
+      761,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      762,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      763,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      764,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      765,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplyj_5be3/c1.st"
+    ],
+    [
+      766,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      767,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      768,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmptlxfb3wd/c1.st"
+    ],
+    [
+      769,
+      null,
+      "liftoff angle"
+    ],
+    [
+      770,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpfje49yft/c1.st"
+    ],
+    [
+      771,
+      null,
+      "liftoff angle"
+    ],
+    [
+      772,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      773,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      774,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      775,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp615myten/c1.st"
+    ],
+    [
+      776,
+      null,
+      "liftoff angle"
+    ],
+    [
+      777,
+      null,
+      "liftoff angle"
+    ],
+    [
+      778,
+      null,
+      "liftoff angle"
+    ],
+    [
+      779,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      780,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      781,
+      null,
+      "liftoff angle"
+    ],
+    [
+      782,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      783,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      784,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      785,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      786,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      787,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      788,
+      null,
+      "liftoff angle"
+    ],
+    [
+      789,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpgc9ylb2o/c1.st"
+    ],
+    [
+      790,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      791,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      792,
+      null,
+      "liftoff angle"
+    ],
+    [
+      793,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      794,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      795,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpxo35qus1/c1.st"
+    ],
+    [
+      796,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      797,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      798,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp989oa6_d/c1.st"
+    ],
+    [
+      799,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      800,
+      null,
+      "liftoff angle"
+    ],
+    [
+      801,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      802,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      803,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      804,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      805,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpan58ba5t/c2.st"
+    ],
+    [
+      806,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp42nwbqki/c1.st"
+    ],
+    [
+      807,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzs2__54h/c1.st"
+    ],
+    [
+      808,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplpuy9971/c7.st"
+    ],
+    [
+      809,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      810,
+      null,
+      "liftoff angle"
+    ],
+    [
+      811,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      812,
+      null,
+      "liftoff angle"
+    ],
+    [
+      813,
+      null,
+      "liftoff angle"
+    ],
+    [
+      814,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      815,
+      null,
+      "liftoff angle"
+    ],
+    [
+      816,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpvrs5wgar/c1.st"
+    ],
+    [
+      817,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      818,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      819,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      820,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      821,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpubv14dar/c2.st"
+    ],
+    [
+      822,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      823,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpad1bvmdt/c1.st"
+    ],
+    [
+      824,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp14z_bxxk/c1.st"
+    ],
+    [
+      825,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      826,
+      null,
+      "liftoff angle"
+    ],
+    [
+      827,
+      null,
+      "liftoff angle"
+    ],
+    [
+      828,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      829,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      830,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      831,
+      null,
+      "liftoff angle"
+    ],
+    [
+      832,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      833,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      834,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      835,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      836,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      837,
+      null,
+      "liftoff angle"
+    ],
+    [
+      838,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      839,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      840,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      841,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      842,
+      null,
+      "liftoff angle"
+    ],
+    [
+      843,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      844,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      845,
+      null,
+      "cruise_start static margin"
+    ],
+    [
+      846,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      847,
+      null,
+      "liftoff angle"
+    ],
+    [
+      848,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      849,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpv4xakgic/c1.st"
+    ],
+    [
+      850,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      851,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      852,
+      null,
+      "liftoff angle"
+    ],
+    [
+      853,
+      null,
+      "liftoff angle"
+    ],
+    [
+      854,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      855,
+      null,
+      "liftoff angle"
+    ],
+    [
+      856,
+      null,
+      "liftoff angle"
+    ],
+    [
+      857,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      858,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      859,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp6xk4dgj0/c1.st"
+    ],
+    [
+      860,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0h8sa6dc/c1.st"
+    ],
+    [
+      861,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      862,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      863,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      864,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      865,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      866,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      867,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      868,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      869,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      870,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      871,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      872,
+      null,
+      "liftoff angle"
+    ],
+    [
+      873,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      874,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzao44o2q/c1.st"
+    ],
+    [
+      875,
+      null,
+      "solver: Missing or non-finite AVL output tailtrim"
+    ],
+    [
+      876,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp4axquaeq/c1.st"
+    ],
+    [
+      877,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      878,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp5hlfe2qt/c1.st"
+    ],
+    [
+      879,
+      null,
+      "liftoff angle"
+    ],
+    [
+      880,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      881,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      882,
+      null,
+      "liftoff angle"
+    ],
+    [
+      883,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      884,
+      null,
+      "liftoff angle"
+    ],
+    [
+      885,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpy_awthea/c1.st"
+    ],
+    [
+      886,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      887,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpffc93ryw/c1.st"
+    ],
+    [
+      888,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      889,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      890,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      891,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      892,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      893,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      894,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      895,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      896,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      897,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      898,
+      null,
+      "liftoff angle"
+    ],
+    [
+      899,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmplznshfbh/c1.st"
+    ],
+    [
+      900,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      901,
+      null,
+      "liftoff angle"
+    ],
+    [
+      902,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp0ob2lsx6/c1.st"
+    ],
+    [
+      903,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      904,
+      null,
+      "liftoff angle"
+    ],
+    [
+      905,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      906,
+      null,
+      "liftoff angle"
+    ],
+    [
+      907,
+      null,
+      "liftoff angle"
+    ],
+    [
+      908,
+      null,
+      "liftoff angle"
+    ],
+    [
+      909,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      910,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      911,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      912,
+      null,
+      "liftoff angle"
+    ],
+    [
+      913,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpjf1ia7c5/c1.st"
+    ],
+    [
+      914,
+      null,
+      "liftoff angle"
+    ],
+    [
+      915,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      916,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      917,
+      null,
+      "liftoff angle"
+    ],
+    [
+      918,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp2z_34ld7/c1.st"
+    ],
+    [
+      919,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      920,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      921,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      922,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      923,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      924,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpzy34pljc/c1.st"
+    ],
+    [
+      925,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      926,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpmifb09zr/c1.st"
+    ],
+    [
+      927,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp9nlz7fa6/c2.st"
+    ],
+    [
+      928,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      929,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      930,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      931,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpfqo3vxj_/c1.st"
+    ],
+    [
+      932,
+      null,
+      "liftoff angle"
+    ],
+    [
+      933,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      934,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      935,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      936,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      937,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      938,
+      null,
+      "mass or tank capacity"
+    ],
+    [
+      939,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      940,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      941,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      942,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      943,
+      null,
+      "liftoff directional stability"
+    ],
+    [
+      944,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      945,
+      null,
+      "liftoff angle"
+    ],
+    [
+      946,
+      null,
+      "liftoff angle"
+    ],
+    [
+      947,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      948,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      949,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmp_5aaiq4r/c1.st"
+    ],
+    [
+      950,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      951,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      952,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      953,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      954,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      955,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      956,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmpx_ra7otr/c1.st"
+    ],
+    [
+      957,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      958,
+      null,
+      "liftoff angle"
+    ],
+    [
+      959,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      960,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      961,
+      null,
+      "liftoff angle"
+    ],
+    [
+      962,
+      null,
+      "liftoff angle"
+    ],
+    [
+      963,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      964,
+      null,
+      "solver: Missing /Users/photoderu/Desktop/GB2AP/results/005/.gb2ap-_9egb5ts/tmphinbe4xy/c7.st"
+    ],
+    [
+      965,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      966,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      967,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      968,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      969,
+      null,
+      "liftoff static margin"
+    ],
+    [
+      970,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      971,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      972,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      973,
+      null,
+      "liftoff angle"
+    ],
+    [
+      974,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      975,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      976,
+      null,
+      "liftoff angle"
+    ],
+    [
+      977,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      978,
+      null,
+      "liftoff angle"
+    ],
+    [
+      979,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      980,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      981,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      982,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      983,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      984,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      985,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      986,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      987,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      988,
+      null,
+      "liftoff angle"
+    ],
+    [
+      989,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      990,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      991,
+      null,
+      "phase fuel and reserve"
+    ],
+    [
+      992,
+      null,
+      "solver: Unresolved strip loading"
+    ],
+    [
+      993,
+      null,
+      "liftoff strip lift"
+    ],
+    [
+      994,
+      null,
+      "liftoff angle"
+    ],
+    [
+      995,
+      null,
+      "liftoff angle"
+    ],
+    [
+      996,
+      null,
+      "liftoff pitch trim"
+    ],
+    [
+      997,
+      null,
+      "solver: AVL failure (status 0), inspect solver.log"
+    ],
+    [
+      998,
+      null,
+      "cruise_start thrust"
+    ],
+    [
+      999,
+      null,
+      "liftoff angle"
+    ],
+    [
+      1000,
+      null,
+      "liftoff pitch trim"
+    ]
+  ]
+}

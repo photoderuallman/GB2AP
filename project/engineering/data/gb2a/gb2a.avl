@@ -1,0 +1,120 @@
+GB2A
+0.649              !   Mach
+0     0     0.0       !   iYsym  iZsym  Zsym
+37.5  2     19.5     !   Sref   Cref   Bref   reference area, chord, span
+0.00  0.0   0.0       !   Xref   Yref   Zref   moment reference location (arb.)
+#
+#==============================================================
+#
+SURFACE
+Wing
+10  1.0  20  -2.0  !  Nchord   Cspace   Nspan  Sspace
+
+# reflect image wing about y=0 plane
+YDUPLICATE
+     0.00000 
+#
+# twist angle bias for whole surface
+ANGLE
+     0.0000
+
+# x,y,z bias for whole surface
+TRANSLATE
+    2.300000     0.00000     0.00000
+#
+#--------------------------------------------------------------
+#    Xle         Yle         Zle         chord       angle  
+SECTION
+     0.0         0.75         0.0          2.2      0.000 
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca2412.dat
+
+CONTROL
+flap      1.0       0.7      0.0 1.0 0.0      1.0
+
+
+SECTION
+     0.98         7.89     0.2753570          1.22      0.0
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca2412.dat
+
+CONTROL
+flap      1.0       0.7      0.0 1.0 0.0      1.0
+CONTROL
+aileron  -1.0       0.7     0.0 1.0 0.0     -1.0
+
+SECTION
+     1.4          10.9433296     0.3821495         0.8       0.0
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca2412.dat
+CONTROL
+aileron  -1.0       0.7      0.0 1.0 0.0     -1.0
+
+SECTION
+     1.8          11.2433296     0.901764         0.4        0.00
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca2412.dat
+#--------------------------------------------------------------
+#
+SURFACE
+Stab
+8  1.0  5  1.0  !  Nchord   Cspace
+#
+# reflect image wing about y=0 plane
+YDUPLICATE
+     0.00000 
+#
+# twist angle bias for whole surface
+ANGLE
+     -2.0
+#
+# x,y,z bias for whole surface
+TRANSLATE
+    9.5   0.00000     0.62500
+#==============================================================
+#    Xle         Yle         Zle         chord       angle
+SECTION
+     0.0         0.0         0.0          1.5        0.0
+
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca2412.dat
+CONTROL
+lift      1.0       0.73334      0.0 1.0 0.0    1.0
+
+#
+SECTION
+     0.7         3.0        0.0          0.8       0.0
+
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca2412.dat
+CONTROL
+lift      1.0       0.5      0.0 1.0 0.0    1.0
+#==============================================================
+#
+SURFACE
+Rudder
+8  1.0  14  1  ! Nchord   Cspace
+
+# x,y,z bias for whole surface
+TRANSLATE
+   9.5     0.00000     0.72000
+#--------------------------------------------------------------
+#    Xle         Yle         Zle         chord       angle
+SECTION
+     0           0.0         0.0          1.8       0.000
+
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca0010.dat
+
+CONTROL
+rudder    -1.0    0.80    0.0 0.0 1.0   -1.0
+#
+SECTION
+     0.8         0.0         2.5          1.0       0.000
+
+AFIL
+/Users/photoderu/Desktop/GB2AP/project/engineering/data/gb2a/naca/naca0010.dat
+
+CONTROL
+rudder    1.0    0.60    0.0 0.0 1.0   1.0
+#==============================================================
