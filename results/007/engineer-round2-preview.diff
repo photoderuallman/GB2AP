@@ -1,0 +1,28 @@
+--- project/engineering/analysis/007/optimize_mesh.py
++++ project/engineering/analysis/007/optimize_mesh.py
+@@ -195,2 +195,10 @@
+                        SCREEN_OUTPUT="(INNER_ITER, RMS_ADJ_DENSITY)", DV_VALUE=", ".join("0.001" for _ in kinds))
++            # SU2 8.6 has no usable implicit default for adjoint convection.
++            adj.setdefault("CONV_NUM_METHOD_ADJFLOW", "JST")
++            if "CFL_NUMBER" in opts and "CFL_REDUCTION_ADJFLOW" not in opts:
++                direct_cfl = float(opts["CFL_NUMBER"])
++                if not math.isfinite(direct_cfl) or direct_cfl <= 0:
++                    fail("CFL_NUMBER must be finite and positive")
++                # Cap the initial adjoint CFL at the installed QuickStart value.
++                adj["CFL_REDUCTION_ADJFLOW"] = str(min(0.8, 10.0 / direct_cfl))
+             log = run(executables["SU2_CFD"], adj, wd, "Continuous adjoint")
+--- project/engineering/analysis/007/README.md
++++ project/engineering/analysis/007/README.md
+@@ -32,2 +32,4 @@
+ 
++For a direct-only case, the adjoint defaults to the Jameson–Schmidt–Turkel (`JST`) convection scheme. If an explicit direct `CFL_NUMBER` is supplied without an adjoint reduction factor, the driver starts from SU2 8.6.0's default dimensionless factor of 0.8 and caps the initial adjoint CFL at 10 (dimensionless), the installed QuickStart value. Explicit `CONV_NUM_METHOD_ADJFLOW` and `CFL_REDUCTION_ADJFLOW` settings take precedence. Sources: installed `Common/src/CConfig.cpp` and `QuickStart/inv_NACA0012.cfg`.
++
+ With the default mode, run direct CFD **externally** on the output geometry, then pass that mesh and its matching new flow pack into the next invocation. Never reuse the old flow as the converged solution of a changed shape. If external reevaluation is inconvenient, add `--cycles N` for up to N adjoint updates with a warm-started direct check for each new geometry. Use a fixed flight condition and verify the force convergence accuracy is adequate to resolve the improvement. The driver accepts strictly improved computed coefficients, recomputes the next gradient at the accepted state and stops on a nonimproving trial. If the first trial fails, it publishes no mesh. A later rejected trial returns the most recently accepted mesh. Step bounds apply per update and do not limit cumulative motion.
+--- results/007/engineer.md
++++ results/007/engineer.md
+@@ -47 +47,5 @@
+ TODO: supply a converged project flow pack and review the aircraft design variables, allowable increments, aerodynamic constraints, mesh quality and evaluation accuracy. The supplied project history is unconverged by the default density screen. No three-dimensional aircraft optimization, flight-performance improvement or approved geometry is asserted. Numerical agreement of the continuous gradient with the discrete objective is case dependent, as seen in the rejected airfoil trial. The controls in this CLI support single-objective bounded updates rather than SLSQP with general constraints.
++
++## Direct-only configuration check after critic review
++
++Removed every adjoint-specific option from the QuickStart baseline configuration, including its JST convection scheme and CFL reduction factor. The resulting direct-only configuration SHA-256 is `d64e4be24a1db030f240a7654971d4a20e7bef6a0fb9fd03037dd8f3592d847e`. Repeated the candidate-only command above with `--config round2/direct.cfg`. The updated driver selected JST, capped the initial adjoint CFL at the QuickStart value, converged, projected the gradient and published the mesh (exit 0). The output was byte-identical to the candidate from the explicit adjoint configuration. Source: scratch `round2/fallback.log` and SHA-256 comparison.

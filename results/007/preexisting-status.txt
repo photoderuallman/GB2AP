@@ -1,0 +1,12 @@
+ M .codex/agents/critic.toml
+ M .codex/agents/economics.toml
+ M .codex/config.toml
+ M agents/.DS_Store
+ M agents/engineer/.DS_Store
+ M project/engineering/analysis/006/forces_breakdown.dat
+ M project/engineering/analysis/006/history.csv
+ M project/engineering/analysis/006/restart.dat
+ M project/engineering/analysis/006/vol_solution.vtu
+?? agents/engineer/knowledge/cont-adj-met.pdf
+?? results/007/
+?? tasks/007.md

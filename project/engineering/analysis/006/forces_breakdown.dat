@@ -32,9 +32,9 @@ Problem definition:
 
 Compressible RANS equations.
 Turbulence model: Menter's SST
-Mach number: 0.3.
+Mach number: 0.83.
 Angle of attack (AoA): 0 deg, and angle of sideslip (AoS): 0 deg.
-Reynolds number: 6.98916e+06.
+Reynolds number: 1.93367e+07.
 Dimensional simulation.
 The reference area is 34.2465 m^2.
 The reference length is 1.65571 m.
@@ -63,15 +63,15 @@ Prandtl: 0.72
 Turbulent Conductivity Model: CONSTANT_PRANDTL 
 Turbulent Prandtl: 0.9
 Free-stream static pressure: 101325 Pa.
-Free-stream total pressure: 107853 Pa.
+Free-stream total pressure: 159192 Pa.
 Free-stream temperature: 288.15 K.
-Free-stream total temperature: 293.337 K.
+Free-stream total temperature: 327.851 K.
 Free-stream density: 1.22498 kg/m^3.
-Free-stream velocity: (102.089, 0, 0) m/s. Magnitude: 102.089 m/s.
-Free-stream total energy per unit mass: 212040 m^2/s^2.
+Free-stream velocity: (282.447, 0, 0) m/s. Magnitude: 282.447 m/s.
+Free-stream total energy per unit mass: 246977 m^2/s^2.
 Free-stream viscosity: 1.7893e-05 N.s/m^2.
-Free-stream turb. kinetic energy per unit mass: 39.0832 m^2/s^2.
-Free-stream specific dissipation: 267569 1/s.
+Free-stream turb. kinetic energy per unit mass: 299.16 m^2/s^2.
+Free-stream specific dissipation: 2.04809e+06 1/s.
 -- Reference values:
 Reference specific gas constant: 1 N.m/kg.K.
 Reference pressure: 1 Pa.
@@ -82,191 +82,191 @@ Reference energy per unit mass: 1 m^2/s^2.
 Reference viscosity: 1 N.s/m^2.
 Reference conductivity: 1 W/m^2.K.
 -- Resulting non-dimensional state:
-Mach number (non-dim): 0.3
-Reynolds number (non-dim): 6.98916e+06. Re length: 1 m.
+Mach number (non-dim): 0.83
+Reynolds number (non-dim): 1.93367e+07. Re length: 1 m.
 Specific gas constant (non-dim): 287.058
 Free-stream temperature (non-dim): 288.15
 Free-stream pressure (non-dim): 101325
 Free-stream density (non-dim): 1.22498
-Free-stream velocity (non-dim): (102.089, 0, 0). Magnitude: 102.089
-Free-stream total energy per unit mass (non-dim): 212040
+Free-stream velocity (non-dim): (282.447, 0, 0). Magnitude: 282.447
+Free-stream total energy per unit mass (non-dim): 246977
 Free-stream viscosity (non-dim): 1.7893e-05
-Free-stream turb. kinetic energy (non-dim): 39.0832
-Free-stream specific dissipation (non-dim): 267569
+Free-stream turb. kinetic energy (non-dim): 299.16
+Free-stream specific dissipation (non-dim): 2.04809e+06
 
 
 Forces breakdown:
 
-Center of Pressure: X=0.310635Z+5.946435 m.
+Center of Pressure: X=0.178576Z+6.437638 m.
 
-NOTE: Multiply forces by the non-dimensional factor: 218611.841230, and the reference factor: 1.000000
+NOTE: Multiply forces by the non-dimensional factor: 1673352.193593, and the reference factor: 1.000000
 to obtain the dimensional force.
 
-Total CL:       0.418467 | Pressure (  100%):    0.418792 | Friction (    0%):   -0.000325 | Momentum (    0%):    0.000000
-Total CD:       0.129991 | Pressure (   65%):    0.084786 | Friction (   34%):    0.045205 | Momentum (    0%):    0.000000
-Total CSF:      0.000285 | Pressure (   99%):    0.000283 | Friction (    0%):    0.000002 | Momentum (    0%):    0.000000
-Total CL/CD:    3.219214 | Pressure (  153%):    4.939427 | Friction (    0%):   -0.007182 | Momentum (    0%):    0.000000
-Total CMx:      0.000896 | Pressure (  104%):    0.000937 | Friction (   -4%):   -0.000041 | Momentum (    0%):    0.000000
-Total CMy:     -0.164050 | Pressure (  106%):   -0.174260 | Friction (   -6%):    0.010210 | Momentum (    0%):    0.000000
-Total CMz:      0.001011 | Pressure (  125%):    0.001269 | Friction (  -25%):   -0.000257 | Momentum (    0%):    0.000000
-Total CFx:      0.129991 | Pressure (   65%):    0.084786 | Friction (   34%):    0.045205 | Momentum (    0%):    0.000000
-Total CFy:      0.000285 | Pressure (   99%):    0.000283 | Friction (    0%):    0.000002 | Momentum (    0%):    0.000000
-Total CFz:      0.418467 | Pressure (  100%):    0.418792 | Friction (    0%):   -0.000325 | Momentum (    0%):    0.000000
+Total CL:       0.419054 | Pressure (  100%):    0.419084 | Friction (    0%):   -0.000030 | Momentum (    0%):    0.000000
+Total CD:       0.074833 | Pressure (   87%):    0.065770 | Friction (   12%):    0.009063 | Momentum (    0%):    0.000000
+Total CSF:      0.000132 | Pressure (  100%):    0.000132 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CL/CD:    5.599845 | Pressure (  113%):    6.371984 | Friction (    0%):   -0.003305 | Momentum (    0%):    0.000000
+Total CMx:      0.002114 | Pressure (  100%):    0.002122 | Friction (    0%):   -0.000008 | Momentum (    0%):    0.000000
+Total CMy:     -0.288602 | Pressure (  100%):   -0.290531 | Friction (    0%):    0.001929 | Momentum (    0%):    0.000000
+Total CMz:      0.000842 | Pressure (  107%):    0.000904 | Friction (   -7%):   -0.000063 | Momentum (    0%):    0.000000
+Total CFx:      0.074833 | Pressure (   87%):    0.065770 | Friction (   12%):    0.009063 | Momentum (    0%):    0.000000
+Total CFy:      0.000132 | Pressure (  100%):    0.000132 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CFz:      0.419054 | Pressure (  100%):    0.419084 | Friction (    0%):   -0.000030 | Momentum (    0%):    0.000000
 
 
 Surface name: wall_HorizontalTail_elevator_mirror
 
-Total CL    (    3%):    0.013784 | Pressure (  100%):    0.013832 | Friction (    0%):   -0.000049 | Momentum (    0%):    0.000000
-Total CD    (    1%):    0.001975 | Pressure (   38%):    0.000761 | Friction (   61%):    0.001214 | Momentum (    0%):    0.000000
-Total CSF   (   -7%):   -0.000021 | Pressure (  102%):   -0.000022 | Friction (   -2%):    0.000000 | Momentum (    0%):    0.000000
-Total CL/CD (  216%):    6.978121 | Pressure (  260%):   18.180752 | Friction (    0%):   -0.040058 | Momentum (    0%):    0.000000
-Total CMx   ( -843%):   -0.007551 | Pressure (  100%):   -0.007594 | Friction (    0%):    0.000043 | Momentum (    0%):    0.000000
-Total CMy   (   27%):   -0.045118 | Pressure (  101%):   -0.045747 | Friction (   -1%):    0.000629 | Momentum (    0%):    0.000000
-Total CMz   (  101%):    0.001028 | Pressure (   -6%):   -0.000071 | Friction (  106%):    0.001099 | Momentum (    0%):    0.000000
-Total CFx   (    1%):    0.001975 | Pressure (   38%):    0.000761 | Friction (   61%):    0.001214 | Momentum (    0%):    0.000000
-Total CFy   (   -7%):   -0.000021 | Pressure (  102%):   -0.000022 | Friction (   -2%):    0.000000 | Momentum (    0%):    0.000000
-Total CFz   (    3%):    0.013784 | Pressure (  100%):    0.013832 | Friction (    0%):   -0.000049 | Momentum (    0%):    0.000000
+Total CL    (    3%):    0.012609 | Pressure (  100%):    0.012617 | Friction (    0%):   -0.000008 | Momentum (    0%):    0.000000
+Total CD    (    2%):    0.002044 | Pressure (   88%):    0.001807 | Friction (   11%):    0.000236 | Momentum (    0%):    0.000000
+Total CSF   ( -101%):   -0.000134 | Pressure (  100%):   -0.000134 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CL/CD (  110%):    6.169491 | Pressure (  113%):    6.981075 | Friction (    0%):   -0.032580 | Momentum (    0%):    0.000000
+Total CMx   ( -476%):   -0.010076 | Pressure (  100%):   -0.010083 | Friction (    0%):    0.000007 | Momentum (    0%):    0.000000
+Total CMy   (   13%):   -0.040387 | Pressure (  100%):   -0.040503 | Friction (    0%):    0.000116 | Momentum (    0%):    0.000000
+Total CMz   (  150%):    0.001269 | Pressure (   82%):    0.001052 | Friction (   17%):    0.000217 | Momentum (    0%):    0.000000
+Total CFx   (    2%):    0.002044 | Pressure (   88%):    0.001807 | Friction (   11%):    0.000236 | Momentum (    0%):    0.000000
+Total CFy   ( -101%):   -0.000134 | Pressure (  100%):   -0.000134 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CFz   (    3%):    0.012609 | Pressure (  100%):    0.012617 | Friction (    0%):   -0.000008 | Momentum (    0%):    0.000000
 
 Surface name: wall_HorizontalTail_elevator_source
 
-Total CL    (    3%):    0.013606 | Pressure (  100%):    0.013654 | Friction (    0%):   -0.000048 | Momentum (    0%):    0.000000
-Total CD    (    1%):    0.001979 | Pressure (   38%):    0.000764 | Friction (   61%):    0.001215 | Momentum (    0%):    0.000000
-Total CSF   (    7%):    0.000022 | Pressure (  102%):    0.000022 | Friction (   -2%):   -0.000000 | Momentum (    0%):    0.000000
-Total CL/CD (  213%):    6.875384 | Pressure (  259%):   17.861455 | Friction (    0%):   -0.039478 | Momentum (    0%):    0.000000
-Total CMx   (  814%):    0.007297 | Pressure (  100%):    0.007340 | Friction (    0%):   -0.000043 | Momentum (    0%):    0.000000
-Total CMy   (   27%):   -0.044522 | Pressure (  101%):   -0.045149 | Friction (   -1%):    0.000627 | Momentum (    0%):    0.000000
-Total CMz   ( -105%):   -0.001069 | Pressure (   -2%):    0.000030 | Friction (  102%):   -0.001099 | Momentum (    0%):    0.000000
-Total CFx   (    1%):    0.001979 | Pressure (   38%):    0.000764 | Friction (   61%):    0.001215 | Momentum (    0%):    0.000000
-Total CFy   (    7%):    0.000022 | Pressure (  102%):    0.000022 | Friction (   -2%):   -0.000000 | Momentum (    0%):    0.000000
-Total CFz   (    3%):    0.013606 | Pressure (  100%):    0.013654 | Friction (    0%):   -0.000048 | Momentum (    0%):    0.000000
+Total CL    (    2%):    0.012508 | Pressure (  100%):    0.012516 | Friction (    0%):   -0.000008 | Momentum (    0%):    0.000000
+Total CD    (    2%):    0.002028 | Pressure (   88%):    0.001791 | Friction (   11%):    0.000237 | Momentum (    0%):    0.000000
+Total CSF   (   99%):    0.000130 | Pressure (  100%):    0.000131 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CL/CD (  110%):    6.169310 | Pressure (  113%):    6.989529 | Friction (    0%):   -0.032655 | Momentum (    0%):    0.000000
+Total CMx   (  474%):    0.010035 | Pressure (  100%):    0.010042 | Friction (    0%):   -0.000007 | Momentum (    0%):    0.000000
+Total CMy   (   13%):   -0.040066 | Pressure (  100%):   -0.040182 | Friction (    0%):    0.000116 | Momentum (    0%):    0.000000
+Total CMz   ( -150%):   -0.001265 | Pressure (   82%):   -0.001047 | Friction (   17%):   -0.000217 | Momentum (    0%):    0.000000
+Total CFx   (    2%):    0.002028 | Pressure (   88%):    0.001791 | Friction (   11%):    0.000237 | Momentum (    0%):    0.000000
+Total CFy   (   99%):    0.000130 | Pressure (  100%):    0.000131 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CFz   (    2%):    0.012508 | Pressure (  100%):    0.012516 | Friction (    0%):   -0.000008 | Momentum (    0%):    0.000000
 
 Surface name: wall_HorizontalTail_mirror
 
-Total CL    (    0%):   -0.001505 | Pressure (  104%):   -0.001572 | Friction (   -4%):    0.000067 | Momentum (    0%):    0.000000
-Total CD    (    9%):    0.011988 | Pressure (   82%):    0.009835 | Friction (   17%):    0.002153 | Momentum (    0%):    0.000000
-Total CSF   (  479%):    0.001366 | Pressure (  101%):    0.001382 | Friction (   -1%):   -0.000015 | Momentum (    0%):    0.000000
-Total CL/CD (   -3%):   -0.125545 | Pressure (  127%):   -0.159843 | Friction (  -24%):    0.031157 | Momentum (    0%):    0.000000
-Total CMx   (  -49%):   -0.000448 | Pressure (   91%):   -0.000409 | Friction (    8%):   -0.000039 | Momentum (    0%):    0.000000
-Total CMy   (   -3%):    0.006539 | Pressure (   90%):    0.005893 | Friction (    9%):    0.000646 | Momentum (    0%):    0.000000
-Total CMz   ( 1333%):    0.013484 | Pressure (   88%):    0.011869 | Friction (   11%):    0.001615 | Momentum (    0%):    0.000000
-Total CFx   (    9%):    0.011988 | Pressure (   82%):    0.009835 | Friction (   17%):    0.002153 | Momentum (    0%):    0.000000
-Total CFy   (  479%):    0.001366 | Pressure (  101%):    0.001382 | Friction (   -1%):   -0.000015 | Momentum (    0%):    0.000000
-Total CFz   (    0%):   -0.001505 | Pressure (  104%):   -0.001572 | Friction (   -4%):    0.000067 | Momentum (    0%):    0.000000
+Total CL    (    2%):    0.008716 | Pressure (   99%):    0.008703 | Friction (    0%):    0.000013 | Momentum (    0%):    0.000000
+Total CD    (    9%):    0.007373 | Pressure (   94%):    0.006971 | Friction (    5%):    0.000402 | Momentum (    0%):    0.000000
+Total CSF   (   65%):    0.000087 | Pressure (  102%):    0.000089 | Friction (   -2%):   -0.000002 | Momentum (    0%):    0.000000
+Total CL/CD (   21%):    1.182186 | Pressure (  105%):    1.248504 | Friction (    2%):    0.032973 | Momentum (    0%):    0.000000
+Total CMx   ( -306%):   -0.006489 | Pressure (   99%):   -0.006480 | Friction (    0%):   -0.000009 | Momentum (    0%):    0.000000
+Total CMy   (    9%):   -0.028133 | Pressure (  100%):   -0.028251 | Friction (    0%):    0.000119 | Momentum (    0%):    0.000000
+Total CMz   (  656%):    0.005528 | Pressure (   94%):    0.005224 | Friction (    5%):    0.000304 | Momentum (    0%):    0.000000
+Total CFx   (    9%):    0.007373 | Pressure (   94%):    0.006971 | Friction (    5%):    0.000402 | Momentum (    0%):    0.000000
+Total CFy   (   65%):    0.000087 | Pressure (  102%):    0.000089 | Friction (   -2%):   -0.000002 | Momentum (    0%):    0.000000
+Total CFz   (    2%):    0.008716 | Pressure (   99%):    0.008703 | Friction (    0%):    0.000013 | Momentum (    0%):    0.000000
 
 Surface name: wall_HorizontalTail_source
 
-Total CL    (    0%):   -0.001970 | Pressure (  103%):   -0.002037 | Friction (   -3%):    0.000067 | Momentum (    0%):    0.000000
-Total CD    (    9%):    0.011837 | Pressure (   81%):    0.009683 | Friction (   18%):    0.002155 | Momentum (    0%):    0.000000
-Total CSF   ( -463%):   -0.001321 | Pressure (  101%):   -0.001337 | Friction (   -1%):    0.000015 | Momentum (    0%):    0.000000
-Total CL/CD (   -5%):   -0.166429 | Pressure (  126%):   -0.210378 | Friction (  -18%):    0.031080 | Momentum (    0%):    0.000000
-Total CMx   (   -7%):   -0.000063 | Pressure (  162%):   -0.000102 | Friction (  -62%):    0.000039 | Momentum (    0%):    0.000000
-Total CMy   (   -4%):    0.007757 | Pressure (   91%):    0.007111 | Friction (    8%):    0.000646 | Momentum (    0%):    0.000000
-Total CMz   (-1294%):   -0.013094 | Pressure (   87%):   -0.011476 | Friction (   12%):   -0.001618 | Momentum (    0%):    0.000000
-Total CFx   (    9%):    0.011837 | Pressure (   81%):    0.009683 | Friction (   18%):    0.002155 | Momentum (    0%):    0.000000
-Total CFy   ( -463%):   -0.001321 | Pressure (  101%):   -0.001337 | Friction (   -1%):    0.000015 | Momentum (    0%):    0.000000
-Total CFz   (    0%):   -0.001970 | Pressure (  103%):   -0.002037 | Friction (   -3%):    0.000067 | Momentum (    0%):    0.000000
+Total CL    (    2%):    0.008546 | Pressure (   99%):    0.008533 | Friction (    0%):    0.000013 | Momentum (    0%):    0.000000
+Total CD    (    9%):    0.007278 | Pressure (   94%):    0.006875 | Friction (    5%):    0.000403 | Momentum (    0%):    0.000000
+Total CSF   (  -48%):   -0.000063 | Pressure (  103%):   -0.000065 | Friction (   -3%):    0.000002 | Momentum (    0%):    0.000000
+Total CL/CD (   20%):    1.174213 | Pressure (  105%):    1.241144 | Friction (    2%):    0.032875 | Momentum (    0%):    0.000000
+Total CMx   (  294%):    0.006216 | Pressure (   99%):    0.006207 | Friction (    0%):    0.000009 | Momentum (    0%):    0.000000
+Total CMy   (    9%):   -0.027626 | Pressure (  100%):   -0.027745 | Friction (    0%):    0.000119 | Momentum (    0%):    0.000000
+Total CMz   ( -633%):   -0.005334 | Pressure (   94%):   -0.005028 | Friction (    5%):   -0.000306 | Momentum (    0%):    0.000000
+Total CFx   (    9%):    0.007278 | Pressure (   94%):    0.006875 | Friction (    5%):    0.000403 | Momentum (    0%):    0.000000
+Total CFy   (  -48%):   -0.000063 | Pressure (  103%):   -0.000065 | Friction (   -3%):    0.000002 | Momentum (    0%):    0.000000
+Total CFz   (    2%):    0.008546 | Pressure (   99%):    0.008533 | Friction (    0%):    0.000013 | Momentum (    0%):    0.000000
 
 Surface name: wall_VerticalTail
 
-Total CL    (    0%):   -0.002323 | Pressure (  100%):   -0.002340 | Friction (    0%):    0.000017 | Momentum (    0%):    0.000000
-Total CD    (    8%):    0.010641 | Pressure (   76%):    0.008145 | Friction (   23%):    0.002496 | Momentum (    0%):    0.000000
-Total CSF   (   45%):    0.000130 | Pressure (   99%):    0.000129 | Friction (    0%):    0.000001 | Momentum (    0%):    0.000000
-Total CL/CD (   -6%):   -0.218303 | Pressure (  131%):   -0.287276 | Friction (   -3%):    0.006787 | Momentum (    0%):    0.000000
-Total CMx   (  -11%):   -0.000104 | Pressure (   99%):   -0.000103 | Friction (    0%):   -0.000001 | Momentum (    0%):    0.000000
-Total CMy   (  -11%):    0.018584 | Pressure (   85%):    0.015920 | Friction (   14%):    0.002664 | Momentum (    0%):    0.000000
-Total CMz   (   45%):    0.000457 | Pressure (   99%):    0.000455 | Friction (    0%):    0.000002 | Momentum (    0%):    0.000000
-Total CFx   (    8%):    0.010641 | Pressure (   76%):    0.008145 | Friction (   23%):    0.002496 | Momentum (    0%):    0.000000
-Total CFy   (   45%):    0.000130 | Pressure (   99%):    0.000129 | Friction (    0%):    0.000001 | Momentum (    0%):    0.000000
-Total CFz   (    0%):   -0.002323 | Pressure (  100%):   -0.002340 | Friction (    0%):    0.000017 | Momentum (    0%):    0.000000
+Total CL    (    0%):   -0.000805 | Pressure (  100%):   -0.000807 | Friction (    0%):    0.000001 | Momentum (    0%):    0.000000
+Total CD    (    8%):    0.006275 | Pressure (   92%):    0.005821 | Friction (    7%):    0.000454 | Momentum (    0%):    0.000000
+Total CSF   (   91%):    0.000121 | Pressure (  100%):    0.000121 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CL/CD (   -2%):   -0.128356 | Pressure (  108%):   -0.138626 | Friction (   -2%):    0.003192 | Momentum (    0%):    0.000000
+Total CMx   (   -7%):   -0.000149 | Pressure (  100%):   -0.000150 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CMy   (   -3%):    0.008790 | Pressure (   94%):    0.008293 | Friction (    5%):    0.000497 | Momentum (    0%):    0.000000
+Total CMz   (   42%):    0.000357 | Pressure (  100%):    0.000357 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CFx   (    8%):    0.006275 | Pressure (   92%):    0.005821 | Friction (    7%):    0.000454 | Momentum (    0%):    0.000000
+Total CFy   (   91%):    0.000121 | Pressure (  100%):    0.000121 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CFz   (    0%):   -0.000805 | Pressure (  100%):   -0.000807 | Friction (    0%):    0.000001 | Momentum (    0%):    0.000000
 
 Surface name: wall_VerticalTail_rudder
 
-Total CL    (    0%):    0.000072 | Pressure (   99%):    0.000072 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
-Total CD    (    0%):    0.000188 | Pressure ( -422%):   -0.000795 | Friction (  522%):    0.000983 | Momentum (    0%):    0.000000
-Total CSF   (   43%):    0.000124 | Pressure (   99%):    0.000123 | Friction (    0%):    0.000001 | Momentum (    0%):    0.000000
-Total CL/CD (   11%):    0.383437 | Pressure (  -23%):   -0.090705 | Friction (    0%):    0.000062 | Momentum (    0%):    0.000000
-Total CMx   (  -12%):   -0.000108 | Pressure (   99%):   -0.000107 | Friction (    0%):   -0.000001 | Momentum (    0%):    0.000000
-Total CMy   (    0%):    0.000263 | Pressure ( -344%):   -0.000906 | Friction (  444%):    0.001169 | Momentum (    0%):    0.000000
-Total CMz   (   43%):    0.000439 | Pressure (   99%):    0.000437 | Friction (    0%):    0.000002 | Momentum (    0%):    0.000000
-Total CFx   (    0%):    0.000188 | Pressure ( -422%):   -0.000795 | Friction (  522%):    0.000983 | Momentum (    0%):    0.000000
-Total CFy   (   43%):    0.000124 | Pressure (   99%):    0.000123 | Friction (    0%):    0.000001 | Momentum (    0%):    0.000000
-Total CFz   (    0%):    0.000072 | Pressure (   99%):    0.000072 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CL    (    0%):    0.000069 | Pressure (   99%):    0.000068 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CD    (    0%):    0.000350 | Pressure (   44%):    0.000154 | Friction (   55%):    0.000195 | Momentum (    0%):    0.000000
+Total CSF   (   -7%):   -0.000009 | Pressure (  100%):   -0.000009 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CL/CD (    3%):    0.196242 | Pressure (  225%):    0.443501 | Friction (    0%):    0.000641 | Momentum (    0%):    0.000000
+Total CMx   (    0%):    0.000018 | Pressure (  100%):    0.000018 | Friction (    0%):   -0.000000 | Momentum (    0%):    0.000000
+Total CMy   (    0%):    0.000311 | Pressure (   24%):    0.000076 | Friction (   75%):    0.000235 | Momentum (    0%):    0.000000
+Total CMz   (   -3%):   -0.000033 | Pressure (  100%):   -0.000033 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CFx   (    0%):    0.000350 | Pressure (   44%):    0.000154 | Friction (   55%):    0.000195 | Momentum (    0%):    0.000000
+Total CFy   (   -7%):   -0.000009 | Pressure (  100%):   -0.000009 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
+Total CFz   (    0%):    0.000069 | Pressure (   99%):    0.000068 | Friction (    0%):    0.000000 | Momentum (    0%):    0.000000
 
 Surface name: wall_Wing_aileron_mirror
 
-Total CL    (    2%):    0.012420 | Pressure (  100%):    0.012466 | Friction (    0%):   -0.000047 | Momentum (    0%):    0.000000
-Total CD    (    0%):    0.000628 | Pressure (  -47%):   -0.000301 | Friction (  147%):    0.000928 | Momentum (    0%):    0.000000
-Total CSF   (   91%):    0.000261 | Pressure (  104%):    0.000273 | Friction (   -4%):   -0.000013 | Momentum (    0%):    0.000000
-Total CL/CD (  614%):   19.784922 | Pressure ( -209%):  -41.471003 | Friction (    0%):   -0.050183 | Momentum (    0%):    0.000000
-Total CMx   (-7750%):   -0.069418 | Pressure (  100%):   -0.069681 | Friction (    0%):    0.000263 | Momentum (    0%):    0.000000
-Total CMy   (   15%):   -0.026141 | Pressure (  101%):   -0.026428 | Friction (   -1%):    0.000287 | Momentum (    0%):    0.000000
-Total CMz   (  430%):    0.004355 | Pressure (  -18%):   -0.000827 | Friction (  118%):    0.005181 | Momentum (    0%):    0.000000
-Total CFx   (    0%):    0.000628 | Pressure (  -47%):   -0.000301 | Friction (  147%):    0.000928 | Momentum (    0%):    0.000000
-Total CFy   (   91%):    0.000261 | Pressure (  104%):    0.000273 | Friction (   -4%):   -0.000013 | Momentum (    0%):    0.000000
-Total CFz   (    2%):    0.012420 | Pressure (  100%):    0.012466 | Friction (    0%):   -0.000047 | Momentum (    0%):    0.000000
+Total CL    (    2%):    0.012508 | Pressure (  100%):    0.012516 | Friction (    0%):   -0.000007 | Momentum (    0%):    0.000000
+Total CD    (    1%):    0.001081 | Pressure (   82%):    0.000888 | Friction (   17%):    0.000193 | Momentum (    0%):    0.000000
+Total CSF   (  674%):    0.000887 | Pressure (  100%):    0.000891 | Friction (    0%):   -0.000004 | Momentum (    0%):    0.000000
+Total CL/CD (  206%):   11.567837 | Pressure (  121%):   14.096449 | Friction (    0%):   -0.037190 | Momentum (    0%):    0.000000
+Total CMx   (-3329%):   -0.070379 | Pressure (  100%):   -0.070420 | Friction (    0%):    0.000041 | Momentum (    0%):    0.000000
+Total CMy   (    9%):   -0.026209 | Pressure (  100%):   -0.026263 | Friction (    0%):    0.000054 | Momentum (    0%):    0.000000
+Total CMz   (  950%):    0.008000 | Pressure (   86%):    0.006924 | Friction (   13%):    0.001076 | Momentum (    0%):    0.000000
+Total CFx   (    1%):    0.001081 | Pressure (   82%):    0.000888 | Friction (   17%):    0.000193 | Momentum (    0%):    0.000000
+Total CFy   (  674%):    0.000887 | Pressure (  100%):    0.000891 | Friction (    0%):   -0.000004 | Momentum (    0%):    0.000000
+Total CFz   (    2%):    0.012508 | Pressure (  100%):    0.012516 | Friction (    0%):   -0.000007 | Momentum (    0%):    0.000000
 
 Surface name: wall_Wing_aileron_source
 
-Total CL    (    2%):    0.012364 | Pressure (  100%):    0.012418 | Friction (    0%):   -0.000055 | Momentum (    0%):    0.000000
-Total CD    (    0%):    0.000684 | Pressure (  -42%):   -0.000290 | Friction (  142%):    0.000974 | Momentum (    0%):    0.000000
-Total CSF   (  -92%):   -0.000264 | Pressure (  104%):   -0.000278 | Friction (   -4%):    0.000013 | Momentum (    0%):    0.000000
-Total CL/CD (  561%):   18.068591 | Pressure ( -237%):  -42.830869 | Friction (    0%):   -0.056170 | Momentum (    0%):    0.000000
-Total CMx   ( 7719%):    0.069141 | Pressure (  100%):    0.069448 | Friction (    0%):   -0.000308 | Momentum (    0%):    0.000000
-Total CMy   (   15%):   -0.026027 | Pressure (  101%):   -0.026340 | Friction (   -1%):    0.000313 | Momentum (    0%):    0.000000
-Total CMz   ( -464%):   -0.004697 | Pressure (  -15%):    0.000741 | Friction (  115%):   -0.005438 | Momentum (    0%):    0.000000
-Total CFx   (    0%):    0.000684 | Pressure (  -42%):   -0.000290 | Friction (  142%):    0.000974 | Momentum (    0%):    0.000000
-Total CFy   (  -92%):   -0.000264 | Pressure (  104%):   -0.000278 | Friction (   -4%):    0.000013 | Momentum (    0%):    0.000000
-Total CFz   (    2%):    0.012364 | Pressure (  100%):    0.012418 | Friction (    0%):   -0.000055 | Momentum (    0%):    0.000000
+Total CL    (    2%):    0.012508 | Pressure (  100%):    0.012517 | Friction (    0%):   -0.000009 | Momentum (    0%):    0.000000
+Total CD    (    1%):    0.001096 | Pressure (   81%):    0.000891 | Friction (   18%):    0.000204 | Momentum (    0%):    0.000000
+Total CSF   ( -675%):   -0.000889 | Pressure (  100%):   -0.000893 | Friction (    0%):    0.000004 | Momentum (    0%):    0.000000
+Total CL/CD (  203%):   11.416695 | Pressure (  123%):   14.045456 | Friction (    0%):   -0.044366 | Momentum (    0%):    0.000000
+Total CMx   ( 3329%):    0.070389 | Pressure (  100%):    0.070440 | Friction (    0%):   -0.000051 | Momentum (    0%):    0.000000
+Total CMy   (    9%):   -0.026209 | Pressure (  100%):   -0.026270 | Friction (    0%):    0.000060 | Momentum (    0%):    0.000000
+Total CMz   ( -960%):   -0.008084 | Pressure (   85%):   -0.006946 | Friction (   14%):   -0.001138 | Momentum (    0%):    0.000000
+Total CFx   (    1%):    0.001096 | Pressure (   81%):    0.000891 | Friction (   18%):    0.000204 | Momentum (    0%):    0.000000
+Total CFy   ( -675%):   -0.000889 | Pressure (  100%):   -0.000893 | Friction (    0%):    0.000004 | Momentum (    0%):    0.000000
+Total CFz   (    2%):    0.012508 | Pressure (  100%):    0.012517 | Friction (    0%):   -0.000009 | Momentum (    0%):    0.000000
 
 Surface name: wall_Wing_flap_mirror
 
-Total CL    (   13%):    0.057523 | Pressure (  100%):    0.057751 | Friction (    0%):   -0.000228 | Momentum (    0%):    0.000000
-Total CD    (    3%):    0.004988 | Pressure (   20%):    0.001037 | Friction (   79%):    0.003950 | Momentum (    0%):    0.000000
-Total CSF   (  948%):    0.002700 | Pressure (  102%):    0.002765 | Friction (   -2%):   -0.000065 | Momentum (    0%):    0.000000
-Total CL/CD (  358%):   11.532735 | Pressure (  482%):   55.672875 | Friction (    0%):   -0.057794 | Momentum (    0%):    0.000000
-Total CMx   (-15137%):   -0.135577 | Pressure (  100%):   -0.136139 | Friction (    0%):    0.000562 | Momentum (    0%):    0.000000
-Total CMy   (   12%):   -0.021254 | Pressure (  102%):   -0.021698 | Friction (   -2%):    0.000444 | Momentum (    0%):    0.000000
-Total CMz   (  827%):    0.008368 | Pressure (  -13%):   -0.001107 | Friction (  113%):    0.009475 | Momentum (    0%):    0.000000
-Total CFx   (    3%):    0.004988 | Pressure (   20%):    0.001037 | Friction (   79%):    0.003950 | Momentum (    0%):    0.000000
-Total CFy   (  948%):    0.002700 | Pressure (  102%):    0.002765 | Friction (   -2%):   -0.000065 | Momentum (    0%):    0.000000
-Total CFz   (   13%):    0.057523 | Pressure (  100%):    0.057751 | Friction (    0%):   -0.000228 | Momentum (    0%):    0.000000
+Total CL    (   12%):    0.054407 | Pressure (  100%):    0.054445 | Friction (    0%):   -0.000039 | Momentum (    0%):    0.000000
+Total CD    (    5%):    0.004093 | Pressure (   79%):    0.003258 | Friction (   20%):    0.000835 | Momentum (    0%):    0.000000
+Total CSF   ( 2847%):    0.003747 | Pressure (  100%):    0.003763 | Friction (    0%):   -0.000016 | Momentum (    0%):    0.000000
+Total CL/CD (  237%):   13.291905 | Pressure (  125%):   16.709981 | Friction (    0%):   -0.046403 | Momentum (    0%):    0.000000
+Total CMx   (-6037%):   -0.127643 | Pressure (  100%):   -0.127737 | Friction (    0%):    0.000093 | Momentum (    0%):    0.000000
+Total CMy   (    6%):   -0.017465 | Pressure (  100%):   -0.017553 | Friction (    0%):    0.000087 | Momentum (    0%):    0.000000
+Total CMz   ( 1312%):    0.011050 | Pressure (   81%):    0.009058 | Friction (   18%):    0.001992 | Momentum (    0%):    0.000000
+Total CFx   (    5%):    0.004093 | Pressure (   79%):    0.003258 | Friction (   20%):    0.000835 | Momentum (    0%):    0.000000
+Total CFy   ( 2847%):    0.003747 | Pressure (  100%):    0.003763 | Friction (    0%):   -0.000016 | Momentum (    0%):    0.000000
+Total CFz   (   12%):    0.054407 | Pressure (  100%):    0.054445 | Friction (    0%):   -0.000039 | Momentum (    0%):    0.000000
 
 Surface name: wall_Wing_flap_source
 
-Total CL    (   13%):    0.058224 | Pressure (  100%):    0.058452 | Friction (    0%):   -0.000228 | Momentum (    0%):    0.000000
-Total CD    (    3%):    0.005033 | Pressure (   21%):    0.001083 | Friction (   78%):    0.003950 | Momentum (    0%):    0.000000
-Total CSF   ( -966%):   -0.002752 | Pressure (  102%):   -0.002817 | Friction (   -2%):    0.000065 | Momentum (    0%):    0.000000
-Total CL/CD (  359%):   11.568046 | Pressure (  466%):   53.950039 | Friction (    0%):   -0.057717 | Momentum (    0%):    0.000000
-Total CMx   (15320%):    0.137217 | Pressure (  100%):    0.137776 | Friction (    0%):   -0.000559 | Momentum (    0%):    0.000000
-Total CMy   (   13%):   -0.021526 | Pressure (  102%):   -0.021968 | Friction (   -2%):    0.000443 | Momentum (    0%):    0.000000
-Total CMz   ( -884%):   -0.008947 | Pressure (   -5%):    0.000519 | Friction (  105%):   -0.009466 | Momentum (    0%):    0.000000
-Total CFx   (    3%):    0.005033 | Pressure (   21%):    0.001083 | Friction (   78%):    0.003950 | Momentum (    0%):    0.000000
-Total CFy   ( -966%):   -0.002752 | Pressure (  102%):   -0.002817 | Friction (   -2%):    0.000065 | Momentum (    0%):    0.000000
-Total CFz   (   13%):    0.058224 | Pressure (  100%):    0.058452 | Friction (    0%):   -0.000228 | Momentum (    0%):    0.000000
+Total CL    (   12%):    0.054268 | Pressure (  100%):    0.054307 | Friction (    0%):   -0.000039 | Momentum (    0%):    0.000000
+Total CD    (    5%):    0.004078 | Pressure (   79%):    0.003243 | Friction (   20%):    0.000835 | Momentum (    0%):    0.000000
+Total CSF   (-2837%):   -0.003734 | Pressure (  100%):   -0.003750 | Friction (    0%):    0.000016 | Momentum (    0%):    0.000000
+Total CL/CD (  237%):   13.307434 | Pressure (  125%):   16.744965 | Friction (    0%):   -0.046199 | Momentum (    0%):    0.000000
+Total CMx   ( 6045%):    0.127799 | Pressure (  100%):    0.127891 | Friction (    0%):   -0.000093 | Momentum (    0%):    0.000000
+Total CMy   (    6%):   -0.017692 | Pressure (  100%):   -0.017779 | Friction (    0%):    0.000087 | Momentum (    0%):    0.000000
+Total CMz   (-1314%):   -0.011062 | Pressure (   81%):   -0.009071 | Friction (   18%):   -0.001991 | Momentum (    0%):    0.000000
+Total CFx   (    5%):    0.004078 | Pressure (   79%):    0.003243 | Friction (   20%):    0.000835 | Momentum (    0%):    0.000000
+Total CFy   (-2837%):   -0.003734 | Pressure (  100%):   -0.003750 | Friction (    0%):    0.000016 | Momentum (    0%):    0.000000
+Total CFz   (   12%):    0.054268 | Pressure (  100%):    0.054307 | Friction (    0%):   -0.000039 | Momentum (    0%):    0.000000
 
 Surface name: wall_Wing_mirror
 
-Total CL    (   30%):    0.128074 | Pressure (   99%):    0.127986 | Friction (    0%):    0.000089 | Momentum (    0%):    0.000000
-Total CD    (   30%):    0.040089 | Pressure (   68%):    0.027495 | Friction (   31%):    0.012594 | Momentum (    0%):    0.000000
-Total CSF   ( 7724%):    0.021999 | Pressure (  100%):    0.022202 | Friction (    0%):   -0.000203 | Momentum (    0%):    0.000000
-Total CL/CD (   99%):    3.194750 | Pressure (  145%):    4.654793 | Friction (    0%):    0.007043 | Momentum (    0%):    0.000000
-Total CMx   (-38806%):   -0.347575 | Pressure (   99%):   -0.347320 | Friction (    0%):   -0.000255 | Momentum (    0%):    0.000000
-Total CMy   (    3%):   -0.006380 | Pressure (  118%):   -0.007550 | Friction (  -18%):    0.001170 | Momentum (    0%):    0.000000
-Total CMz   (13920%):    0.140785 | Pressure (   75%):    0.105943 | Friction (   24%):    0.034842 | Momentum (    0%):    0.000000
-Total CFx   (   30%):    0.040089 | Pressure (   68%):    0.027495 | Friction (   31%):    0.012594 | Momentum (    0%):    0.000000
-Total CFy   ( 7724%):    0.021999 | Pressure (  100%):    0.022202 | Friction (    0%):   -0.000203 | Momentum (    0%):    0.000000
-Total CFz   (   30%):    0.128074 | Pressure (   99%):    0.127986 | Friction (    0%):    0.000089 | Momentum (    0%):    0.000000
+Total CL    (   29%):    0.121591 | Pressure (   99%):    0.121566 | Friction (    0%):    0.000025 | Momentum (    0%):    0.000000
+Total CD    (   26%):    0.019608 | Pressure (   87%):    0.017074 | Friction (   12%):    0.002534 | Momentum (    0%):    0.000000
+Total CSF   (12275%):    0.016153 | Pressure (  100%):    0.016197 | Friction (    0%):   -0.000044 | Momentum (    0%):    0.000000
+Total CL/CD (  110%):    6.201216 | Pressure (  114%):    7.120034 | Friction (    0%):    0.009912 | Momentum (    0%):    0.000000
+Total CMx   (-17420%):   -0.368272 | Pressure (   99%):   -0.368200 | Friction (    0%):   -0.000072 | Momentum (    0%):    0.000000
+Total CMy   (   12%):   -0.036657 | Pressure (  100%):   -0.036876 | Friction (    0%):    0.000219 | Momentum (    0%):    0.000000
+Total CMz   ( 7898%):    0.066476 | Pressure (   89%):    0.059518 | Friction (   10%):    0.006958 | Momentum (    0%):    0.000000
+Total CFx   (   26%):    0.019608 | Pressure (   87%):    0.017074 | Friction (   12%):    0.002534 | Momentum (    0%):    0.000000
+Total CFy   (12275%):    0.016153 | Pressure (  100%):    0.016197 | Friction (    0%):   -0.000044 | Momentum (    0%):    0.000000
+Total CFz   (   29%):    0.121591 | Pressure (   99%):    0.121566 | Friction (    0%):    0.000025 | Momentum (    0%):    0.000000
 
 Surface name: wall_Wing_source
 
-Total CL    (   30%):    0.128199 | Pressure (   99%):    0.128109 | Friction (    0%):    0.000090 | Momentum (    0%):    0.000000
-Total CD    (   30%):    0.039960 | Pressure (   68%):    0.027367 | Friction (   31%):    0.012593 | Momentum (    0%):    0.000000
-Total CSF   (-7710%):   -0.021958 | Pressure (  100%):   -0.022161 | Friction (    0%):    0.000203 | Momentum (    0%):    0.000000
-Total CL/CD (   99%):    3.208174 | Pressure (  145%):    4.681200 | Friction (    0%):    0.007129 | Momentum (    0%):    0.000000
-Total CMx   (38863%):    0.348085 | Pressure (   99%):    0.347829 | Friction (    0%):    0.000256 | Momentum (    0%):    0.000000
-Total CMy   (    3%):   -0.006224 | Pressure (  118%):   -0.007397 | Friction (  -18%):    0.001173 | Momentum (    0%):    0.000000
-Total CMz   (-13852%):   -0.140097 | Pressure (   75%):   -0.105243 | Friction (   24%):   -0.034855 | Momentum (    0%):    0.000000
-Total CFx   (   30%):    0.039960 | Pressure (   68%):    0.027367 | Friction (   31%):    0.012593 | Momentum (    0%):    0.000000
-Total CFy   (-7710%):   -0.021958 | Pressure (  100%):   -0.022161 | Friction (    0%):    0.000203 | Momentum (    0%):    0.000000
-Total CFz   (   30%):    0.128199 | Pressure (   99%):    0.128109 | Friction (    0%):    0.000090 | Momentum (    0%):    0.000000
+Total CL    (   29%):    0.122129 | Pressure (   99%):    0.122104 | Friction (    0%):    0.000026 | Momentum (    0%):    0.000000
+Total CD    (   26%):    0.019530 | Pressure (   87%):    0.016997 | Friction (   12%):    0.002533 | Momentum (    0%):    0.000000
+Total CSF   (-12284%):   -0.016164 | Pressure (  100%):   -0.016208 | Friction (    0%):    0.000044 | Momentum (    0%):    0.000000
+Total CL/CD (  111%):    6.253318 | Pressure (  114%):    7.183884 | Friction (    0%):    0.010204 | Momentum (    0%):    0.000000
+Total CMx   (17533%):    0.370667 | Pressure (   99%):    0.370593 | Friction (    0%):    0.000074 | Momentum (    0%):    0.000000
+Total CMy   (   12%):   -0.037259 | Pressure (  100%):   -0.037479 | Friction (    0%):    0.000219 | Momentum (    0%):    0.000000
+Total CMz   (-7848%):   -0.066062 | Pressure (   89%):   -0.059104 | Friction (   10%):   -0.006958 | Momentum (    0%):    0.000000
+Total CFx   (   26%):    0.019530 | Pressure (   87%):    0.016997 | Friction (   12%):    0.002533 | Momentum (    0%):    0.000000
+Total CFy   (-12284%):   -0.016164 | Pressure (  100%):   -0.016208 | Friction (    0%):    0.000044 | Momentum (    0%):    0.000000
+Total CFz   (   29%):    0.122129 | Pressure (   99%):    0.122104 | Friction (    0%):    0.000026 | Momentum (    0%):    0.000000
 
