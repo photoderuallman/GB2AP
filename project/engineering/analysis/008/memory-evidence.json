@@ -1,0 +1,40 @@
+{
+  "sampled_peak_bytes": {
+    "baseline": 160121600,
+    "revised": 121980032
+  },
+  "sampling_interval_s": 0.1,
+  "all_prior_report_fields_equal": true,
+  "cell_count": 104358,
+  "metric": "Darwin physical footprint; revised value includes supervisor and native worker",
+  "scope": "read-only native mesh audit; single worker, same source and case, no CFD",
+  "host_physical_bytes": 25769803776,
+  "default_budget_bytes": 17179869184,
+  "source": "agents/engineer/work/008/memory/compare.py, baseline.json, revised.json; macOS proc_pid_rusage",
+  "forced_refusal": {
+    "cli_option": "--memory-gib 0.02",
+    "status": "UNVERIFIED",
+    "outputs": "report only"
+  },
+  "field_fixture": {
+    "description": "0.06 m cube; task 008 shock band on one face, identical Gmsh settings and surface target",
+    "baseline_tetrahedra": 8257,
+    "revised_tetrahedra": 745,
+    "baseline_target_wall_triangles": 346,
+    "revised_target_wall_triangles": 344,
+    "source": "agents/engineer/work/008/memory/check_field.py"
+  },
+  "mesh_generation_fixture": {
+    "tetrahedra": 42558,
+    "prisms": 29194,
+    "passed": "SU2 readback, shell closure, connectivity and full symmetry",
+    "source": "test_generation_path.py + agents/engineer/work/008/memory/generation.log"
+  },
+  "failed_user_run": {
+    "elapsed_reported": "22:09\u201303:43",
+    "memory_display_reported": "74.24 GB",
+    "last_completed_phase": null,
+    "cause": "OOM plausible; no phase or OS kill evidence available"
+  },
+  "full_size_conversion": "UNVERIFIED"
+}

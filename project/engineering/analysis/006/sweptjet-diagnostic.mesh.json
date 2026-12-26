@@ -1,0 +1,279 @@
+{
+  "solver_executed": false,
+  "quality": {
+    "orthogonality": {
+      "status": "FAIL",
+      "value": 7.8943365810794095,
+      "units": "degree",
+      "definition": "SU2 vertex-centered median dual",
+      "regions": {
+        "domain": {
+          "value": 7.8943365810794095,
+          "node_id": 47216
+        },
+        "prism_nodes": {
+          "value": 7.8943365810794095,
+          "node_id": 47216
+        },
+        "tetrahedron_nodes": {
+          "value": 10.807859828026084,
+          "node_id": 48814
+        },
+        "farfield_nodes": {
+          "value": 61.926504667274976,
+          "node_id": 89
+        }
+      },
+      "limit": 30
+    },
+    "cv_subvolume_ratio": {
+      "status": "FAIL",
+      "value": 17617345712.7353,
+      "units": "1",
+      "definition": "SU2 vertex-centered median dual",
+      "regions": {
+        "domain": {
+          "value": 17617345712.7353,
+          "node_id": 48812
+        },
+        "prism_nodes": {
+          "value": 17617345712.7353,
+          "node_id": 48812
+        },
+        "tetrahedron_nodes": {
+          "value": 17617345712.7353,
+          "node_id": 48812
+        },
+        "farfield_nodes": {
+          "value": 5.279804265046922,
+          "node_id": 958
+        }
+      },
+      "limit": 100
+    },
+    "cv_face_area_ratio": {
+      "status": "FAIL",
+      "value": 1270425838.1032655,
+      "units": "1",
+      "definition": "SU2 vertex-centered median dual",
+      "regions": {
+        "domain": {
+          "value": 1270425838.1032655,
+          "node_id": 787
+        },
+        "prism_nodes": {
+          "value": 1270425838.1032655,
+          "node_id": 787
+        },
+        "tetrahedron_nodes": {
+          "value": 59123639.78192274,
+          "node_id": 49264
+        },
+        "farfield_nodes": {
+          "value": 14.10999078253949,
+          "node_id": 102
+        }
+      },
+      "limit": 200
+    },
+    "skewness": {
+      "status": "FAIL",
+      "value": 0.999997720628455,
+      "units": "1",
+      "definition": "maximum normalized face and dihedral angular deviation",
+      "regions": {
+        "tetrahedra": {
+          "value": 0.999997720628455,
+          "index_within_type": 284
+        },
+        "prisms": {
+          "value": 0.9998958791280987,
+          "index_within_type": 23
+        }
+      },
+      "limit": 0.85
+    },
+    "positive_volumes": {
+      "status": "PASS",
+      "value": true,
+      "units": "m\u00b3",
+      "definition": "all tetra volumes and wedge Jacobians strictly positive",
+      "minimum_tet_m3": 3.931951592309151e-10,
+      "minimum_prism_jacobian_m3": 8.288569373310359e-14
+    },
+    "wall_y_plus": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": "1",
+      "definition": "TODO: first off-wall y+ at every wall sample from the matching solution"
+    },
+    "prism_layers": {
+      "status": "PASS",
+      "value": [
+        30,
+        30
+      ],
+      "units": "layers",
+      "definition": "min/max across all wall-to-tet columns"
+    },
+    "prism_growth": {
+      "status": "FAIL",
+      "value": 1.2290332858914004,
+      "units": "1",
+      "definition": "largest successive wall-normal height ratio in a stack"
+    },
+    "prism_to_tet": {
+      "status": "FAIL",
+      "value": 10.148285698300846,
+      "units": "1",
+      "definition": "last prism height / adjacent tetrahedron altitude over the common face"
+    },
+    "neighbor_growth": {
+      "status": "FAIL",
+      "value": 93.6522247898502,
+      "units": "1",
+      "definition": "max(V_large/V_small)^(1/3) over every shared face"
+    },
+    "shock_spacing": {
+      "status": "UNVERIFIED",
+      "value": 0.628123684443837,
+      "units": "local chord",
+      "definition": "largest per-facet x/c span over supplied shock bands, or whole-surface sufficient bound",
+      "complete_surface_mapping": true,
+      "band_source": "entire lifting surface"
+    },
+    "trailing_edge": {
+      "status": "PASS",
+      "value": 18,
+      "units": "triangular wall cells",
+      "definition": "minimum edge-connected TE crossing from lower to upper rail, >8 cells; full blunt strips required",
+      "sharp_section": false,
+      "incomplete_strips": false
+    },
+    "farfield": {
+      "status": "PASS",
+      "value": 101.00000006039717,
+      "units": "reference chords",
+      "definition": "minimum wall-to-box clearance / AVL reference chord",
+      "clearance_m": 167.226355388
+    },
+    "mesh_independence": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": "%",
+      "definition": "TODO: comparable converged medium/fine CL and CD histories and refinement evidence"
+    }
+  },
+  "mesh_sha256": "eb7c585ce7f8c803c4a05870c08c43c9daadbe6e45105bbc560d7213d0c5efc6",
+  "errors": [
+    "source-to-marker error exceeds 1% of local chord"
+  ],
+  "topology": {
+    "status": "PASS",
+    "points": 50360,
+    "tetrahedra": 8718,
+    "prisms": 95640,
+    "connected_fluid_regions": 1,
+    "closed_inner_wall_shells": 2,
+    "enclosed_solid_volume_m3": 5.239580947032708,
+    "outer_domain_volume_m3": 41473375.73286378,
+    "minimum_tetrahedron_volume_m3": 3.931951592309151e-10,
+    "minimum_prism_jacobian_m3": 8.288569373310359e-14,
+    "tetrahedron_mean_ratio_min_p01_median": [
+      2.9205563391440013e-06,
+      1.7400540054196648e-05,
+      0.44795838365311025
+    ],
+    "triangles_per_marker": {
+      "farfield": 662,
+      "wall_HorizontalTail_elevator_mirror": 66,
+      "wall_HorizontalTail_elevator_source": 66,
+      "wall_HorizontalTail_mirror": 190,
+      "wall_HorizontalTail_source": 192,
+      "wall_VerticalTail": 158,
+      "wall_VerticalTail_rudder": 72,
+      "wall_Wing_aileron_mirror": 87,
+      "wall_Wing_aileron_source": 87,
+      "wall_Wing_flap_mirror": 141,
+      "wall_Wing_flap_source": 141,
+      "wall_Wing_mirror": 1003,
+      "wall_Wing_source": 985
+    }
+  },
+  "input_title": "GB2A-P S32 | task 003 | full-fuel static screening",
+  "source_sha256": {
+    "results/003/GB2A-P-sweptjet/sweptjet.avl": "a7747c7c65ca4e0e2dffc8402cea65a0bf1dac28c26a7b7e58d2559f2290967a"
+  },
+  "geometry_id": "b09b12cb672ba8ac310a0b1f5e05339e7f5f0e4f09b197e29b0624526ff39f6e",
+  "case_sha256": "5fd7d1399bb0866acaf8ddb94c7a59031625b489f63b440f1f638acfd1ca679d",
+  "reference_chord_m": 1.655706488,
+  "fixture_geometry": {
+    "status": "FAIL",
+    "worst_probe": {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 1,
+      "side": "lower",
+      "span_fraction": 0.5,
+      "reference_point_m": [
+        5.4227835865,
+        4.32253833408979,
+        0.038192366114250156
+      ],
+      "x_over_chord": 0.45,
+      "distance_m": 0.03945151078401413,
+      "distance_over_local_chord": 0.02307105893801996
+    },
+    "sample_points": 726,
+    "worst_distance_m": 0.03945151078401413,
+    "worst_fraction_local_chord": 0.02307105893801996,
+    "tolerance_fraction_local_chord": 0.01,
+    "samples": []
+  },
+  "status": "FAIL",
+  "generation": {
+    "CAD_bounds_m": [
+      [
+        1.8312481171959425,
+        -11.264055599638835,
+        -0.13162728809992016
+      ],
+      [
+        11.3000001,
+        11.264055599638835,
+        3.220000100000001
+      ]
+    ],
+    "farfield_clearance_m": 167.226355288,
+    "nominal_wall_edge_m": 1.655706488,
+    "prism_layers": 30,
+    "growth_ratio": 1.16,
+    "requested_first_extrusion_m": 1.9868477856e-06,
+    "requested_total_extrusion_m": 0.0010536486877787995,
+    "clipped_columns": 96,
+    "actual_total_extrusion_m": [
+      2.2935638519064695e-06,
+      0.0010536486877787995
+    ],
+    "first_normal_spacing_m": [
+      2.958789304171137e-11,
+      1.9868477856000002e-06
+    ],
+    "gmsh": "4.15.2"
+  },
+  "verification_artifacts": {
+    "sweptjet-diagnostic.candidate.su2": "eb7c585ce7f8c803c4a05870c08c43c9daadbe6e45105bbc560d7213d0c5efc6",
+    "sweptjet-diagnostic.geometry.json": "ee5da9f25939c1b7046e4d1977046bacb2f5a58a45ef473eba8a356413f076fe",
+    "sweptjet-diagnostic-read.cfg": "6387c60e9f9418082c90bfe45aa69a005fb5672685bf64e6c9fa891a0071079e",
+    "sweptjet-diagnostic-su2-def.log": "f66a6a0bd918326819ea89f3e065ffee4879cd29f49728f160de52727c342328",
+    "sweptjet-diagnostic.log": "53cdbde0568d3bed24ef8f08cb154bc8d4b9086ccfa4667c9724f1a870e3313b"
+  },
+  "generation_options": {
+    "chord_cells": 1.0,
+    "layers": 30,
+    "layer_growth": 1.16,
+    "core_growth": 0.8,
+    "max_cells": 120000,
+    "farfield_chords": 101.0,
+    "keep_candidate": true
+  }
+}

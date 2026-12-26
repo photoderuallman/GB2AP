@@ -25,11 +25,11 @@ def nearest(p,tri):
     return float(np.min([*edge_dist,np.where(inside,np.abs(dist),np.inf)]))
 
 
-def check(avl,mesh):
+def check(avl,mesh,arrays=None,details=True):
     title,_,_,_,surfaces,_=load_avl(avl)
     if "task 003" not in title:
         raise ValueError("fixture requires task 003 sweptjet")
-    p,_,_,groups=read(mesh)
+    p,_,_,groups=arrays if arrays is not None else read(mesh)
     coords={k:p[v] for k,v in groups.items() if k!="farfield"}
     trees={k:cKDTree(v.mean(axis=1)) for k,v in coords.items()}
     # Expected labels in order of increasing AVL station. Sample source geometry
@@ -43,8 +43,9 @@ def check(avl,mesh):
         v=np.vstack((v[0],v[1:]+v[:-1],v[-1]))
         v/=np.linalg.norm(v,axis=1)[:,None]
         for j,(aa,bb) in enumerate(zip(stations,stations[1:])):
-            chord=(aa.data[3]+bb.data[3])/2
-            for frac,label in ((.33,None),(.90,aft[s.name][j])):
+            fractions = (.002, .005, .01, .02, .04, .08, .16, .33, .45, .90, .98)
+            for frac in fractions:
+                label = aft[s.name][j] if frac >= .90 else None
                 for side in ("upper","lower"):
                     pair=[]
                     for k,st in ((j,aa),(j+1,bb)):
@@ -54,26 +55,27 @@ def check(avl,mesh):
                         z=np.interp(frac,branch[:,0],branch[:,1])
                         n=np.array([0,-v[k,1],v[k,0]])
                         pair.append(st.data[:3]+st.data[3]*(np.array([frac,0,0])+z*n))
-                    pt=(pair[0]+pair[1])/2
-                    for mirror in ([False,True] if s.mirror is not None else [False]):
-                        point=pt.copy()
-                        marker="wall_"+s.name+("_"+label if label else "")
-                        if s.mirror is not None:
-                            marker+= "_mirror" if mirror else "_source"
-                        if mirror:
-                            point[1]=2*s.mirror-point[1]
-                        _,found=trees[marker].query(point,k=32)
-                        error=nearest(point,coords[marker][found])
-                        rows.append({"marker":marker,"interval_from_zero":j,"side":side,
-                                     "x_over_chord":frac,"distance_m":error,
-                                     "distance_over_local_chord":error/chord})
+                    for span_fraction in (.20,.50,.80):
+                        pt=(1-span_fraction)*pair[0]+span_fraction*pair[1]
+                        chord=(1-span_fraction)*aa.data[3]+span_fraction*bb.data[3]
+                        for mirror in ([False,True] if s.mirror is not None else [False]):
+                            point=pt.copy()
+                            marker="wall_"+s.name+("_"+label if label else "")
+                            if s.mirror is not None:
+                                marker+= "_mirror" if mirror else "_source"
+                            if mirror:
+                                point[1]=2*s.mirror-point[1]
+                            _,found=trees[marker].query(point,k=32)
+                            error=nearest(point,coords[marker][found])
+                            rows.append({"marker":marker,"interval_from_zero":j,"side":side,
+                                         "span_fraction":span_fraction,"reference_point_m":point.tolist(),
+                                         "x_over_chord":frac,"distance_m":error,
+                                         "distance_over_local_chord":error/chord})
     worst=max(x["distance_over_local_chord"] for x in rows)
     # Geometric representation tolerance chosen for this diagnostic sample only.
-    if worst>.01:
-        raise ValueError(f"source-to-marker error {worst:.4g} exceeds 0.01 local chord")
-    return {"status":"PASS","sample_points":len(rows),"worst_distance_m":max(x["distance_m"] for x in rows),
+    return {"status":"FAIL" if worst>.01 else "PASS","worst_probe":max(rows,key=lambda x:x["distance_over_local_chord"]),"sample_points":len(rows),"worst_distance_m":max(x["distance_m"] for x in rows),
             "worst_fraction_local_chord":worst,"tolerance_fraction_local_chord":.01,
-            "samples":rows}
+            "samples":rows if details else []}
 
 
 if __name__=="__main__":
@@ -81,4 +83,6 @@ if __name__=="__main__":
     a.add_argument("avl",type=Path)
     a.add_argument("mesh",type=Path)
     args=a.parse_args()
-    print(json.dumps(check(args.avl,args.mesh),indent=2))
+    report=check(args.avl,args.mesh)
+    print(json.dumps(report,indent=2))
+    raise SystemExit(0 if report["status"]=="PASS" else 2)

@@ -1,0 +1,464 @@
+--- a/project/engineering/analysis/008/avl_to_su2.py
++++ b/project/engineering/analysis/008/avl_to_su2.py
+@@ -7,13 +7,8 @@
+ import os
+ from pathlib import Path
+ import tempfile
+-import subprocess
+ import sys
+-import time
+-
+-# Start numerical libraries with one thread in the supervised worker.
+-for variable in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","VECLIB_MAXIMUM_THREADS"):
+-    os.environ[variable]="1"
++
+ import numpy as np
+ import gmsh
+ from avl_geometry import load_avl
+@@ -22,6 +17,7 @@
+ from mesh_quality import NAMES,sha,result,dual,cell_skew,layers_and_neighbors,farfield
+ from flow_evidence import read_flow
+ from wall_resolution import panels,measure_walls
++from process_status import phase,status
+ 
+ 
+ def case_text(condition,mesh,refs,origin,mach,groups):
+@@ -103,7 +99,7 @@
+     p.add_argument("--shock-bands",type=Path,help="design mesh refinement: JSON {surface: [low x/c,high x/c]}; achieved coverage checked independently")
+     p.add_argument("--evidence",type=Path,help="external solved-flow evidence bundle")
+     p.add_argument("--keep-candidate",action="store_true",help="also retain rejected mesh as NAME.candidate.su2")
+-    p.add_argument("--max-cells",type=int,help="explicit cell budget (defaults: 120000 for generation, 1200000 for audit); time and memory supervision still apply")
++    p.add_argument("--max-cells",type=int,help="deprecated compatibility option; ignored (no internal resource limits)")
+     p.add_argument("--wake-box",type=float,nargs=6,metavar=("XMIN","YMIN","ZMIN","XMAX","YMAX","ZMAX"),help="tail wake sampling box in metres")
+     p.add_argument("--symmetry-zero-tolerance",type=float,help="approved absolute dimensionless limit on CSF, CMx and CMz")
+     return p.parse_args()
+@@ -112,17 +108,20 @@
+ def measure(mesh,a,source):
+     out={name:result(None,None,None,"TODO: no admissible measurement") for name in NAMES}
+     report={"requirements":"task 008","solver_executed":False,"quality":out,"mesh_sha256":sha(mesh),"errors":[]}
+-    def update(fn):
+-        try:
+-            out.update(fn())
++    def update(fn,label):
++        try:
++            with phase(label):
++                out.update(fn())
+         except (ValueError,TypeError,KeyError,IndexError,OSError,ArithmeticError,np.linalg.LinAlgError) as err:
+             report["errors"].append(str(err))
+-    arrays=read(mesh,a.max_cells)
++    with phase("Read serialized mesh"):
++        arrays=read(mesh)
+     p,t,w,g=arrays
+     if not np.isfinite(p).all() or not len(t) or not len(w) or any(not len(v) or v.min()<0 or v.max()>=len(p) for v in (t,w,*g.values())):
+         raise ValueError("invalid point table or cell connectivity")
+     try:
+-        topology=validate_arrays(*arrays)
++        with phase("Validate mesh topology and orientation"):
++            topology=validate_arrays(*arrays)
+         report["topology"]=topology
+         out["positive_volumes"]=result(True,True,"m³","all tetra volumes and wedge Jacobians strictly positive",minimum_tet_m3=topology["minimum_tetrahedron_volume_m3"],minimum_prism_jacobian_m3=topology["minimum_prism_jacobian_m3"])
+     except ValueError as err:
+@@ -132,10 +131,10 @@
+         report["status"]="FAIL"
+         return report
+     out["collapsed_prisms"]=result(0,True,"cells","strictly positive prism Jacobian throughout every wedge")
+-    update(lambda:dual(p,(t,w),g))
+-    update(lambda:{"skewness":cell_skew(p,(t,w))})
+-    update(lambda:layers_and_neighbors(p,t,w,g))
+-    update(lambda:{"farfield":farfield(p,g,source[2][1] if source else None)})
++    update(lambda:dual(p,(t,w),g),"Measure dual control-volume quality")
++    update(lambda:{"skewness":cell_skew(p,(t,w))},"Measure cell skewness")
++    update(lambda:layers_and_neighbors(p,t,w,g),"Measure layers and neighbor transitions")
++    update(lambda:{"farfield":farfield(p,g,source[2][1] if source else None)},"Measure far-field clearance")
+     if source:
+         title,mach,ref,origin,surfaces,sources=source
+         source_digests=[sha(x) for x in sources]
+@@ -144,6 +143,7 @@
+         case_id=hashlib.sha256(reference_case.encode()).hexdigest() if reference_case else None
+         report.update(input_title=title,source_sha256=dict(zip(map(str,sources),source_digests)),geometry_id=geometry_id,case_sha256=case_id,reference_chord_m=ref[1])
+         try:
++            status("Read wall and mesh-independence evidence")
+             y,grid,band=read_flow(a.evidence,report["mesh_sha256"],case_id,geometry_id,len(t)+len(w),g,
+                                  fine_arrays=arrays,reference_case=reference_case,fine_name=mesh.name,chord=ref[1])
+             out.update(wall_y_plus=y,mesh_independence=grid)
+@@ -152,15 +152,16 @@
+             band=None
+         from revised_surface import surfaces as measure_surfaces
+         frames=list(panels(surfaces,a.metres_per_unit,a.incidence=="rotate"))
+-        update(lambda: {"trailing_edge":measure_walls(p,g,frames)["trailing_edge"]})
+-        update(lambda: measure_surfaces(p,t,w,g,frames,ref[1],surfaces,a.wake_box))
++        update(lambda: {"trailing_edge":measure_walls(p,g,frames)["trailing_edge"]},"Measure trailing-edge resolution")
++        update(lambda: measure_surfaces(p,t,w,g,frames,ref[1],surfaces,a.wake_box),"Measure surface, wake and symmetry resolution")
+         if a.evidence and reference_case:
+             from history_quality import measure as history_measure
+-            update(lambda:history_measure(a.evidence,mesh,report,reference_case,g,a.symmetry_zero_tolerance))
++            update(lambda:history_measure(a.evidence,mesh,report,reference_case,g,a.symmetry_zero_tolerance),"Validate flow history evidence")
+         if "task 003" in title and a.metres_per_unit==1 and a.incidence=="avl":
+             from check_sweptjet import check
+             try:
+-                report["fixture_geometry"]=check(sources[0],mesh,arrays=arrays,details=False)
++                with phase("Compare source-to-marker geometry"):
++                    report["fixture_geometry"]=check(sources[0],mesh,arrays=arrays,details=False)
+                 if report["fixture_geometry"]["status"]!="PASS":
+                     report["errors"].append("source-to-marker error exceeds 1% of local chord")
+             except ValueError as err:
+@@ -183,10 +184,8 @@
+ 
+ 
+ def work(a,scratch):
+-    cap=1200000 if a.validate_only else 120000
+-    a.max_cells=cap if a.max_cells is None else a.max_cells
+-    if a.max_cells<1:
+-        raise ValueError("--max-cells must be positive")
++    if a.max_cells is not None:
++        status("--max-cells is deprecated and ignored; no internal resource ceilings apply")
+     a.shock_targets=json.loads(a.shock_bands.read_text()) if a.shock_bands else None
+     avl=a.source_avl if a.validate_only else a.input
+     opts=[a.metres_per_unit,a.farfield_chords,a.chord_cells,a.core_growth,a.layer_growth]
+@@ -196,7 +195,8 @@
+         raise ValueError("invalid mesh or scale parameters")
+     source=None
+     if avl:
+-        title,mach,ref,origin,surfaces,sources=load_avl(avl)
++        with phase("Read AVL geometry"):
++            title,mach,ref,origin,surfaces,sources=load_avl(avl)
+         ref=np.asarray(ref)*[a.metres_per_unit**2,a.metres_per_unit,a.metres_per_unit]
+         origin=np.asarray(origin)*a.metres_per_unit
+         source=title,mach,ref,origin,surfaces,sources
+@@ -222,7 +222,6 @@
+             raise ValueError("invalid first prism height")
+         gmsh.initialize()
+         try:
+-            gmsh.option.setNumber("General.NumThreads",1)
+             gmsh.option.setNumber("General.Verbosity",2)
+             try:
+                 p,t,g,meta=core(surfaces,a,ref[1])
+@@ -236,7 +235,8 @@
+         finally:
+             gmsh.finalize()
+         try:
+-            p,t,w,g,layer_meta=inflate(p,t,g,first,a.layer_growth,a.layers)
++            with phase("Insert boundary-layer prisms"):
++                p,t,w,g,layer_meta=inflate(p,t,g,first,a.layer_growth,a.layers)
+         except ValueError as err:
+             failure={"status":"UNVERIFIED","solver_executed":False,"errors":[str(err)],"quality":{
+                 name:result(None,None,None,"TODO: no valid prism stack was produced") for name in NAMES}}
+@@ -244,7 +244,8 @@
+             publish(scratch,[info])
+             print(json.dumps({"status":"UNVERIFIED","report":str(info),"reason":str(err)}))
+             return 2
+-        write(mesh,p,t,w,g)
++        with phase("Write candidate mesh"):
++            write(mesh,p,t,w,g)
+         del p,t,w,g
+         meta.update(layer_meta,gmsh=gmsh.__version__)
+     report=measure(mesh,a,source)
+@@ -259,34 +260,19 @@
+             (scratch/cfg.name).write_text(case_text(a.case,out.name,ref,origin,mach,report["topology"]["triangles_per_marker"]))
+             files.append(cfg)
+     (scratch/info.name).write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+-    publish(scratch,files)
++    with phase("Publish report and permitted outputs"):
++        publish(scratch,files)
+     print(json.dumps(dict(status=report["status"],files=[str(p) for p in files])))
+     return 0 if report["status"]=="PASS" else 2
+ 
+ 
+ def main():
+     args=arguments()
+-    if "GB2AP_MESH_SCRATCH" in os.environ:
+-        return work(args,Path(os.environ["GB2AP_MESH_SCRATCH"]))
+     out=args.output or args.input
+     out.parent.mkdir(parents=True,exist_ok=True)
+-    # Limit Gmsh and validation on complex inputs. The supervisor owns scratch
+-    # so a killed worker leaves no candidate behind. RSS is in KiB on macOS/Linux.
+     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+-        env=dict(os.environ,GB2AP_MESH_SCRATCH=tmp)
+-        proc=subprocess.Popen([sys.executable,__file__,*sys.argv[1:]],env=env)
+-        deadline=time.monotonic()+120
+-        try:
+-            while proc.poll() is None:
+-                rss=subprocess.run(["ps","-o","rss=","-p",str(proc.pid)],capture_output=True,text=True,check=False).stdout.strip()
+-                if time.monotonic()>deadline or (rss and int(rss)>768*1024):
+-                    raise ValueError("worker exceeded 120 s or 768 MiB budget")
+-                time.sleep(.15)
+-            return proc.returncode
+-        finally:
+-            if proc.poll() is None:
+-                proc.kill()
+-                proc.wait()
++        with phase("Conversion" if not args.validate_only else "Mesh audit"):
++            return work(args,Path(tmp))
+ 
+ 
+ if __name__=="__main__":
+--- a/project/engineering/analysis/008/volume_mesh.py
++++ b/project/engineering/analysis/008/volume_mesh.py
+@@ -3,19 +3,14 @@
+ import numpy as np
+ import gmsh
+ from avl_geometry import parts
++from process_status import phase,status,progress
+ 
+ 
+ def core(surfaces, args, cref):
+-    # Even a single structured skin between successive closed section rings
+-    # requires at least one lateral cell per contour interval. Each receives
+-    # the complete prism stack. Evaluate before any CAD or surface build.
+-    ring_budget=sum(149*(59 if "wing" in surf.name.lower() else 29)*
+-                    (2 if surf.mirror is not None else 1)*args.layers for surf in surfaces)
+-    if ring_budget>args.max_cells:
+-        raise ValueError(f"requested section/station resolution estimates at least {ring_budget} wall prisms before junction clipping; cell budget {args.max_cells}")
+     occ, model = gmsh.model.occ, gmsh.model
+-    solids, owners, expected = parts(occ, surfaces, args.metres_per_unit,
+-                                     args.incidence == "rotate")
++    with phase("Build closed CAD lifting surfaces"):
++        solids, owners, expected = parts(occ, surfaces, args.metres_per_unit,
++                                         args.incidence == "rotate")
+     bounds = np.array([occ.getBoundingBox(*s) for s in solids])
+     lo, hi = bounds[:,:3].min(axis=0), bounds[:,3:].max(axis=0)
+     margin = args.farfield_chords*cref if args.farfield_spans is None else args.farfield_spans*max(hi-lo)
+@@ -43,7 +38,8 @@
+     if plane is not None:
+         boxlo[1]=plane
+     box=occ.addBox(*boxlo,*(boxhi-boxlo))
+-    _, mapping = occ.fragment([(3,box)], solids)
++    with phase("Fragment fluid domain and assign wall markers"):
++        _, mapping = occ.fragment([(3,box)], solids)
+     solid_labels = defaultdict(set)
+     for label, fragments in zip(owners, mapping[1:]):
+         for ent in fragments:
+@@ -108,11 +104,6 @@
+     gmsh.option.setNumber("Mesh.MeshSizeMax", margin/3)
+     from wall_resolution import panels, configure_te, shock_fields
+     frame_list=list(panels(surfaces,args.metres_per_unit,args.incidence=="rotate"))
+-    # Estimate cost before meshing. This is a conservative budget policy,
+-    # never a geometric lower bound or quality measurement.
+-    estimate=sum(occ.getMass(2,tag) for tag in wall)*args.layers/(0.5*size**2)
+-    if estimate>args.max_cells:
+-        raise ValueError(f"estimated wall stack {estimate:.0f} cells exceeds cell budget {args.max_cells}")
+     configure_te(model, wall, frame_list,size)
+     from revised_surface import wake_bounds, configure_surface
+     configure_surface(model,wall,frame_list)
+@@ -127,17 +118,14 @@
+     field.setNumbers(background,"FieldsList",[growth,wake])
+     field.setAsBackgroundMesh(background)
+     shock_fields(field,background,frame_list,args.shock_targets or {n:[.4,.75] for n,_,_,_ in frame_list if "wing" in n.lower()},margin)
+-    model.mesh.generate(2)
+-    wall_faces=sum(sum(len(x) for x in model.mesh.getElements(2,tag)[1]) for tag in wall)
+-    if wall_faces*args.layers>=args.max_cells:
+-        raise ValueError(f"actual wall stack {wall_faces*args.layers} cells exceeds cell budget {args.max_cells}")
+-    model.mesh.generate(3)
++    with phase("Generate surface mesh"):
++        model.mesh.generate(2)
++    with phase("Generate tetrahedral core"):
++        model.mesh.generate(3)
+     types, _, connectivity = model.mesh.getElements(*fluid)
+     if list(types)!=[4]:
+         raise ValueError(f"expected linear tetrahedra, got Gmsh types {types}")
+     tet_tags = connectivity[0].reshape(-1,4)
+-    if len(tet_tags)+wall_faces*args.layers>args.max_cells:
+-        raise ValueError("actual core + prism count exceeds cell budget")
+     node_ids = np.unique(tet_tags)
+     ids, coords, _ = model.mesh.getNodes()
+     order = np.argsort(ids)
+@@ -155,6 +143,7 @@
+         groups[label].append(idx)
+     boundaries = {k:np.vstack(v) for k,v in sorted(groups.items())}
+     if plane is not None:
++        status("Reflect half-domain nodes, cells and markers")
+         cut=np.unique(boundaries.pop("symmetry_plane"))
+         off=np.ones(len(xyz),bool)
+         off[cut]=False
+@@ -163,8 +152,6 @@
+         clone[:,1]=2*plane-clone[:,1]
+         idx=np.arange(len(xyz))
+         idx[off]=len(xyz)+np.arange(len(clone))
+-        if 2*(len(tet)+wall_faces*args.layers)>args.max_cells:
+-            raise ValueError("mirrored core and prism stack exceed generation budget")
+         xyz=np.vstack([xyz,clone])
+         tet=np.vstack([tet,idx[tet[:,[0,2,1,3]]]])
+         for key,rows in list(boundaries.items()):
+@@ -299,6 +286,7 @@
+         wedges.append(np.c_[previous[local],next_nodes[local]])
+         start += len(nodes)
+         previous = next_nodes
++        progress("Prism layers",k+1,count)
+     mapping = np.arange(len(xyz))
+     mapping[nodes] = previous
+     out = np.vstack([xyz,*layers])
+--- a/project/engineering/analysis/008/su2_mesh.py
++++ b/project/engineering/analysis/008/su2_mesh.py
+@@ -23,6 +23,7 @@
+ 
+ 
+ def read(path, max_cells=None):
++    """Read all cells; max_cells is retained only for source compatibility."""
+     with path.open(encoding="ascii") as f:
+         def key(name):
+             lhs, sep, rhs = f.readline().strip().partition("=")
+@@ -37,9 +38,7 @@
+         if positive("NDIME")!=3:
+             raise ValueError("expected 3-D native mesh")
+         n = positive("NELEM")
+-        if max_cells is not None and n>max_cells:
+-            raise ValueError(f"cell budget {max_cells} exceeded by declared {n} cells")
+-        tet,wed = np.empty((n,4),np.int32), np.empty((n,6),np.int32)
++        tet,wed = np.empty((n,4),np.intp), np.empty((n,6),np.intp)
+         counts = {10:0,13:0}
+         for _ in range(n):
+             code,*ids = map(int,f.readline().split())
+@@ -62,7 +61,7 @@
+             count=positive("MARKER_ELEMS")
+             if count>5*n:
+                 raise ValueError("excessive marker count")
+-            tri = np.empty((count,3),np.int32)
++            tri = np.empty((count,3),np.intp)
+             for v in tri:
+                 code,*ids = map(int,f.readline().split())
+                 if code!=5:
+@@ -88,7 +87,7 @@
+ 
+ 
+ def face_pairs(chunks,owners,boundary=None):
+-    f = np.vstack(chunks).astype(np.int32)
++    f = np.vstack(chunks).astype(np.intp)
+     own = np.concatenate(owners)
+     order = np.argsort(keyrows(np.sort(f,axis=1)))
+     keys = keyrows(np.sort(f[order],axis=1))
+@@ -138,8 +137,8 @@
+ def validate_arrays(p,t,w,g):
+     if "farfield" not in g or len(g)<2 or min(len(w),len(t))==0:
+         raise ValueError("missing farfield, wall markers, tetrahedra or prisms")
+-    if len(p)>=2**31 or not np.all(np.isfinite(p)):
+-        raise ValueError("invalid point table or unsupported index width")
++    if not np.all(np.isfinite(p)):
++        raise ValueError("invalid point table")
+     for a in (t,w,*g.values()):
+         if a.min()<0 or a.max()>=len(p) or np.any(np.diff(np.sort(a,axis=1),axis=1)==0):
+             raise ValueError("invalid or repeated vertex index")
+@@ -154,14 +153,14 @@
+     jw = np.concatenate([prism_min_det(p,w[i:i+20000]) for i in range(0,len(w),20000)])
+     if not np.all(np.isfinite(jw)) or jw.min()<=0:
+         raise ValueError("inverted/degenerate triangular prism")
+-    i,j = np.arange(len(t),dtype=np.int32), np.arange(len(w),dtype=np.int32)+len(t)
++    i,j = np.arange(len(t),dtype=np.intp), np.arange(len(w),dtype=np.intp)+len(t)
+     pairs = []
+     for sides in (3,4):
+         rows,ids = [],[]
+         for cells,faces,owner in ((t,TET_FACES,i),(w,WEDGE_FACES,j)):
+             for face in faces:
+                 if len(face)==sides:
+-                    rows.append(cells[:,face].astype(np.int32))
++                    rows.append(cells[:,face].astype(np.intp))
+                     ids.append(owner)
+         pairs.append(face_pairs(rows,ids,np.vstack(list(g.values())) if sides==3 else None))
+     a,b = [np.concatenate(v) for v in zip(*pairs)]
+--- a/project/engineering/analysis/008/refinement_evidence.py
++++ b/project/engineering/analysis/008/refinement_evidence.py
+@@ -134,8 +134,7 @@
+     medium_hash = ref["medium_mesh"]["sha256"]
+     if medium_hash == mesh_hash:
+         raise ValueError("identical medium and fine mesh")
+-    n_fine = len(fine_arrays[1])+len(fine_arrays[2])
+-    medium = read(medium_path, max_cells=n_fine-1)
++    medium = read(medium_path)
+     scales = _refinement(medium,fine_arrays,chord)
+     del medium
+     # A companion run record binds every raw artifact to its role. Matching a
+--- a/project/engineering/analysis/008/README.md
++++ b/project/engineering/analysis/008/README.md
+@@ -36,7 +36,13 @@
+ 
+ A mixed prism/tetrahedron transition uses the distance normal to the shared triangular face. Both equal heights give a neighbor ratio of 1. The mixed pair must satisfy the directional transition and the stricter neighbor limit. The bounded regression checks both an equal-height pair and an excessive jump.
+ 
+-The same command line supports --keep-candidate, --evidence, --wake-box and --max-cells. Use --help for the other controls. Generation requests 35 layers, growth 1.18, curved leading-edge segments, spanwise and chordwise distributions, blunt TE strips and a refined wake. Actual measurements determine all verdicts. The default generation budget is 120,000 cells. A single worker is supervised for 120 s and 768 MiB. The [bounded generation report](generation.mesh.json) records the source model's preflight estimate of 1,069,075 prisms before junction clipping. The estimate excludes core tetrahedra. No qualifying sweptjet was produced. [Audit of the existing diagnostic candidate](sweptjet-diagnostic.audit.json).
++The same command line supports --keep-candidate, --evidence and --wake-box. Use --help for the other controls. Generation requests 35 layers, growth 1.18, curved leading-edge segments, spanwise and chordwise distributions, blunt TE strips and a refined wake. Actual measurements determine all verdicts.
++
++This task 008 continuation removes the internal generation/audit cell budgets, runtime deadline, RSS monitor and forced single-thread settings. No --max-cells argument is needed. The old argument is accepted for command compatibility but ignored with a status message. Numerical libraries and Gmsh use their own defaults and any externally configured machine environment. Connectivity uses the platform-native index width rather than a fixed 32-bit ceiling. The process runs until completion, an input/geometry/quality error, interruption, or a machine/operating-system resource failure. Memory-efficient batch sizes and the prism algorithm's convergence safeguards remain numerical implementation details; they do not truncate the cells examined. Geometry size fields and all task 008 qualification thresholds retain their existing meaning.
++
++Phase messages and elapsed-time updates go to stderr, leaving stdout as JSON. Long phases report elapsed time every 10 s (a reporting interval, not a deadline). Prism insertion displays a bar for the actual number of layers assembled. CAD, Gmsh meshing and quality analysis have no reliable time estimate, so they show phase status rather than a speculative overall percentage. This does not execute CFD.
++
++The [generation report](generation.mesh.json) is historical task 008 evidence of the removed preflight policy. Its estimate of 1,069,075 prisms before junction clipping excludes core tetrahedra and is no longer a generation ceiling. No new full sweptjet generation was run for this continuation. The [existing diagnostic audit](sweptjet-diagnostic.audit.json) retains its original failed result.
+ 
+ ## External evidence
+ 
+--- /dev/null
++++ b/project/engineering/analysis/008/process_status.py
+@@ -0,0 +1,44 @@
++"""Human-readable status on stderr; stdout remains machine-readable JSON."""
++from contextlib import contextmanager
++import sys
++import threading
++import time
++
++
++def status(message):
++    print(f"[mesh] {message}",file=sys.stderr,flush=True)
++
++
++@contextmanager
++def phase(label):
++    """Report elapsed work indefinitely, without a time or memory ceiling."""
++    started=time.monotonic()
++    finished=threading.Event()
++    status(f"{label}: started")
++    def heartbeat():
++        while not finished.wait(10):
++            status(f"{label}: running ({time.monotonic()-started:.1f} s elapsed)")
++    thread=threading.Thread(target=heartbeat,daemon=True)
++    thread.start()
++    try:
++        yield
++    except BaseException:
++        status(f"{label}: interrupted or failed ({time.monotonic()-started:.1f} s elapsed)")
++        raise
++    else:
++        status(f"{label}: finished ({time.monotonic()-started:.1f} s elapsed)")
++    finally:
++        finished.set()
++        thread.join()
++
++
++def progress(label,completed,total):
++    """Show a count-based bar; it is not an estimate of overall runtime."""
++    width=24
++    filled=width*completed//total
++    bar="#"*filled+"-"*(width-filled)
++    text=f"[mesh] {label}: [{bar}] {completed}/{total} ({100*completed/total:.0f}%)"
++    if sys.stderr.isatty():
++        print("\r"+text,end="\n" if completed==total else "",file=sys.stderr,flush=True)
++    else:
++        print(text,file=sys.stderr,flush=True)
+--- a/project/engineering/log.md
++++ b/project/engineering/log.md
+@@ -11,3 +11,5 @@
+ - 2026-12-23 · task 006 · Rejected a bounded task 003 sweptjet candidate after geometry readback, preserved matching orientation evidence, and tightened medium/fine convergence and mesh provenance checks. [Candidate audit](analysis/006/sweptjet-diagnostic.mesh.json) · [Evidence checks](analysis/006/refinement_evidence.py).
+ 
+ - 2026-12-25 · task 008 · Added the revised AVL-to-SU2 converter, mesh requirements, and bounded generation and qualification evidence in [analysis/008](analysis/008/README.md). The task 006 diagnostic mesh fails the new criteria.
++
++- 2026-12-25 · task 008 continuation: removed converter cell/time/RSS/thread/index resource policy and added stderr phase status with prism-layer progress at the user’s direction; retained geometry and qualification checks. Source: conversation and results/008/engineer.md.
+--- a/results/008/engineer.md
++++ b/results/008/engineer.md
+@@ -35,3 +35,14 @@
+ - Equivalent opposite transfinite edges now share node counts across neighboring patches. Each source section has a dedicated first interval at 0.00075 local chord. A wing surface run measured 185 nodes per closed ring, 80 stations, 0.075% local chord at the nose and 0.4468–0.4547% local chord on the upper wing within the shock band ([surface evidence](../../agents/engineer/work/008/r2/wingfinal.log)).
+ - The varying-hinge stabilizer fixture generated a symmetric external mesh with 42,558 tetrahedra and 29,194 prisms. The reread native mesh has 183 nodes per ring, 40 stations on each side and a valid closed fluid domain. This topology test uses one prism layer. Its one-layer count is a bounded regression setting. [Source and command](../../project/engineering/analysis/008/test_generation_path.py) · [Measured output](../../agents/engineer/work/008/r2/gen3.log).
+ - Mixed-face neighbors now compare normal heights. Equal heights have ratio 1, and a 1.3:1 jump exceeds the 1.2 limit (all dimensionless). The diagnostic sweptjet still fails using the revised definition. Both evidence readers enforce consistent fine-run digests. Impossible side totals and a conflicting history fail the new regressions. [Regression](../../project/engineering/analysis/008/test_quality_regressions.py).
++
++
++## Resource and progress continuation · 2026-12-25
++
++Removed the converter's estimated/actual generation and audit cell ceilings, worker timeout and RSS supervisor, and forced numerical/Gmsh single-thread settings. Mesh indices use platform-native widths. `--max-cells` remains accepted but ignored with an explicit compatibility message. Full mesh and medium-grid reads have no resource cap; existing refinement and structural checks still apply. The task 006 scripts and historical mesh/audit artifacts are unchanged.
++
++Status goes to stderr, preserving JSON stdout. CAD, domain creation, meshing, native readback and quality phases report elapsed time. Long phases produce heartbeats every 10 s (reporting interval, not a deadline). Prism assembly shows a layer-count progress bar, without claiming an overall ETA. Source: `process_status.py`.
++
++The removed limits were 120 s, 768 MiB worker RSS, and default budgets of 120,000 generated or 1,200,000 audited cells, with fixed 32-bit mesh indices. Source: the pre-continuation converter and reader. Batch sizes, numerical convergence safeguards, geometry size fields, mesh-quality criteria, generated-case physics and output publication rules keep their existing meaning. External libraries and the caller's environment control thread use.
++
++Verification used `agents/engineer/work/008/resource-status/verify.py` and the existing small evidence/transition regression fixtures. All passed: above-cap compatibility mesh read, native indices, direct orchestration, phase/layer output, unchanged generated case text, valid/invalid grid-pair evidence and contradictory-history rejection. No CFD or full sweptjet generation was run. TODO: establish full sweptjet memory/runtime requirements and qualification; operating-system and library representation limits still apply. No qualified mesh is introduced.
+--- a/results/008/engineer.files
++++ b/results/008/engineer.files
+@@ -16,3 +16,4 @@
+ project/engineering/log.md
+ project/engineering/analysis/008/test_quality_regressions.py
+ project/engineering/analysis/008/test_generation_path.py
++project/engineering/analysis/008/process_status.py

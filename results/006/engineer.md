@@ -37,3 +37,57 @@ The requested file models lifting surfaces. Closed section lofts, sealed neutral
 TODO: supply fuselage/nacelle/pylon/inlet installation geometry and actual hinge gaps or deflections to analyze the full aircraft. TODO: establish the intended physical mounting, atmosphere, control settings and turbulence inputs. TODO: assess the flagged low-quality tetrahedron, local layer clipping, wall y+, shock/wake resolution, mesh and far-field sensitivity and full-aircraft validation evidence before quantitative use. No force, drag, y+ or flow convergence results exist for this mesh. [Project scope](../../project/engineering/analysis/003/README.md)
 
 Validation command used in scratch with the generated CFG plus the preserved mesh-read directives: `OMP_NUM_THREADS=1 /Users/photoderu/SU2/bin/SU2_DEF check.cfg` (process exit status 0). The mesh reader reported all volume and surface elements correctly oriented. Its two convergence-monitor warnings refer to the mesh utility's empty history-field selection. [Checked configuration](../../project/engineering/analysis/006/mesh-read.cfg) · [Transcript](../../project/engineering/analysis/006/su2-def.log)
+
+
+## 2026-12-23 continuation
+
+### What I did
+
+Added bounded generation and independent checks of the on-disk tetrahedron/prism mesh. Applied the archived leading-edge curvature correction and expanded the geometry probes. Used the supplied task 003 AVL, the saved mesh and existing diagnostic condition. The full audit used one worker with one numerical thread and limits of 120 s and 768 MiB RSS, defined in the converter. No CFD was launched.
+
+### Changes (path → what)
+
+The revised CLI in `project/engineering/analysis/006/avl_to_su2.py` controls qualification and publication. `mesh_quality.py`, `wall_resolution.py` and `flow_evidence.py` implement mesh measurements, source-surface checks and ingestion of solved-flow evidence. `volume_mesh.py` adds curvature, trailing-edge, shock-band, far-field and budget controls. `su2_mesh.py` bounds parsing and reuses the topology validator. `check_sweptjet.py` covers the leading edge and reports the worst location. `README.md`, `sweptjet.quality.json` and the engineering log document use and results.
+
+### Key numbers (unit + source)
+
+- Current mesh: 1,098,292 volume cells. Minimum orthogonality 5.8295°, maximum CV sub-volume ratio 12,368.84, maximum CV face area ratio 3,702,519.90 and maximum angular skewness 0.99908 (ratios and skewness dimensionless). Positive cell volumes passed. [Measured mesh](../../project/engineering/analysis/006/sweptjet.quality.json)
+- All stacks have 26 prism layers. The worst measured projected growth is 1.69707, maximum last-prism/tetrahedron normal size ratio 1.03511 and maximum adjacent characteristic length ratio 4.99527 (all dimensionless). The minimum TE crossing has two triangular cells. Far field is 68.0317 reference chords away. [Measured mesh](../../project/engineering/analysis/006/sweptjet.quality.json)
+- The expanded set of 726 geometry probes found a maximum error of 1.7268% of local chord for the historical on-disk mesh. The saved curvature-refined intermediate had a maximum error of 0.1927% of local chord, with the original critic point at 0.0216% of chord. SU2_DEF accepted its orientation. It still used 26 layers and growth 1.35 and is unqualified under the new criteria. [Current probes](../../project/engineering/analysis/006/sweptjet.quality.json) · [Archived intermediate evidence](../../agents/engineer/work/006/round2/sweptjet.geometry.json) · [Native orientation](../../agents/engineer/work/006/round2/su2-def.log)
+- On the small existing fixture SU2_DEF 8.6.0 independently returned 38.487577° minimum orthogonality, 539,836.655833 maximum CV face area aspect ratio and 22,276,700.136743 maximum CV sub-volume ratio. The Python measurements agree at the reader's printed precision apart from floating-point accumulation in the last displayed digits. [Native check](../../agents/engineer/work/006/qualification/native/native2.log) · [Python measurements](../../agents/engineer/work/006/qualification/mini.audit.json)
+- The revised converter produced a diagnostic 51,554-cell fixture, with 35 layers, 1.19282 maximum projected growth, 18 triangular cells across its blunt TE and 101.0000001 reference chords of clearance. It rejected the candidate for weak CV, skewness and neighbor quality. No qualified filename appeared. [Generated fixture measurements](../../agents/engineer/work/006/qualification/mini-new.mesh.json)
+- Task 003 production generation estimated 1,147,582 wall-prism cells before the tetrahedral core. The 120,000-cell generation budget stopped that run before volume generation. The estimate is a resource heuristic, not a proof of the minimum mesh size. [Run record](../../agents/engineer/work/006/qualification/gen.log)
+
+### Assumptions
+
+Reads SU2's median dual metrics, characteristic neighbor size V^(1/3), and outward normal interface spacing. Uses the user's >100 reference chords, conservative >8 trailing-edge surface cells and strict <1% change in CD. The absolute “few drag counts” threshold remains unspecified. All thresholds come from [the task amendment](../../tasks/006.md). Documentation specifies the skewness convention and evidence schema.
+
+### Open doubts
+
+No qualified sweptjet replacement was produced within the requested workload. TODO: establish a matched achieved first-cell y+ field, solved-flow shock location or full-chord resolution, and comparable converged medium/fine coefficient histories. The saved CFD history and backup refer to no verified distinct refinement pair. The current mesh fails multiple geometric criteria. The project's current mesh and pre-existing CFD output files were preserved.
+
+
+## Final authorized review round
+
+### What I did
+
+Generated a fresh coarse diagnostic from the requested task 003 AVL under the existing resource limits. A bounded linear program resolves oscillatory wall normal projections at junctions only when all incident faces admit a common outward extrusion. The checker withholds a ready mesh when the remaining geometric tests fail. Ran SU2_DEF in no-deformation mode, without CFD. Fixed the demonstrated false mesh-independence PASS and added manufactured regressions.
+
+### Changes (path → what)
+
+Under `project/engineering/analysis/006/`, `refinement_evidence.py` validates the complete medium mesh, refinement distribution, two raw histories, configurations and structured artifact bindings. `flow_evidence.py` and `avl_to_su2.py` retain UNVERIFIED for incomplete evidence; `test_refinement_evidence.py` exercises both acceptance and rejection. `volume_mesh.py` resolves junction extrusion directions. The explicitly named `sweptjet-diagnostic.candidate.su2` and associated mesh report, full geometry probes, generation transcript, native reader config and native reader transcript provide the bounded aircraft example. The README documents the CLI and evidence schema. The engineering log records the revision.
+
+### Key numbers (unit + source)
+
+- 8,718 tetrahedra and 95,640 prisms, totalling 104,358 volume cells. All 30 prism layers and the shortest crossing of 18 triangular trailing-edge cells meet their count limits. Far-field distance is 101.00000006 reference chords. SU2_DEF 8.6.0 reported all volume and surface elements correctly oriented. [Mesh audit](../../project/engineering/analysis/006/sweptjet-diagnostic.mesh.json) · [Native readback](../../project/engineering/analysis/006/sweptjet-diagnostic-su2-def.log)
+- The new candidate fails seven measured quality thresholds: minimum orthogonality 7.89434°, maximum CV sub-volume ratio 1.76173 × 10¹⁰, CV face area ratio 1.27043 × 10⁹, maximum skewness 0.999998, maximum actual prism growth 1.22903, last-prism/tetrahedron ratio 10.1483 and neighbor length ratio 93.6522 (all ratios dimensionless). Positive volumes pass. Worst geometry error is 2.3071% of local chord over 726 probes. The original upper outer-wing critic point misses by 11.163 mm, or 1.861% of the 0.600 m local chord. Shock spacing, achieved y+ and CL/CD mesh independence remain UNVERIFIED. [Direct measurements](../../project/engineering/analysis/006/sweptjet-diagnostic.mesh.json) · [Geometry probes](../../project/engineering/analysis/006/sweptjet-diagnostic.geometry.json)
+- The default generation estimated 1,147,582 wall cells. A coarser trial requested 193,680 actual wall prisms; an intermediate trial exceeded 120,000 total cells. The successful diagnostic used 1 nominal wall cell per reference chord. [Reproduction and budgets](../../project/engineering/analysis/006/README.md)
+- Manufactured regressions accepted a complete synthetic mesh family with stable coefficient histories and rejected a header-only medium mesh, empty review, mismatched digest, different case physics, terminal force jump, unconverged residual and excessive drag-count change. The operational history screen requires 20 terminal samples, a density log-residual drop of ≥3 orders, terminal CL range <0.2% and CD range <0.1%. These are documented screening choices, not aircraft performance data. [Regression](../../project/engineering/analysis/006/test_refinement_evidence.py) · [Check implementation](../../project/engineering/analysis/006/refinement_evidence.py)
+
+### Assumptions
+
+A named reviewer associates the raw solver artifacts with the actual runs. The checker independently verifies file hashes, physical/numerical configuration consistency, mesh integrity, measured refinement and the recorded history window. Only steady histories of the supported converter mesh family are covered. Native orientation cannot demonstrate force accuracy.
+
+### Open doubts
+
+The request for a sweptjet passing all geometric requirements remains unresolved under the existing generation budget. The delivered diagnostic must not be used as qualified. TODO: establish a meshing approach or user-authorized revised workload that meets geometry and quality limits. TODO: supply solution-derived shock, y+ and comparable converged force evidence. Neither a revised production budget nor a reduced quality specification is assumed.

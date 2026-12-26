@@ -1,0 +1,2901 @@
+--- /dev/null
++++ b/project/engineering/analysis/008/README.md
+@@ -0,0 +1,43 @@
++# Task 008 mesh requirements and AVL-to-SU2 converter
++
++The 008 converter supersedes task 006 for new exports. Its qualification gate measures the serialized file and rejects any failed, missing or incomplete mandatory check. Exit 0 means PASS. Exit 2 means FAIL or UNVERIFIED. The task 006 files retain their original definitions. The user supplied the numerical requirements in [task 008](../../../../tasks/008.md). This tool models full lifting-surface configurations with neutral, sealed control surfaces.
++
++| ID | Measured requirement and interpretation |
++|---|---|
++| 1 | No nonpositive tetrahedron volumes or prism Jacobians. |
++| 2 | Minimum SU2 dual orthogonality strictly above 20°. Preferred above 25°. |
++| 3 | Maximum dual sub-volume ratio strictly below 200. Preferred below 100. |
++| 4 | Maximum dual-face area ratio strictly below 500 among tetrahedron vertices outside the prism stack. Mixed interface vertices belong to the layer. |
++| 5 | Maximum normalized angular skewness strictly below 0.85. The metric includes element face and dihedral angles and uses regular tetrahedron and right equilateral prism reference angles. |
++| 6 | Maximum of the per-iteration Max DT / Min DT ratios strictly below 1,000,000. |
++| 7 | First off-wall y+ at every wall sample ≤2, target approximately 1. |
++| 8–11 | Each column has 30–40 prisms. Every measured successive normal-height ratio is 1.15–1.2 inclusive. Every last-prism normal height / adjacent tetrahedral altitude is 1–2 inclusive. Zero collapsed wedges. |
++| 12–14 | Each mesh section ring has 150–250 upper and lower skin nodes combined. LE-incident facets span 0.0005–0.001 local chord. Upper-wing facets intersecting 0.40–0.75 local chord span 0.002–0.005 local chord. Sweep is removed using source station frames. |
++| 15–17 | Blunt TE crossing of 4–8 triangular cells on each strip. Each wing side has 60–100 span stations, and each stabilizer or fin side has 30–50 stations. An exposed tip must close and have at least three facets across mid-chord (operational meaning of “several”). |
++| 18 | Sealed neutral hinges with adjoining moving and fixed skin edges. Open gaps require at least 5–10 cells with no slivers and are outside the converter's supported geometry. |
++| 19–20 | The converter publishes full domains. Half-domain MARKER_SYM is inapplicable to generated meshes. Suitable symmetric input uses a temporary plane cut and reflected tetrahedra to construct the full model. Reflected nodes and volume-cell vertex sets must match. |
++| 21–23 | Every face-neighbor volume length ratio (cube root of the larger/smaller cell volume) is strictly below 1.2. Tetrahedral maximum edge lengths in the wake box are 0.01–0.02 reference chord. Default box covers the tail TE envelope extended 1 reference chord downstream and 0.01 chord laterally and vertically (sampling policy). Override with --wake-box XMIN YMIN ZMIN XMAX YMAX ZMAX in metres. Minimum far-field clearance ≥100 AVL reference chords, the selected upper end of the user range. |
++| 24–26 | Every SST conserved-variable log10 RMS residual drops at least four orders, preferably six. CL, CD and CMy peak-to-peak changes over 500 consecutive iterations are each strictly below 0.1% of the final absolute coefficient. Side CL and CD differ by strictly less than 0.1% of their mean magnitude. Set --symmetry-zero-tolerance to the approved absolute limit for CSF, CMx and CMz. Missing limits or undefined denominators leave the comparison unverified. |
++| 27 | Medium-to-fine absolute CL difference below 1% of fine CL. Strict absolute CD change below 2 drag counts by default. A recorded drag_count_limit in [2,3] selects a limit in the stated user range. One drag count equals 0.0001 CD. |
++
++## Run
++
++From the repository root with the documented task 006 Python/Gmsh environment:
++
++```sh
++export PYTHONPATH=/opt/homebrew/lib
++py=/Users/photoderu/venvs/headroom/bin/python
++dir=project/engineering/analysis/008
++old=project/engineering/analysis/006
++avl=results/003/GB2A-P-sweptjet/sweptjet.avl
++"$py" "$dir/avl_to_su2.py" "$avl" -o /tmp/task008-new/sweptjet.su2 --case "$old/neutral-sea-level.json"
++"$py" "$dir/avl_to_su2.py" --validate-only "$old/sweptjet-diagnostic.candidate.su2" --source-avl "$avl" --case "$old/neutral-sea-level.json"
++```
++
++The same command line supports --keep-candidate, --evidence, --wake-box and --max-cells. Use --help for the other controls. Generation requests 35 layers, growth 1.18, curved leading-edge segments, spanwise and chordwise distributions, blunt TE strips and a refined wake. Actual measurements determine all verdicts. The default generation budget is 120,000 cells. A single worker is supervised for 120 s and 768 MiB. The [bounded generation report](generation.mesh.json) records the source model's preflight estimate of 1,069,075 prisms before junction clipping. The estimate excludes core tetrahedra. No qualifying sweptjet was produced. [Audit of the existing diagnostic candidate](sweptjet-diagnostic.audit.json).
++
++## External evidence
++
++Use the task 006 [digest-bound evidence bundle and grid-pair record](../006/README.md), with 008's geometry and case digests. For checks 6 and 24–26 add a fine_run object with config and history entries, each containing a relative path and sha256. The actual solver configuration is compared against the reference case. The fine history requires consecutive Inner_Iter and the columns Min DT, Max DT, all seven SST rms[...] fields, CL, CD, CMy, CSF, CMx, CMz and per-marker CL/CD. Where unpartitioned surfaces exist, include consistently normalized whole-side integrated CL_left, CL_right, CD_left and CD_right. The provenance producer is responsible for those integrals. Each grid-pair history also needs 500 consecutive converged samples with CL, CD, CMy and rms[Rho]. A separate wall_y_plus export must cover every wall marker/node pair. These checks only read supplied artifacts. No flow iterations run.
++
++Only native tetrahedron/prism meshes using the converter's wall and farfield conventions are supported. A standalone half model or an unrecognized/open-gap layout needs a separate supported reader and CAD mapping. Native topology closure, positive orientation and a task-specific source geometry check remain prerequisites. Tip widths and control gaps are assessed on the closed lifting-surface reconstruction. Mesh-side comparisons do not supply physical validation of aircraft loads.
+--- /dev/null
++++ b/project/engineering/analysis/008/avl_geometry.py
+@@ -0,0 +1,271 @@
++"""Read AVL lifting surfaces and build a closed, neutral-control OpenCASCADE model."""
++from dataclasses import dataclass, field
++from pathlib import Path
++import math
++import re
++import numpy as np
++
++
++def numbers(row, counts=None):
++    vals = [float(x.replace("D", "E").replace("d", "e")) for x in row.split()]
++    if not all(map(math.isfinite, vals)) or (counts and len(vals) not in counts):
++        raise ValueError(f"unexpected numeric record: {row}")
++    return vals
++
++
++def clean(row):
++    return re.split(r"[#!]", row, 1)[0].strip()
++
++
++def naca(code):
++    if not re.fullmatch(r"[0-9]{4}", code):
++        raise ValueError(f"expected a four-digit NACA designation, got {code}")
++    m, p, t = int(code[0])/100, int(code[1])/10, int(code[2:])/100
++    if not t or (m and not p):
++        raise ValueError(f"invalid or zero-thickness NACA {code}")
++    x = (1 - np.cos(np.linspace(0, math.pi, 101)))/2
++    zt = 5*t*(0.2969*np.sqrt(x) - 0.126*x - 0.3516*x**2 + 0.2843*x**3 - 0.1015*x**4)
++    if m:
++        left = x < p
++        d = np.where(left, p**2, (1-p)**2)
++        camber = np.where(left, 2*p*x-x*x, 1-2*p+2*p*x-x*x)*m/d
++        ang = np.arctan(2*m*(p-x)/d)
++    else:
++        camber = ang = np.zeros_like(x)
++    upper = np.c_[x - zt*np.sin(ang), camber + zt*np.cos(ang)]
++    lower = np.c_[x + zt*np.sin(ang), camber - zt*np.cos(ang)]
++    # AVL-style unit-chord contour. Close the slightly staggered NACA TE at x/c=1.
++    upper[-1, 0] = lower[-1, 0] = 1
++    return np.vstack((upper[::-1], lower[1:]))
++
++
++@dataclass
++class Section:
++    data: list
++    profile: object = None
++    controls: dict = field(default_factory=dict)
++
++
++@dataclass
++class Surface:
++    name: str
++    sections: list = field(default_factory=list)
++    mirror: float | None = None
++    incidence: float = 0
++    scale: list = field(default_factory=lambda: [1., 1., 1.])
++    translate: list = field(default_factory=lambda: [0., 0., 0.])
++
++
++def load_avl(path):
++    lines = [s for row in path.read_text().splitlines() if (s := clean(row))]
++    i = 0
++
++    def take():
++        nonlocal i
++        if i >= len(lines):
++            raise ValueError("unexpected end of AVL file")
++        s = lines[i]
++        i += 1
++        return s
++
++    title, mach = take(), numbers(take(), [1])[0]
++    sym = numbers(take(), [3])
++    if any(sym[:2]):
++        raise ValueError("AVL image/ground symmetry is unsupported: provide explicit geometry or YDUPLICATE")
++    refs, origin = numbers(take(), [3]), numbers(take(), [3])
++    if min(refs) <= 0:
++        raise ValueError("all AVL reference dimensions must be positive")
++    if i < len(lines) and re.match(r"[+\-.\d]", lines[i]):
++        numbers(take(), [1])  # optional inviscid model drag offset
++    surfaces, surf, sec, dependencies = [], None, None, [path]
++    while i < len(lines):
++        line = take()
++        fields = line.split()
++        key = fields[0].upper()[:4]
++        if len(fields) != 1:
++            raise ValueError(f"{path}:{i}: unsupported keyword arguments: {line}")
++        if key == "SURF":
++            surf = Surface(take())
++            numbers(take(), [2, 4])
++            surfaces.append(surf)
++            sec = None
++        elif surf is None or key == "BODY":
++            raise ValueError(f"unsupported geometry record: {line}")
++        elif key == "SECT":
++            sec = Section(numbers(take(), [5, 7]))
++            if sec.data[3] <= 0:
++                raise ValueError("a zero/negative chord requires an explicit tip geometry")
++            surf.sections.append(sec)
++        elif key in ("AIRF", "AFIL", "NACA") and sec is not None:
++            if sec.profile is not None:
++                raise ValueError("duplicate airfoil declaration")
++            if key == "AIRF":
++                coords = []
++                while i < len(lines) and re.match(r"[+\-.\d]", lines[i]):
++                    coords.append(numbers(take(), [2]))
++                sec.profile = np.asarray(coords)
++            elif key == "AFIL":
++                name = take().strip('"').strip("'")
++                foil = path.parent / name
++                rows = [s for row in foil.read_text().splitlines() if (s := clean(row))]
++                try:
++                    numbers(rows[0], [2])
++                except ValueError:
++                    rows = rows[1:]  # optional XFOIL/Selig title
++                sec.profile = np.asarray([numbers(row, [2]) for row in rows])
++                dependencies.append(foil)
++            else:
++                sec.profile = naca(take())
++        elif key == "CONT" and sec is not None:
++            name, *data = take().split()
++            if name in sec.controls:
++                raise ValueError(f"duplicate control {name}")
++            val = numbers(" ".join(data), [6])
++            if not 0 < abs(val[1]) < 1:
++                raise ValueError("supported hinges must lie strictly inside the chord")
++            sec.controls[name] = val
++        elif key == "YDUP":
++            surf.mirror, = numbers(take(), [1])
++        elif key in ("ANGL", "AINC"):
++            surf.incidence, = numbers(take(), [1])
++        elif key in ("TRAN", "SCAL"):
++            vals = numbers(take(), [3])
++            if key == "TRAN":
++                surf.translate = vals
++            else:
++                if min(vals) <= 0:
++                    raise ValueError("SCALE requires positive factors")
++                surf.scale = vals
++        elif key in ("COMP", "INDE", "CLAF", "CDCL"):
++            numbers(take(), [6] if key == "CDCL" else [1])
++        else:
++            raise ValueError(f"{path}: unsupported AVL directive or misplaced record: {line}")
++    if not surfaces:
++        raise ValueError("no SURFACE records")
++    for surf in surfaces:
++        if len(surf.sections) < 2:
++            raise ValueError(f"{surf.name}: at least two sections are required")
++        if any(s.profile is None for s in surf.sections):
++            raise ValueError(f"TODO: supply finite airfoil ordinates at every {surf.name} section")
++    return title, mach, refs, origin, surfaces, dependencies
++
++
++def branches(profile):
++    if profile.ndim != 2 or len(profile) < 5:
++        raise ValueError("airfoil requires a TE-to-LE-to-TE contour")
++    j = np.argmin(profile[:, 0])
++    a, b = profile[:j+1][::-1], profile[j:]
++    if min(len(a), len(b)) < 2 or any(np.any(np.diff(v[:, 0]) <= 0) for v in (a, b)):
++        raise ValueError("airfoil branches must be single valued in x/c")
++    if abs(a[0, 0]) > 0.005 or any(abs(v[-1, 0]-1) > 1e-6 for v in (a,b)):
++        raise ValueError("expected normalized unit-chord airfoil coordinates")
++    if np.interp(.5, a[:, 0], a[:, 1]) < np.interp(.5, b[:, 0], b[:, 1]):
++        a, b = b, a
++    xs = np.unique(np.r_[a[1:-1, 0], b[1:-1, 0]])
++    if np.any(np.interp(xs,a[:,0],a[:,1]) <= np.interp(xs,b[:,0],b[:,1])):
++        raise ValueError("zero or crossed airfoil thickness inside chord")
++    return a, b
++
++
++def section_wires(occ, sec, normal, surf, hinge, mirror, units, rotate):
++    up, low = branches(sec.profile)
++    cuts = [up[0,0], 1.] if hinge is None else [up[0,0], hinge, 1.]
++    pts = {}
++    angle = math.radians(surf.incidence + sec.data[4]) if rotate else 0.
++    chord = sec.data[3]
++    ex = np.array([1.,0.,0.])
++
++    def point(x, z):
++        if (x,z) not in pts:
++            px = x*math.cos(angle) + z*math.sin(angle)
++            pz = z*math.cos(angle) - x*math.sin(angle)
++            xyz = (np.array(sec.data[:3]) + chord*(px*ex + pz*normal))*surf.scale + surf.translate
++            if mirror:
++                xyz[1] = 2*surf.mirror - xyz[1]
++            pts[x,z] = occ.addPoint(*(xyz*units))
++        return pts[x,z]
++
++    def curve(data, lo, hi, reverse):
++        xx = [lo, *data[(data[:,0]>lo) & (data[:,0]<hi),0], hi]
++        nodes = [point(x, np.interp(x, data[:,0], data[:,1])) for x in xx]
++        if reverse:
++            nodes.reverse()
++        tag = occ.addSpline(nodes) if len(nodes) > 2 else occ.addLine(*nodes)
++        return tag, nodes[0], nodes[-1]
++
++    wires = []
++    for lo, hi in zip(cuts, cuts[1:]):
++        # Keep each neutral control portion as a single solid. Splitting its
++        # wire allows independently prescribed node counts in each x/c band.
++        knots=sorted({lo,hi,*[v for v in (.015,.40,.75) if lo<v<hi]})
++        upper=[curve(up,x,y,False) for x,y in zip(knots,knots[1:])]
++        lower=[curve(low,x,y,True) for x,y in reversed(list(zip(knots,knots[1:])))]
++        u0,u1=upper[0][1],upper[-1][2]
++        l1,l0=lower[0][1],lower[-1][2]
++        edges=[e[0] for e in upper]
++        if u1 != l1:
++            edges.append(occ.addLine(u1,l1))
++        edges.extend(e[0] for e in lower)
++        if l0 != u0:
++            edges.append(occ.addLine(l0,u0))
++        wires.append(occ.addWire(edges, checkClosed=True))
++    return wires
++
++
++def parts(occ, surfaces, units, rotate):
++    solids, owners, expected = [], [], set()
++    for surf in surfaces:
++        sec = surf.sections
++        known = {}
++        for j,s in enumerate(sec):
++            hinges = {abs(v[1]) for v in s.controls.values()}
++            if len(hinges)>1:
++                raise ValueError(f"{surf.name}: multiple hinge stations on one section are unsupported")
++            if hinges:
++                known[j] = hinges.pop()
++        hinge = [known[min(known, key=lambda k:abs(k-j))] if known else None for j in range(len(sec))]
++        span = np.diff(np.asarray([s.data[1:3] for s in sec]), axis=0)
++        lens = np.linalg.norm(span,axis=1)
++        if min(lens) <= 0:
++            raise ValueError("consecutive sections coincide in the y-z plane")
++        span = span/lens[:,None]
++        station = np.vstack((span[0], span[:-1]+span[1:], span[-1]))
++        if np.min(np.linalg.norm(station,axis=1)) < 1e-8:
++            raise ValueError("folded-back section frame")
++        station /= np.linalg.norm(station,axis=1)[:,None]
++        normals = np.c_[np.zeros(len(sec)),-station[:,1],station[:,0]]
++        # A section on the mirror plane must end on that plane. An oblique
++        # thickness axis here would penetrate the opposite half at the root.
++        if surf.mirror is not None:
++            for j in (0, len(sec)-1):
++                y = sec[j].data[1]*surf.scale[1] + surf.translate[1]
++                if abs(y-surf.mirror) <= 1e-12:
++                    if abs(normals[j,2]) < 1e-8:
++                        raise ValueError("duplicating a vertical section on the mirror plane is ambiguous")
++                    normals[j] = [0., 0., np.sign(normals[j,2])]
++        for mirror in ([False,True] if surf.mirror is not None else [False]):
++            wires = [section_wires(occ,s,n,surf,h,mirror,units,rotate) for s,n,h in zip(sec,normals,hinge)]
++            used = set()
++            for j,(left,right) in enumerate(zip(wires,wires[1:])):
++                controls = sorted(sec[j].controls.keys() & sec[j+1].controls.keys())
++                used.update(controls)
++                signs = {np.sign(sec[k].controls[c][1]) for c in controls for k in (j,j+1)}
++                if len(signs)>1:
++                    raise ValueError("mixed leading/trailing edge hinge definitions")
++                for portion,(a,b) in enumerate(zip(left,right)):
++                    ctrl = controls if signs and portion == (1 if next(iter(signs))>0 else 0) else []
++                    names = [surf.name, *ctrl]
++                    label = "wall_" + "_".join(re.sub(r"[^a-zA-Z0-9_]+","_",name) for name in names)
++                    if mirror or surf.mirror is not None:
++                        label += "_mirror" if mirror else "_source"
++                    solid = occ.addThruSections([a,b], makeSolid=True, makeRuled=True)
++                    if len(solid)!=1 or solid[0][0]!=3:
++                        raise ValueError("failed to create closed section loft")
++                    solids.extend(solid)
++                    owners.append((label, tuple(names),mirror))
++                    expected.add(label)
++            if set().union(*(s.controls.keys() for s in sec)) != used:
++                raise ValueError(f"{surf.name}: isolated CONTROL has no bounded span interval")
++    if len(expected)!=len(set(owners)):
++        raise ValueError("ambiguous marker names after sanitization")
++    return solids, [o[0] for o in owners], expected
+--- /dev/null
++++ b/project/engineering/analysis/008/avl_to_su2.py
+@@ -0,0 +1,296 @@
++#!/usr/bin/env python3
++"""Convert a supported AVL lifting-surface model to a native SU2 fluid volume."""
++import argparse
++import hashlib
++import json
++import math
++import os
++from pathlib import Path
++import tempfile
++import subprocess
++import sys
++import time
++
++# Start numerical libraries with one thread in the supervised worker.
++for variable in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","VECLIB_MAXIMUM_THREADS"):
++    os.environ[variable]="1"
++import numpy as np
++import gmsh
++from avl_geometry import load_avl
++from volume_mesh import core,inflate
++from su2_mesh import write,read,validate_arrays
++from mesh_quality import NAMES,sha,result,dual,cell_skew,layers_and_neighbors,farfield
++from flow_evidence import read_flow
++from wall_resolution import panels,measure_walls
++
++
++def case_text(condition,mesh,refs,origin,mach,groups):
++    data = json.loads(condition.read_text())
++    required = ("temperature_K","pressure_Pa","alpha_deg","beta_deg",
++                "turbulence_intensity","turbulent_to_laminar_viscosity")
++    vals = {k:float(data[k]) for k in required}
++    mach = float(data.get("mach",mach))
++    if (not all(math.isfinite(x) for x in [*vals.values(),mach]) or
++        min(mach,vals["pressure_Pa"],vals["temperature_K"],vals["turbulence_intensity"],
++            vals["turbulent_to_laminar_viscosity"])<=0 or vals["turbulence_intensity"]>=1):
++        raise ValueError("invalid dimensional flow condition")
++    walls = sorted(k for k in groups if k!="farfield")
++    pairs = ", ".join(f"{wall}, 0.0" for wall in walls)
++    return f"""% Fixed, neutral, sealed lifting surfaces. SI units. SU2 8.6.0.
++% Run from the directory containing this case and mesh.
++SOLVER= RANS
++KIND_TURB_MODEL= SST
++MATH_PROBLEM= DIRECT
++RESTART_SOL= NO
++SYSTEM_MEASUREMENTS= SI
++FLUID_MODEL= STANDARD_AIR
++INIT_OPTION= TD_CONDITIONS
++FREESTREAM_OPTION= TEMPERATURE_FS
++MACH_NUMBER= {mach:.12g}
++AOA= {vals['alpha_deg']:.12g}
++SIDESLIP_ANGLE= {vals['beta_deg']:.12g}
++FREESTREAM_TEMPERATURE= {vals['temperature_K']:.12g}
++FREESTREAM_PRESSURE= {vals['pressure_Pa']:.12g}
++FREESTREAM_TURBULENCEINTENSITY= {vals['turbulence_intensity']:.12g}
++FREESTREAM_TURB2LAMVISCRATIO= {vals['turbulent_to_laminar_viscosity']:.12g}
++VISCOSITY_MODEL= SUTHERLAND
++MU_REF= 1.716E-5
++MU_T_REF= 273.15
++SUTHERLAND_CONSTANT= 110.4
++CONDUCTIVITY_MODEL= CONSTANT_PRANDTL
++PRANDTL_LAM= 0.72
++PRANDTL_TURB= 0.90
++REF_AREA= {refs[0]:.15g}
++REF_LENGTH= {refs[1]:.15g}
++REF_ORIGIN_MOMENT_X= {origin[0]:.15g}
++REF_ORIGIN_MOMENT_Y= {origin[1]:.15g}
++REF_ORIGIN_MOMENT_Z= {origin[2]:.15g}
++MARKER_FAR= ( farfield )
++MARKER_HEATFLUX= ( {pairs} )
++MARKER_MONITORING= ( {', '.join(walls)} )
++NUM_METHOD_GRAD= WEIGHTED_LEAST_SQUARES
++CONV_NUM_METHOD_FLOW= ROE
++MUSCL_FLOW= YES
++SLOPE_LIMITER_FLOW= VENKATAKRISHNAN
++CONV_NUM_METHOD_TURB= SCALAR_UPWIND
++TIME_DISCRE_FLOW= EULER_IMPLICIT
++TIME_DISCRE_TURB= EULER_IMPLICIT
++CFL_NUMBER= 1.0
++ITER= 1000
++HISTORY_OUTPUT= ( ITER, RMS_RES, AERO_COEFF, AERO_COEFF_SURF, CFL_NUMBER )
++MESH_FORMAT= SU2
++MESH_FILENAME= {mesh}
++"""
++
++
++def arguments():
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument("input",type=Path,help="AVL configuration, or native mesh with --validate-only")
++    p.add_argument("-o","--output",type=Path,help="new .su2 file (default: beside the AVL)")
++    p.add_argument("--case",type=Path,help="flow-condition JSON, enables .cfg generation")
++    p.add_argument("--validate-only",action="store_true",help="read back and validate an existing converter mesh")
++    p.add_argument("--metres-per-unit",type=float,default=1.,help="AVL length conversion (default: SI metres)")
++    p.add_argument("--incidence",choices=("avl","rotate"),default="avl",
++                   help="avl keeps AVL coordinates; rotate bakes ANGLE+Ainc about the leading edge")
++    p.add_argument("--farfield-spans",type=float,default=None,help="legacy box clearance / largest CAD extent")
++    p.add_argument("--farfield-chords",type=float,default=101.,help="box clearance in reference chords")
++    p.add_argument("--chord-cells",type=float,default=22,help="reference chord / nominal wall edge length")
++    p.add_argument("--core-growth",type=float,default=.15,help="core target edge size increase per unit distance")
++    p.add_argument("--first-height-m",type=float,help="target first wall extrusion (default: 1.2e-6 * reference chord)")
++    p.add_argument("--layers",type=int,default=35,help="prism layers per wall triangle")
++    p.add_argument("--layer-growth",type=float,default=1.18,help="successive prism height ratio")
++    p.add_argument("--source-avl",type=Path,help="original model for dimensional and section checks in validation mode")
++    p.add_argument("--shock-bands",type=Path,help="design mesh refinement: JSON {surface: [low x/c,high x/c]}; achieved coverage checked independently")
++    p.add_argument("--evidence",type=Path,help="external solved-flow evidence bundle")
++    p.add_argument("--keep-candidate",action="store_true",help="also retain rejected mesh as NAME.candidate.su2")
++    p.add_argument("--max-cells",type=int,help="explicit cell budget (defaults: 120000 for generation, 1200000 for audit); time and memory supervision still apply")
++    p.add_argument("--wake-box",type=float,nargs=6,metavar=("XMIN","YMIN","ZMIN","XMAX","YMAX","ZMAX"),help="tail wake sampling box in metres")
++    p.add_argument("--symmetry-zero-tolerance",type=float,help="approved absolute dimensionless limit on CSF, CMx and CMz")
++    return p.parse_args()
++
++
++def measure(mesh,a,source):
++    out={name:result(None,None,None,"TODO: no admissible measurement") for name in NAMES}
++    report={"requirements":"task 008","solver_executed":False,"quality":out,"mesh_sha256":sha(mesh),"errors":[]}
++    def update(fn):
++        try:
++            out.update(fn())
++        except (ValueError,TypeError,KeyError,IndexError,OSError,ArithmeticError,np.linalg.LinAlgError) as err:
++            report["errors"].append(str(err))
++    arrays=read(mesh,a.max_cells)
++    p,t,w,g=arrays
++    if not np.isfinite(p).all() or not len(t) or not len(w) or any(not len(v) or v.min()<0 or v.max()>=len(p) for v in (t,w,*g.values())):
++        raise ValueError("invalid point table or cell connectivity")
++    try:
++        topology=validate_arrays(*arrays)
++        report["topology"]=topology
++        out["positive_volumes"]=result(True,True,"m³","all tetra volumes and wedge Jacobians strictly positive",minimum_tet_m3=topology["minimum_tetrahedron_volume_m3"],minimum_prism_jacobian_m3=topology["minimum_prism_jacobian_m3"])
++    except ValueError as err:
++        if "inverted tetrahedron" in str(err) or "degenerate triangular prism" in str(err):
++            out["positive_volumes"]=result(False,False,"m³",str(err))
++        report["errors"].append(str(err))
++        report["status"]="FAIL"
++        return report
++    out["collapsed_prisms"]=result(0,True,"cells","strictly positive prism Jacobian throughout every wedge")
++    update(lambda:dual(p,(t,w),g))
++    update(lambda:{"skewness":cell_skew(p,(t,w))})
++    update(lambda:layers_and_neighbors(p,t,w,g))
++    update(lambda:{"farfield":farfield(p,g,source[2][1] if source else None)})
++    if source:
++        title,mach,ref,origin,surfaces,sources=source
++        source_digests=[sha(x) for x in sources]
++        geometry_id=hashlib.sha256(json.dumps([source_digests,a.metres_per_unit,a.incidence]).encode()).hexdigest()
++        reference_case=case_text(a.case,"MODEL.su2",ref,origin,mach,g) if a.case else None
++        case_id=hashlib.sha256(reference_case.encode()).hexdigest() if reference_case else None
++        report.update(input_title=title,source_sha256=dict(zip(map(str,sources),source_digests)),geometry_id=geometry_id,case_sha256=case_id,reference_chord_m=ref[1])
++        try:
++            y,grid,band=read_flow(a.evidence,report["mesh_sha256"],case_id,geometry_id,len(t)+len(w),g,
++                                 fine_arrays=arrays,reference_case=reference_case,fine_name=mesh.name,chord=ref[1])
++            out.update(wall_y_plus=y,mesh_independence=grid)
++        except (OSError,ValueError,KeyError,TypeError,IndexError,StopIteration) as err:
++            report["errors"].append(f"flow evidence: {err}")
++            band=None
++        from revised_surface import surfaces as measure_surfaces
++        frames=list(panels(surfaces,a.metres_per_unit,a.incidence=="rotate"))
++        update(lambda: {"trailing_edge":measure_walls(p,g,frames)["trailing_edge"]})
++        update(lambda: measure_surfaces(p,t,w,g,frames,ref[1],surfaces,a.wake_box))
++        if a.evidence and reference_case:
++            from history_quality import measure as history_measure
++            update(lambda:history_measure(a.evidence,mesh,report,reference_case,g,a.symmetry_zero_tolerance))
++        if "task 003" in title and a.metres_per_unit==1 and a.incidence=="avl":
++            from check_sweptjet import check
++            try:
++                report["fixture_geometry"]=check(sources[0],mesh,arrays=arrays,details=False)
++                if report["fixture_geometry"]["status"]!="PASS":
++                    report["errors"].append("source-to-marker error exceeds 1% of local chord")
++            except ValueError as err:
++                report["errors"].append(str(err))
++    states=[x["status"] for x in out.values()]
++    report["status"]="FAIL" if "FAIL" in states or report["errors"] else ("UNVERIFIED" if "UNVERIFIED" in states else "PASS")
++    return report
++
++
++def publish(dest,files):
++    installed=[]
++    try:
++        for path in files:
++            os.link(dest/path.name,path)
++            installed.append(path)
++    except BaseException:
++        for path in installed:
++            path.unlink()
++        raise
++
++
++def work(a,scratch):
++    cap=1200000 if a.validate_only else 120000
++    a.max_cells=cap if a.max_cells is None else a.max_cells
++    if a.max_cells<1:
++        raise ValueError("--max-cells must be positive")
++    a.shock_targets=json.loads(a.shock_bands.read_text()) if a.shock_bands else None
++    avl=a.source_avl if a.validate_only else a.input
++    opts=[a.metres_per_unit,a.farfield_chords,a.chord_cells,a.core_growth,a.layer_growth]
++    if a.farfield_spans is not None:
++        opts.append(a.farfield_spans)
++    if min(opts)<=0 or not np.isfinite(opts).all() or a.layers<1 or a.layer_growth<1:
++        raise ValueError("invalid mesh or scale parameters")
++    source=None
++    if avl:
++        title,mach,ref,origin,surfaces,sources=load_avl(avl)
++        ref=np.asarray(ref)*[a.metres_per_unit**2,a.metres_per_unit,a.metres_per_unit]
++        origin=np.asarray(origin)*a.metres_per_unit
++        source=title,mach,ref,origin,surfaces,sources
++    if a.validate_only and not a.output:
++        report=measure(a.input,a,source)
++        print(json.dumps(report,indent=2,allow_nan=False))
++        return 0 if report["status"]=="PASS" else 2
++    out=a.output or a.input.with_suffix(".su2")
++    if out.suffix.lower()!=".su2" or any(c in out.name for c in "%\n\r"):
++        raise ValueError("choose a new native .su2 filename")
++    info=out.with_suffix(".mesh.json"); cfg=out.with_suffix(".cfg")
++    candidate=out.with_suffix(".candidate.su2")
++    paths=[info,out]+([cfg] if a.case else [])+([candidate] if a.keep_candidate else [])
++    if any(p.exists() for p in paths):
++        raise FileExistsError("choose a new output basename")
++    mesh=a.input if a.validate_only else scratch/"candidate.stage"
++    meta={}
++    if not a.validate_only:
++        if not (30<=a.layers<=40 and 1.15<=a.layer_growth<=1.2):
++            raise ValueError("layer settings violate task 008 criteria")
++        first=a.first_height_m if a.first_height_m is not None else 1.2e-6*ref[1]
++        if not math.isfinite(first) or first<=0:
++            raise ValueError("invalid first prism height")
++        gmsh.initialize()
++        try:
++            gmsh.option.setNumber("General.NumThreads",1)
++            gmsh.option.setNumber("General.Verbosity",2)
++            try:
++                p,t,g,meta=core(surfaces,a,ref[1])
++            except ValueError as err:
++                failure={"status":"UNVERIFIED","solver_executed":False,"errors":[str(err)],"quality":{
++                    name:result(None,None,None,"TODO: no serialized candidate was produced") for name in NAMES}}
++                (scratch/info.name).write_text(json.dumps(failure,indent=2)+"\n")
++                publish(scratch,[info])
++                print(json.dumps({"status":"UNVERIFIED","report":str(info),"reason":str(err)}))
++                return 2
++        finally:
++            gmsh.finalize()
++        try:
++            p,t,w,g,layer_meta=inflate(p,t,g,first,a.layer_growth,a.layers)
++        except ValueError as err:
++            failure={"status":"UNVERIFIED","solver_executed":False,"errors":[str(err)],"quality":{
++                name:result(None,None,None,"TODO: no valid prism stack was produced") for name in NAMES}}
++            (scratch/info.name).write_text(json.dumps(failure,indent=2)+"\n")
++            publish(scratch,[info])
++            print(json.dumps({"status":"UNVERIFIED","report":str(info),"reason":str(err)}))
++            return 2
++        write(mesh,p,t,w,g)
++        del p,t,w,g
++        meta.update(layer_meta,gmsh=gmsh.__version__)
++    report=measure(mesh,a,source)
++    report["generation"]=meta
++    files=[info]
++    if report["status"]=="PASS" or (a.keep_candidate and not a.validate_only):
++        target=out if report["status"]=="PASS" else candidate
++        import shutil
++        shutil.copyfile(mesh,scratch/target.name)
++        files.append(target)
++        if a.case and source and report["status"]=="PASS":
++            (scratch/cfg.name).write_text(case_text(a.case,out.name,ref,origin,mach,report["topology"]["triangles_per_marker"]))
++            files.append(cfg)
++    (scratch/info.name).write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
++    publish(scratch,files)
++    print(json.dumps(dict(status=report["status"],files=[str(p) for p in files])))
++    return 0 if report["status"]=="PASS" else 2
++
++
++def main():
++    args=arguments()
++    if "GB2AP_MESH_SCRATCH" in os.environ:
++        return work(args,Path(os.environ["GB2AP_MESH_SCRATCH"]))
++    out=args.output or args.input
++    out.parent.mkdir(parents=True,exist_ok=True)
++    # Limit Gmsh and validation on complex inputs. The supervisor owns scratch
++    # so a killed worker leaves no candidate behind. RSS is in KiB on macOS/Linux.
++    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
++        env=dict(os.environ,GB2AP_MESH_SCRATCH=tmp)
++        proc=subprocess.Popen([sys.executable,__file__,*sys.argv[1:]],env=env)
++        deadline=time.monotonic()+120
++        try:
++            while proc.poll() is None:
++                rss=subprocess.run(["ps","-o","rss=","-p",str(proc.pid)],capture_output=True,text=True,check=False).stdout.strip()
++                if time.monotonic()>deadline or (rss and int(rss)>768*1024):
++                    raise ValueError("worker exceeded 120 s or 768 MiB budget")
++                time.sleep(.15)
++            return proc.returncode
++        finally:
++            if proc.poll() is None:
++                proc.kill()
++                proc.wait()
++
++
++if __name__=="__main__":
++    try:
++        sys.exit(main())
++    except (ValueError,OSError,KeyError,IndexError,RuntimeError,OverflowError) as err:
++        raise SystemExit(f"avl_to_su2: {err}")
+--- /dev/null
++++ b/project/engineering/analysis/008/check_sweptjet.py
+@@ -0,0 +1,88 @@
++"""Station and marker spot checks specific to the task 003 sweptjet AVL input."""
++import argparse
++import json
++from pathlib import Path
++import numpy as np
++from scipy.spatial import cKDTree
++from avl_geometry import load_avl
++from su2_mesh import read
++
++
++def nearest(p,tri):
++    """Minimum distance to triangle interiors or their edges."""
++    a,b,c = np.moveaxis(tri,1,0)
++    n = np.cross(b-a,c-a)
++    n /= np.linalg.norm(n,axis=1)[:,None]
++    dist = np.einsum("ij,ij->i",p-a,n)
++    foot = p-dist[:,None]*n
++    inside = np.ones(len(a),bool)
++    edge_dist=[]
++    for u,v in ((a,b),(b,c),(c,a)):
++        d=v-u
++        along=np.clip(np.sum((p-u)*d,axis=1)/np.sum(d*d,axis=1),0,1)
++        edge_dist.append(np.linalg.norm(p-u-along[:,None]*d,axis=1))
++        inside &= np.sum(np.cross(d,foot-u)*n,axis=1)>=0
++    return float(np.min([*edge_dist,np.where(inside,np.abs(dist),np.inf)]))
++
++
++def check(avl,mesh,arrays=None,details=True):
++    title,_,_,_,surfaces,_=load_avl(avl)
++    if "task 003" not in title:
++        raise ValueError("fixture requires task 003 sweptjet")
++    p,_,_,groups=arrays if arrays is not None else read(mesh)
++    coords={k:p[v] for k,v in groups.items() if k!="farfield"}
++    trees={k:cKDTree(v.mean(axis=1)) for k,v in coords.items()}
++    # Expected labels in order of increasing AVL station. Sample source geometry
++    # supplies the chord and ordinates, independently of CAD topology labels.
++    aft={"Wing":[None,"flap","aileron",None],"HorizontalTail":["elevator"],"VerticalTail":["rudder"]}
++    rows=[]
++    for s in surfaces:
++        stations=s.sections
++        delta=np.diff([st.data[1:3] for st in stations],axis=0)
++        v=delta/np.linalg.norm(delta,axis=1)[:,None]
++        v=np.vstack((v[0],v[1:]+v[:-1],v[-1]))
++        v/=np.linalg.norm(v,axis=1)[:,None]
++        for j,(aa,bb) in enumerate(zip(stations,stations[1:])):
++            fractions = (.002, .005, .01, .02, .04, .08, .16, .33, .45, .90, .98)
++            for frac in fractions:
++                label = aft[s.name][j] if frac >= .90 else None
++                for side in ("upper","lower"):
++                    pair=[]
++                    for k,st in ((j,aa),(j+1,bb)):
++                        foil=st.profile
++                        nose=np.argmin(foil[:,0])
++                        branch=foil[:nose+1][::-1] if side=="upper" else foil[nose:]
++                        z=np.interp(frac,branch[:,0],branch[:,1])
++                        n=np.array([0,-v[k,1],v[k,0]])
++                        pair.append(st.data[:3]+st.data[3]*(np.array([frac,0,0])+z*n))
++                    for span_fraction in (.20,.50,.80):
++                        pt=(1-span_fraction)*pair[0]+span_fraction*pair[1]
++                        chord=(1-span_fraction)*aa.data[3]+span_fraction*bb.data[3]
++                        for mirror in ([False,True] if s.mirror is not None else [False]):
++                            point=pt.copy()
++                            marker="wall_"+s.name+("_"+label if label else "")
++                            if s.mirror is not None:
++                                marker+= "_mirror" if mirror else "_source"
++                            if mirror:
++                                point[1]=2*s.mirror-point[1]
++                            _,found=trees[marker].query(point,k=32)
++                            error=nearest(point,coords[marker][found])
++                            rows.append({"marker":marker,"interval_from_zero":j,"side":side,
++                                         "span_fraction":span_fraction,"reference_point_m":point.tolist(),
++                                         "x_over_chord":frac,"distance_m":error,
++                                         "distance_over_local_chord":error/chord})
++    worst=max(x["distance_over_local_chord"] for x in rows)
++    # Geometric representation tolerance chosen for this diagnostic sample only.
++    return {"status":"FAIL" if worst>.01 else "PASS","worst_probe":max(rows,key=lambda x:x["distance_over_local_chord"]),"sample_points":len(rows),"worst_distance_m":max(x["distance_m"] for x in rows),
++            "worst_fraction_local_chord":worst,"tolerance_fraction_local_chord":.01,
++            "samples":rows if details else []}
++
++
++if __name__=="__main__":
++    a=argparse.ArgumentParser(description=__doc__)
++    a.add_argument("avl",type=Path)
++    a.add_argument("mesh",type=Path)
++    args=a.parse_args()
++    report=check(args.avl,args.mesh)
++    print(json.dumps(report,indent=2))
++    raise SystemExit(0 if report["status"]=="PASS" else 2)
+--- /dev/null
++++ b/project/engineering/analysis/008/flow_evidence.py
+@@ -0,0 +1,57 @@
++"""Consume attributed exports from existing solutions. No solver is invoked."""
++import csv
++import json
++import math
++from pathlib import Path
++import numpy as np
++from mesh_quality import result, sha
++from refinement_evidence import compare
++
++
++def read_flow(path, mesh_hash, case_hash, geometry_hash, cells, groups, *,
++              fine_arrays=None, reference_case=None, fine_name=None, chord=None):
++    missing_y=result(None,None,"1","TODO: first off-wall y+ at every wall sample from the matching solution")
++    missing_grid=result(None,None,"%","TODO: comparable converged medium/fine CL and CD histories and refinement evidence")
++    if path is None:
++        return missing_y,missing_grid,None
++    bundle=json.loads(path.read_text())
++    if not case_hash or not geometry_hash or bundle["case_sha256"]!=case_hash or bundle["geometry_id"]!=geometry_hash or bundle["fine_mesh_sha256"]!=mesh_hash:
++        raise ValueError("evidence belongs to a different or unspecified case, geometry or fine mesh")
++    def artifact(entry):
++        p=path.parent/entry["path"]
++        if not p.is_file() or sha(p)!=entry["sha256"]:
++            raise ValueError(f"unverified evidence artifact {p}")
++        return p
++    if "wall_y_plus" in bundle:
++        entry=bundle["wall_y_plus"]
++        if entry.get("location")!="first_off_wall" or not entry.get("provenance"):
++            raise ValueError("identify first off-wall sampling and its provenance")
++        expected={(k,int(i)) for k,v in groups.items() if k!="farfield" for i in np.unique(v)}
++        maximum=0.
++        with artifact(entry).open() as f:
++            for row in csv.DictReader(f):
++                key=(row["marker"],int(row["wall_node_id"]))
++                value=float(row["y_plus"])
++                if key not in expected or not math.isfinite(value) or value<0:
++                    raise ValueError("duplicate, invalid or unexpected y+ sample")
++                expected.remove(key)
++                maximum=max(maximum,value)
++        if expected:
++            raise ValueError("incomplete y+ wall-node coverage")
++        missing_y=result(maximum,maximum<=2.,"1","maximum achieved first off-wall y+ in supplied wall export",limit=2.,source=entry["sha256"])
++    if "refinement" in bundle:
++        try:
++            missing_grid=compare(bundle["refinement"],artifact,mesh_hash,geometry_hash,case_hash,
++                                 fine_arrays,reference_case,fine_name,chord)
++        except (ValueError,TypeError,KeyError,IndexError,OSError,ArithmeticError,StopIteration) as err:
++            missing_grid=result(None,None,"%","mesh-independence evidence is insufficient",reason=str(err))
++    band=None
++    if "shock_bands" in bundle:
++        desc=bundle["shock_bands"]
++        artifact(desc["source"])
++        band=desc["surface_x_over_c"]
++        if not band or any(len(v)!=2 or not 0<=v[0]<v[1]<=1 for v in band.values()):
++            raise ValueError("invalid shock bands")
++        if desc.get("covers_all_shocks") is not True:
++            raise ValueError("shock evidence must cover all shocks at this condition")
++    return missing_y,missing_grid,band
+--- /dev/null
++++ b/project/engineering/analysis/008/history_quality.py
+@@ -0,0 +1,81 @@
++"""Audit a matching existing SU2 steady history without invoking a flow solver."""
++import csv
++import json
++from collections import deque
++import numpy as np
++from mesh_quality import result,sha
++from refinement_evidence import _run_config
++
++
++def measure(path,mesh,report,reference_case,groups,zero_limit):
++    bundle=json.loads(path.read_text())
++    for name in ("fine_mesh_sha256","geometry_id","case_sha256"):
++        expected=report["mesh_sha256" if name=="fine_mesh_sha256" else name]
++        if expected is None or expected!=bundle.get(name):
++            raise ValueError("history bundle does not match the mesh, geometry and case")
++    run=bundle.get("fine_run")
++    if run is None:
++        return {}
++    def artifact(key):
++        entry=run[key]
++        target=path.parent/entry["path"]
++        if sha(target)!=entry["sha256"]:
++            raise ValueError("history artifact digest mismatch")
++        return target
++    _run_config(artifact("config"),reference_case,mesh.name)
++    tail=deque(maxlen=500)
++    initial=None
++    worst_dt=0.
++    previous=None
++    with artifact("history").open() as stream:
++        r=csv.reader(stream,skipinitialspace=True)
++        headers=[x.strip() for x in next(r)]
++        if len(set(headers))!=len(headers):
++            raise ValueError("duplicate history field")
++        residual=[k for k in headers if k.startswith("rms[")]
++        if not {"rms[Rho]","rms[RhoU]","rms[RhoV]","rms[RhoW]","rms[RhoE]","rms[k]","rms[w]"}<=set(residual):
++            raise ValueError("need complete 3-D compressible SST equation residuals")
++        for raw in r:
++            row=dict(zip(headers,map(float,raw),strict=True))
++            if not np.isfinite(list(row.values())).all():
++                raise ValueError("nonfinite solver history")
++            step=row["Inner_Iter"]
++            if not step.is_integer() or (previous is not None and step!=previous+1):
++                raise ValueError("need consecutive inner iterations")
++            previous=step
++            if row["Min DT"]<=0 or row["Max DT"]<row["Min DT"]:
++                raise ValueError("invalid timestep extrema")
++            worst_dt=max(worst_dt,row["Max DT"]/row["Min DT"])
++            if initial is None:
++                initial=row
++            tail.append(row)
++    if initial is None:
++        return {}
++    out={"dt_ratio":result(worst_dt,worst_dt<1.e6,"1","largest within-iteration maximum/minimum timestep ratio")}
++    final=tail[-1]
++    drops={k:initial[k]-final[k] for k in residual}
++    out["residual_drop"]=result(drops,min(drops.values())>=4,"orders","initial to final log10 RMS residual drop on every transported equation",ideal=6)
++    if len(tail)==500:
++        change={k:100*np.ptp([row[k] for row in tail])/abs(final[k]) if final[k] else None for k in ("CL","CD","CMy")}
++        passed=all(v<.1 for v in change.values()) if None not in change.values() else None
++        out["force_stability"]=result(change,passed,"%","peak-to-peak change relative to final magnitude over 500 consecutive iterations")
++    mirrored=[k for k in groups if k.endswith("_mirror")]
++    if mirrored and zero_limit is not None and zero_limit>0 and np.isfinite(zero_limit):
++        diff={}
++        for coeff in ("CL","CD"):
++            left=sum(final[f"{coeff}({k})"] for k in mirrored)
++            right=sum(final[f"{coeff}({k[:-7]}_source)"] for k in mirrored)
++            scale=(abs(left)+abs(right))/2
++            diff[coeff]=100*abs(left-right)/scale if scale else None
++        near_zero={k:abs(final[k]) for k in ("CSF","CMx","CMz")}
++        # An unpartitioned centerline fin contributes to both sides. A full
++        # left/right force certificate needs the actual side integrals.
++        complete=all(k.endswith(("_mirror","_source")) for k in groups if k!="farfield")
++        if "CL_left" in final and all(k+"_"+side in final for k in ("CL","CD") for side in ("left","right")):
++            for k in ("CL","CD"):
++                l,r=final[k+"_left"],final[k+"_right"]
++                diff[k]=200*abs(l-r)/(abs(l)+abs(r)) if abs(l)+abs(r)>0 else None
++            complete=True
++        verdict=all(v<.1 for v in diff.values()) and max(near_zero.values())<=zero_limit if complete and None not in diff.values() else None
++        out["force_symmetry"]=result(diff,verdict,"%","terminal left/right differences relative to side mean",absolute_coefficients=near_zero,zero_limit=zero_limit)
++    return out
+--- /dev/null
++++ b/project/engineering/analysis/008/mesh_quality.py
+@@ -0,0 +1,276 @@
++"""Measure the serialized, linear SU2 mesh. All coordinates are in metres."""
++import hashlib
++import json
++from pathlib import Path
++import numpy as np
++from su2_mesh import TET_FACES, WEDGE_FACES, read, validate_arrays
++from volume_mesh import det, tetra_det
++
++SHAPES = (TET_FACES, WEDGE_FACES)
++NAMES = ("positive_volumes","orthogonality","cv_subvolume_ratio","cv_face_area_ratio","skewness","dt_ratio",
++         "wall_y_plus","prism_layers","prism_growth","prism_to_tet","collapsed_prisms","section_points",
++         "leading_spacing","shock_spacing","trailing_edge","span_stations","tip_caps","control_gaps",
++         "half_symmetry","full_symmetry","neighbor_growth","wake_size","farfield","residual_drop",
++         "force_stability","force_symmetry","mesh_independence")
++
++
++def sha(path):
++    with Path(path).open("rb") as stream:
++        return hashlib.file_digest(stream, "sha256").hexdigest()
++
++
++def result(value, passed, units, definition, **more):
++    return dict(status="UNVERIFIED" if passed is None else ("PASS" if passed else "FAIL"),
++                value=value, units=units, definition=definition, **more)
++
++
++def norm(a):
++    return np.linalg.norm(a, axis=-1)
++
++
++def dot(a, b):
++    return np.einsum("...i,...i->...", a, b)
++
++
++def dual(p, cells, groups):
++    """SU2 median dual: oriented edge-face areas, marker areas, sub-tetra volumes."""
++    n = len(p)
++    # Pack undirected edge endpoint pairs. Mesh reader restricts indices to int32.
++    def key(a, b):
++        return np.minimum(a,b).astype(np.int64)*n + np.maximum(a,b)
++    edge_keys = np.empty(0, np.int64)
++    for elem, faces in zip(cells, SHAPES):
++        edges = sorted({tuple(sorted((v, face[j-1]))) for face in faces for j,v in enumerate(face)})
++        for a,b in edges:
++            edge_keys = np.union1d(edge_keys, key(elem[:,a], elem[:,b]))
++    area_vec = np.zeros((len(edge_keys),3))
++    vmin, vmax = np.full(n,np.inf), np.zeros(n)
++    for elem, faces in zip(cells, SHAPES):
++        for start in range(0,len(elem),8192):
++            c = elem[start:start+8192]
++            centroid = p[c].mean(axis=1)
++            for face in faces:
++                f = c[:,face]
++                fc = p[f].mean(axis=1)
++                for i in range(len(face)):
++                    a, b = f[:,i-1], f[:,i]
++                    mid = (p[a]+p[b])*0.5
++                    # Outward face winding fixes the signed orientation.
++                    vec = 0.5*np.cross(centroid-mid, fc-mid)
++                    vec *= np.where(a<b, 1., -1.)[:,None]
++                    ids = np.searchsorted(edge_keys,key(a,b))
++                    np.add.at(area_vec,ids,vec)
++                    sub = np.abs(dot(vec,p[b]-p[a]))/6
++                    for nodes in (a,b):
++                        np.minimum.at(vmin,nodes,sub)
++                        np.maximum.at(vmax,nodes,sub)
++    lo, hi = edge_keys//n, edge_keys%n
++    area = norm(area_vec)
++    edges = p[hi]-p[lo]
++    if np.any(area<=0) or np.any(vmin<=0):
++        raise ValueError("degenerate median dual face or sub-volume")
++    angle = np.degrees(np.arcsin(np.clip(dot(area_vec,edges)/(area*norm(edges)),-1.,1.)))
++    total, moment = np.zeros(n), np.zeros(n)
++    amin, amax = np.full(n,np.inf), np.zeros(n)
++    for nodes in (lo,hi):
++        np.add.at(total,nodes,area)
++        np.add.at(moment,nodes,area*angle)
++        np.minimum.at(amin,nodes,area)
++        np.maximum.at(amax,nodes,area)
++    for tri in groups.values():
++        idx,inv = np.unique(tri.ravel(), return_inverse=True)
++        a,b,c = np.moveaxis(p[tri],1,0)
++        third_face = np.cross(b-a,c-a)/6
++        vec = np.zeros((len(idx),3))
++        for j in inv.reshape(-1,3).T:
++            np.add.at(vec,j,third_face)
++        a = norm(vec)
++        amin[idx] = np.minimum(amin[idx],a)
++        amax[idx] = np.maximum(amax[idx],a)
++    if np.any(amin<=0):
++        raise ValueError("zero marker area for a median dual boundary vertex")
++    regions = dict(domain=np.arange(n), prism_nodes=np.unique(cells[1]),
++                   tetrahedron_nodes=np.unique(cells[0]), farfield_nodes=np.unique(groups["farfield"]))
++    regions["outside_prisms"] = np.setdiff1d(regions["tetrahedron_nodes"],regions["prism_nodes"])
++    out = {}
++    for name,values,extreme,limit,unit in (
++        ("orthogonality",moment/total,np.argmin,20,"degree"),
++        ("cv_subvolume_ratio",vmax/vmin,np.argmax,200,"1"),
++        ("cv_face_area_ratio",amax/amin,np.argmax,500,"1"),
++    ):
++        details = {}
++        for region,ids in regions.items():
++            if not len(ids):
++                continue
++            i = int(ids[extreme(values[ids])])
++            details[region] = {"value":float(values[i]),"node_id":i}
++        value = details.get("outside_prisms" if name=="cv_face_area_ratio" else "domain",{}).get("value")
++        passed = None if value is None else (value>limit if name=="orthogonality" else value<limit)
++        out[name] = result(value,passed,unit,"SU2 vertex-centered median dual",regions=details,limit=limit)
++    return out
++
++
++def cell_skew(p, cells):
++    # Equiangle skewness for tetrahedra and prisms: include triangular face
++    # angles (60 deg), quadrilateral corner angles (90 deg) and dihedral
++    # angles (regular tet 70.53 deg, right equilateral prism 60 or 90 deg).
++    regions = {}
++    for elem, faces, label in zip(cells,SHAPES,("tetrahedra","prisms")):
++        worst, index = -1., -1
++        for start in range(0,len(elem),8192):
++            c = p[elem[start:start+8192]]
++            scores = np.zeros(len(c))
++            normals = []
++            def compare(cosine, ideal):
++                angle = np.degrees(np.arccos(np.clip(cosine,-1.,1.)))
++                np.maximum(scores, np.maximum((angle-ideal)/(180-ideal),(ideal-angle)/ideal), out=scores)
++            for f in faces:
++                pts = c[:,f]
++                left = np.roll(pts,1,axis=1)-pts
++                right = np.roll(pts,-1,axis=1)-pts
++                corner_normals = np.cross(right,left)
++                for k in range(len(f)):
++                    compare(dot(left[:,k],right[:,k])/(norm(left[:,k])*norm(right[:,k])),60 if len(f)==3 else 90)
++                normals.append(corner_normals/norm(corner_normals)[:,:,None])
++            for i, face in enumerate(faces):
++                for j, other in enumerate(faces[:i]):
++                    shared = set(face)&set(other)
++                    if len(shared)!=2:
++                        continue
++                    ideal = np.degrees(np.arccos(1/3)) if label=="tetrahedra" else (60 if len(face)==len(other) else 90)
++                    for v in shared:
++                        compare(-dot(normals[i][:,face.index(v)],normals[j][:,other.index(v)]),ideal)
++            k = int(np.argmax(scores))
++            if scores[k]>worst:
++                worst, index = float(scores[k]), start+k
++        regions[label] = dict(value=worst,index_within_type=index)
++    val = max(x["value"] for x in regions.values())
++    return result(val,val<.85,"1","maximum normalized face and dihedral angular deviation",regions=regions,limit=.85)
++
++
++def facekeys(rows):
++    a=np.ascontiguousarray(np.sort(rows.astype(np.int32),axis=1))
++    return a.view(np.dtype((np.void,4*a.shape[1]))).ravel()
++
++
++def pairing(ref, seek):
++    keys = facekeys(ref)
++    order = np.argsort(keys)
++    target = facekeys(seek)
++    k = np.searchsorted(keys[order],target)
++    match = (k<len(keys)) & (keys[order[np.minimum(k,len(keys)-1)]]==target)
++    return match,order[np.minimum(k,len(keys)-1)]
++
++
++def layers_and_neighbors(p,t,w,g):
++    # Trace the converter's bottom/top triangular faces using node IDs.
++    # This tolerates arbitrary order of cells or points in the native file.
++    wall = np.vstack([v for k,v in g.items() if k!="farfield"])
++    tet_faces = np.concatenate([t[:,f] for f in TET_FACES])
++    tet_owner = np.tile(np.arange(len(t)),4)
++    start_ok,current = pairing(w[:,:3],wall)
++    if not start_ok.all():
++        raise ValueError("wall triangle without a base prism")
++    has_next, child = pairing(w[:,:3],w[:,3:])
++    top_ok, cap = pairing(tet_faces,w[~has_next,3:])
++    if not top_ok.all():
++        raise ValueError("prism stack without a tetrahedron at the cap")
++    # Actual normal size = vertex displacement projected onto the local base
++    # face normal. Report all three heights for each wedge as it is traversed.
++    height = np.empty((len(w),3))
++    for k in range(0,len(w),8192):
++        pts = p[w[k:k+8192]]
++        normal = np.cross(pts[:,1]-pts[:,0],pts[:,2]-pts[:,0])
++        normal /= norm(normal)[:,None]
++        height[k:k+len(pts)] = dot(pts[:,3:]-pts[:,:3],normal[:,None,:])
++    if height.min()<=0:
++        raise ValueError("nonpositive normal prism spacing")
++    depth=0
++    visited=np.zeros(len(w),bool)
++    depths=[]
++    growth=1.
++    min_growth=float("inf")
++    while len(current):
++        if visited[current].any() or len(np.unique(current))!=len(current):
++            raise ValueError("prism stack cycle or overlap")
++        visited[current]=True
++        depth+=1
++        if not has_next[current].all():
++            depths.append(depth)
++        previous=current[has_next[current]]
++        current=child[previous]
++        if len(current):
++            # Match base vertex IDs rather than assuming matching winding.
++            old_ids=w[previous,3:]
++            new_ids=w[current,:3]
++            permutation=(new_ids[:,:,None]==old_ids[:,None,:]).argmax(axis=2)
++            ratio=height[current]/np.take_along_axis(height[previous],permutation,axis=1)
++            min_growth=min(min_growth,float(ratio.min()))
++            growth=max(growth,float(ratio.max()))
++    if not visited.all():
++        raise ValueError("detached prism columns")
++    cap_faces = w[~has_next,3:]
++    cap_points = p[cap_faces]
++    n = np.cross(cap_points[:,1]-cap_points[:,0],cap_points[:,2]-cap_points[:,0])
++    twice_area=norm(n)
++    tn=t[tet_owner[cap]]
++    tet_h=tetra_det(p,tn)/twice_area
++    # Measure last-layer displacement along the actual interface normal.
++    prism_h=dot(cap_points-p[w[~has_next,:3]],(n/twice_area[:,None])[:,None,:])
++    if prism_h.min()<=0:
++        raise ValueError("nonpositive prism height at the interface")
++    trans=float(np.max(prism_h/tet_h[:,None]))
++    # Characteristic isotropic cell size V^(1/3); prism directional growth is
++    # tested separately above. Compare every interior face, including quads.
++    v_t=tetra_det(p,t)/6
++    v_w=np.empty(len(w))
++    # Integrate signed volumes using oriented flat triangles connecting the
++    # centroid and each face edge to its centroid (consistent on shared faces).
++    for start in range(0,len(w),8192):
++        pts=p[w[start:start+8192]]
++        center=pts.mean(axis=1)
++        v=np.zeros(len(pts))
++        for face in WEDGE_FACES:
++            q=pts[:,face]-center[:,None,:]
++            fc=q.mean(axis=1)
++            for j in range(len(face)):
++                v+=det(q[:,j-1],q[:,j],fc)/6
++        v_w[start:start+len(v)]=v
++    if v_w.min()<=0:
++        raise ValueError("nonpositive integrated wedge volume")
++    h=np.cbrt(np.r_[v_t,v_w])
++    worst=1.
++    for size in (3,4):
++        rows=[]; owners=[]
++        for c,faces,offset in ((t,TET_FACES,0),(w,WEDGE_FACES,len(t))):
++            for face in faces:
++                if len(face)==size:
++                    rows.append(c[:,face])
++                    owners.append(np.arange(len(c))+offset)
++        keys=facekeys(np.vstack(rows))
++        order=np.argsort(keys)
++        same=keys[order[1:]]==keys[order[:-1]]
++        owner=np.concatenate(owners)[order]
++        a=h[owner[1:][same]]
++        b=h[owner[:-1][same]]
++        if len(a):
++            worst=max(worst,float(np.maximum(a/b,b/a).max()))
++    return dict(prism_layers=result([min(depths),max(depths)],min(depths)>=30 and max(depths)<=40,"layers","min/max across all wall-to-tet columns"),
++                prism_growth=result([min_growth,growth],1.15<=min_growth and growth<=1.2,"1","largest successive wall-normal height ratio in a stack"),
++                prism_to_tet=result([float(np.min(prism_h/tet_h[:,None])),trans],float(np.min(prism_h/tet_h[:,None]))>=1 and trans<=2,"1","last prism height / adjacent tetrahedron altitude over the common face"),
++                neighbor_growth=result(worst,worst<1.2,"1","max(V_large/V_small)^(1/3) over every shared face"))
++
++
++def farfield(p,g,chord):
++    walls=p[np.vstack([v for k,v in g.items() if k!="farfield"]).ravel()]
++    b=p[g["farfield"]]
++    lo=b.min(axis=(0,1)); hi=b.max(axis=(0,1))
++    # An AABB clearance is only exact for the converter's axis-aligned box.
++    planes=np.concatenate((np.all(b==lo,axis=1),np.all(b==hi,axis=1)),axis=1)
++    if not planes.any(axis=1).all() or not planes.any(axis=0).all():
++        return result(None,None,"reference chords","TODO: triangulated non-box farfield clearance")
++    clearance=float(np.min(np.r_[walls.min(axis=0)-lo,hi-walls.max(axis=0)]))
++    if chord is None:
++        return result(None,None,"reference chords","TODO: supply source AVL reference chord",clearance_m=clearance)
++    value=clearance/chord
++    return result(value,value>=100,"reference chords","minimum wall-to-box clearance / AVL reference chord",clearance_m=clearance)
+--- /dev/null
++++ b/project/engineering/analysis/008/refinement_evidence.py
+@@ -0,0 +1,174 @@
++"""Validate the mesh family and converged solutions used for a two-grid comparison."""
++import csv
++import json
++import math
++from collections import deque
++from pathlib import Path
++
++import numpy as np
++from mesh_quality import result
++from su2_mesh import read, validate_arrays
++
++
++def _case_options(text):
++    options = {}
++    for line in text.splitlines():
++        clean = line.partition("%")[0].strip()
++        if clean:
++            name, sep, value = clean.partition("=")
++            name = name.strip().upper()
++            if not sep or name in options:
++                raise ValueError("malformed or duplicate solver configuration option")
++            options[name] = "".join(value.split())
++    return options
++
++
++def _run_config(path, reference_text, mesh_name):
++    """Compare actual run inputs, allowing only run length and output changes."""
++    actual = _case_options(path.read_text())
++    reference = _case_options(reference_text)
++    if Path(actual.get("MESH_FILENAME", "")).name != mesh_name:
++        raise ValueError("run configuration names another mesh")
++    output_only = {
++        "MESH_FILENAME","ITER","HISTORY_OUTPUT","SCREEN_OUTPUT","VOLUME_OUTPUT",
++        "OUTPUT_FILES","OUTPUT_WRT_FREQ","HISTORY_WRT_FREQ_INNER","SCREEN_WRT_FREQ_INNER",
++        "CONV_FILENAME","WRT_FORCES_BREAKDOWN","BREAKDOWN_FILENAME","SOLUTION_FILENAME",
++        "RESTART_FILENAME","VOLUME_FILENAME","SURFACE_FILENAME",
++    }
++    # Keep every physical, discretization and reference parameter, as well as
++    # restart behavior. Unrecognized configuration differences fail closed.
++    if {k:v for k,v in actual.items() if k not in output_only} != {
++            k:v for k,v in reference.items() if k not in output_only}:
++        raise ValueError("run configuration physics or numerical setup differs from the declared case")
++
++
++def _history(path):
++    # Operational screening policy. Reserve at most a tenth of each grid
++    # tolerance for iterative force variation. RMS density is SU2 log10 RMS.
++    window = 500
++    tail = deque(maxlen=window)
++    previous = None
++    initial_residual = None
++    with path.open() as stream:
++        rows = csv.reader(stream, skipinitialspace=True)
++        headers = [field.strip() for field in next(rows, [])]
++        fields = ["Inner_Iter","CL","CD","rms[Rho]","CMy"]
++        if any(headers.count(name) != 1 for name in fields):
++            raise ValueError("history needs unique Inner_Iter, CL, CD and rms[Rho] columns")
++        indices = [headers.index(k) for k in fields]
++        for row in rows:
++            step, lift, drag, residual, pitch = (float(row[i]) for i in indices)
++            if not all(map(math.isfinite, (step,lift,drag,residual,pitch))) or not step.is_integer():
++                raise ValueError("invalid iteration, force or residual in history")
++            if previous is not None and step != previous+1:
++                raise ValueError("expected strictly increasing steady inner iterations")
++            if previous is None:
++                initial_residual = residual
++            previous = step
++            tail.append((step,lift,drag,residual,pitch))
++    if len(tail) < window or initial_residual is None:
++        raise ValueError(f"insufficient history: need {window} terminal samples")
++    values = np.asarray(tail)
++    coefficient = values[-1,1:3]
++    if np.any(coefficient == 0):
++        raise ValueError("relative force differences are undefined at zero coefficient")
++    spread = 100*np.ptp(values[:,1:3], axis=0)/np.abs(coefficient)
++    drop = float(initial_residual - values[:,3].max())
++    if drop < 4 or max(spread) >= .1 or abs(values[-1,4]) == 0 or 100*np.ptp(values[:,4])/abs(values[-1,4]) >= .1:
++        raise ValueError("terminal forces or residuals fail the declared iterative convergence checks")
++    return {"CL":float(coefficient[0]),"CD":float(coefficient[1]),
++            "terminal_samples":window,"first_terminal_iteration":int(values[0,0]),
++            "last_iteration":int(values[-1,0]),"terminal_CL_range_percent":float(spread[0]),
++            "terminal_CD_range_percent":float(spread[1]),"log10_density_residual_drop":drop}
++
++
++def _mesh_scales(arrays):
++    p,t,w,groups = arrays
++    areas = {}
++    bounds = {}
++    for name, faces in groups.items():
++        a,b,c = np.moveaxis(p[faces],1,0)
++        areas[name] = float(.5*np.linalg.norm(np.cross(b-a,c-a),axis=1).sum())
++        coords = p[np.unique(faces)]
++        bounds[name] = np.stack((coords.min(axis=0),coords.max(axis=0)))
++    return areas,bounds
++
++
++def _refinement(medium,fine,chord):
++    # validate_arrays checks connectivity, shell closure, volumes and Jacobians
++    # on the complete native medium mesh. The fine mesh already passed it.
++    mt = validate_arrays(*medium)
++    fm,mm = fine[3],medium[3]
++    if set(mm) != set(fm):
++        raise ValueError("medium/fine boundary markers differ")
++    ma,mb = _mesh_scales(medium)
++    fa,fb = _mesh_scales(fine)
++    if not np.allclose(mb["farfield"],fb["farfield"],rtol=0,atol=1.e-8*chord):
++        raise ValueError("medium/fine outer domains differ")
++    direction = {}
++    for name in sorted(fm):
++        if name == "farfield":
++            continue
++        if np.max(np.abs(mb[name]-fb[name])) > .01*chord:
++            raise ValueError(f"geometry bounds differ at {name}")
++        # A smaller characteristic length on every skin is a measurable part
++        # of systematic refinement; compare areas to guard against lost skin.
++        if abs(ma[name]/fa[name]-1) > .02:
++            raise ValueError(f"wall area differs by more than 2% at {name}")
++        ratio = math.sqrt((ma[name]/len(mm[name]))/(fa[name]/len(fm[name])))
++        if ratio <= 1:
++            raise ValueError(f"no tangential mesh refinement at {name}")
++        direction[name] = ratio
++    if len(fine[1]) <= len(medium[1]) or len(fine[2]) <= len(medium[2]):
++        raise ValueError("both tetrahedral core and prism region must be refined")
++    return {"medium_cells":len(medium[1])+len(medium[2]),"fine_cells":len(fine[1])+len(fine[2]),
++            "medium_topology":mt["status"],"wall_spacing_ratios_medium_over_fine":direction}
++
++
++def compare(ref,artifact,mesh_hash,geometry_id,case_hash,fine_arrays,case_text,fine_name,chord):
++    if fine_arrays is None or case_text is None or fine_name is None or not chord or chord <= 0:
++        raise ValueError("mesh-independence evidence requires the audited fine mesh and run case")
++    if not isinstance(ref,dict) or ref.get("converged_same_case") is not True:
++        raise ValueError("missing reviewed same-case declaration")
++    medium_path = artifact(ref["medium_mesh"])
++    medium_hash = ref["medium_mesh"]["sha256"]
++    if medium_hash == mesh_hash:
++        raise ValueError("identical medium and fine mesh")
++    n_fine = len(fine_arrays[1])+len(fine_arrays[2])
++    medium = read(medium_path, max_cells=n_fine-1)
++    scales = _refinement(medium,fine_arrays,chord)
++    del medium
++    # A companion run record binds every raw artifact to its role. Matching a
++    # filename or scalar coefficient alone cannot establish that association.
++    record = json.loads(artifact(ref["refinement_and_convergence_record"]).read_text())
++    if not isinstance(record,dict) or record.get("schema") != "gb2ap-grid-pair-v1":
++        raise ValueError("missing structured grid-pair record")
++    for field in ("reviewer","refinement_method"):
++        if not isinstance(record.get(field),str) or not record[field].strip():
++            raise ValueError(f"missing reviewed grid-pair field {field}")
++    if record.get("geometry_id") != geometry_id or record.get("case_sha256") != case_hash:
++        raise ValueError("grid-pair record geometry or case differs")
++    if ref["medium_history"]["sha256"] == ref["fine_history"]["sha256"]:
++        raise ValueError("identical medium and fine history artifacts")
++    histories = {}
++    for role, expected_mesh, name in (("medium",medium_hash,medium_path.name),("fine",mesh_hash,fine_name)):
++        run = record[role]
++        if not isinstance(run,dict):
++            raise ValueError(f"{role} requires a structured run record")
++        hist = ref[role+"_history"]
++        cfg = ref[role+"_config"]
++        if (run.get("mesh_sha256"),run.get("history_sha256"),run.get("config_sha256")) != (
++                expected_mesh,hist["sha256"],cfg["sha256"]):
++            raise ValueError(f"{role} mesh, history or configuration digest is unbound or mismatched")
++        _run_config(artifact(cfg),case_text,name)
++        histories[role] = _history(artifact(hist))
++    fine,medium = histories["fine"],histories["medium"]
++    dl,dd = (100*abs((fine[k]-medium[k])/fine[k]) for k in ("CL","CD"))
++    counts = abs(fine["CD"]-medium["CD"])*10000
++    limit = ref.get("drag_count_limit",2.)
++    if limit is not None and (isinstance(limit,bool) or not math.isfinite(limit) or not 2<=limit<=3):
++        raise ValueError("invalid drag-count limit")
++    passed = dl<1 and counts<(limit or 2.)
++    return result({"delta_CL":dl,"delta_CD":dd},passed,"%","medium-to-fine absolute change relative to fine; CL <1%, absolute drag change below selected count limit",
++                  delta_drag_counts=counts,drag_count_limit=limit,convergence=histories,refinement=scales,
++                  comparison_record=ref["refinement_and_convergence_record"]["sha256"])
+--- /dev/null
++++ b/project/engineering/analysis/008/revised_surface.py
+@@ -0,0 +1,162 @@
++"""Section and volume measurements for the task 008 converter."""
++import numpy as np
++from scipy.spatial import cKDTree
++from mesh_quality import norm, result, facekeys
++from wall_resolution import section_coordinates
++
++
++def wake_bounds(frames,chord,override):
++    if override is not None:
++        lo,hi=np.asarray(override,float).reshape(2,3)
++        if not (np.isfinite([lo,hi]).all() and (hi>lo).all()):
++            raise ValueError("invalid dimensional wake box")
++        return lo,hi
++    tail=[f for name,_,_,f in frames if any(k in name.lower() for k in ("tail","stab","fin"))]
++    if not tail:
++        tail=[f for _,_,_,f in frames]
++    rails=np.vstack([f[:,3:5].reshape(-1,3) for f in tail])
++    # Explicit default sampling policy: one chord downstream of the aftmost rail.
++    lo,hi=rails.min(axis=0),rails.max(axis=0)
++    lo[0]=hi[0]
++    return lo-[0,.01*chord,.01*chord],hi+[chord,.01*chord,.01*chord]
++
++
++def configure_surface(model,faces,frames):
++    """Prescribe edge counts on quadrilateral CAD skin strips."""
++    for face in faces:
++        edges=model.getBoundary([(2,face)],oriented=False)
++        if len(edges)!=4:
++            continue
++        ends=[model.getBoundary([edge],oriented=False) for edge in edges]
++        if any(len(pair)!=2 for pair in ends):
++            continue
++        xyz=np.array([model.getValue(0,v,[]) for pair in ends for _,v in pair])
++        for name,suffix,j,frame in frames:
++            s,u,z=section_coordinates(xyz,frame).reshape(4,2,3).transpose(2,0,1)
++            if s.min() < -1e-6 or s.max()>1+1e-6 or u.min()< -1e-6 or u.max()>1+1e-6:
++                continue
++            if np.ptp(s)<.99 or np.ptp(u)<.01:
++                continue
++            spans=[norm(f[1,0]-f[0,0]) for n,sf,_,f in frames if (n,sf)==(name,suffix)]
++            stations=80 if "wing" in name.lower() else 40
++            for k,(_,edge) in enumerate(edges):
++                if np.ptp(s[k])>.99:
++                    count=round((stations-1)*spans[j]/sum(spans))+1
++                elif np.ptp(s[k])<1e-6:
++                    mid=float(u[k].mean())
++                    if mid<.015:
++                        step=.00075
++                    elif .4<=mid<=.75 and "wing" in name.lower():
++                        # Upper and lower CAD branches use the same local
++                        # thickness frame; upper branch lies above its mate.
++                        step=.0045 if z[k].mean()>0 else .03
++                    else:
++                        step=.024
++                    count=max(1,round(np.ptp(u[k])/step))+1
++                else:
++                    break
++                model.mesh.setTransfiniteCurve(edge,max(2,count))
++            else:
++                model.mesh.setTransfiniteSurface(face)
++            break
++
++
++def symmetry(p,t,w,g,chord,plane):
++    mirrored=p.copy()
++    mirrored[:,1]=2*plane-mirrored[:,1]
++    d,idx=cKDTree(p).query(mirrored)
++    identical=bool(d.max()<=1.e-9*chord and len(np.unique(idx))==len(p))
++    if identical:
++        for cells in (t,w):
++            if not np.array_equal(np.sort(facekeys(cells)),np.sort(facekeys(idx[cells]))):
++                identical=False
++                break
++    return result(identical,identical,"boolean","bijection of reflected volume nodes and cell vertex sets",max_node_error_m=float(d.max()))
++
++
++def surfaces(p,t,w,g,frames,chord,surfs,wake_box):
++    leading=[]; shock=[]; loops=[]; counts={}; tips=[]; complete=True
++    for name,suffix,j,f in frames:
++        labels=[k for k in g if (k=="wall_"+name or k.startswith("wall_"+name+"_")) and k.endswith(suffix)]
++        tri=np.vstack([g[k] for k in labels])
++        ids,index=np.unique(tri,return_inverse=True)
++        index=index.reshape(-1,3)
++        q=section_coordinates(p[ids],f)
++        s,u,z=q.T
++        s3,u3,z3=(a[index] for a in (s,u,z))
++        valid=(s3.min(axis=1)>=-1e-6)&(s3.max(axis=1)<=1+1e-6)
++        skin=valid&(np.ptp(s3,axis=1)>1e-7)
++        le=skin&(u3.min(axis=1)<1e-7)&(u3.max(axis=1)>1e-7)
++        leading.extend(np.ptp(u3[le],axis=1))
++        if "wing" in name.lower():
++            # Positive upper-side normal in the local station frame, even on cambered sections.
++            xyz=p[tri]
++            area=np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
++            outward=area@f[:,2].mean(axis=0)
++            zone=skin&(outward<0)&(u3.min(axis=1)<=.75)&(u3.max(axis=1)>=.4)
++            shock.extend(np.ptp(u3[zone],axis=1))
++        stations=np.unique(np.round(s[(abs(u)<1.e-7)&(s>=-1e-6)&(s<=1+1e-6)],7))
++        counts.setdefault((name,suffix),set()).update(np.round(stations+j,6))
++        for st in stations:
++            rows=valid & np.any(abs(s3-st)<2e-6,axis=1) & skin
++            # A resolved mesh ring has wall edges at the station. An isolated
++            # nose vertex in a free triangulation does not constitute a ring.
++            edges=index[rows]
++            links=[e[abs(s[e]-st)<2e-6] for e in edges]
++            pairs=np.unique(np.sort([v for v in links if len(v)==2],axis=1),axis=0) if any(len(v)==2 for v in links) else []
++            nodes=np.unique(pairs)
++            if not len(nodes) or u[nodes].min()>.001 or u[nodes].max()<.999:
++                complete=False
++            loops.append(len(nodes))
++        if j==max(k for n,sf,k,_ in frames if (n,sf)==(name,suffix)):
++            cap=index[valid&(abs(s3-1)<2e-6).all(axis=1)]
++            # Cross the cap at mid-chord and count intersected facets.
++            tips.append(int(np.count_nonzero((u[cap].min(axis=1)<.5)&(u[cap].max(axis=1)>=.5))))
++    def interval(vals,lo,hi,unit,desc):
++        if not len(vals):
++            return result(None,None,unit,desc)
++        low,high=map(float,(min(vals),max(vals)))
++        return result([low,high],lo<=low and high<=hi,unit,desc)
++    out={}
++    out["leading_spacing"]=interval(leading,.0005,.001,"local chord","x/c extent of leading-edge incident skin facets")
++    out["shock_spacing"]=interval(shock,.002,.005,"local chord","upper wing facet x/c extent over 40–75% chord")
++    out["section_points"]=interval(loops,150,250,"nodes","mesh nodes on section skin-edge rings")
++    if not complete:
++        out["section_points"]["status"]="FAIL"
++    sizes={n+sf:len(v) for (n,sf),v in counts.items()}
++    out["span_stations"]=result(sizes,all((60<=n<=100 if "wing" in key.lower() else 30<=n<=50) for key,n in sizes.items()),"stations","LE mesh stations per modeled surface side")
++    out["tip_caps"]=result(tips,bool(tips) and min(tips)>=3,"facets","exterior tip cap facets across mid-chord; several interpreted as at least three")
++    controls={c for surf in surfs for st in surf.sections for c in st.controls}
++    # A sealed control shares an edge with its fixed skin. Native topology
++    # already requires each wall edge to have exactly two incident wall faces.
++    seal=[]
++    for surf in surfs:
++        for name in {c for st in surf.sections for c in st.controls}:
++            for suffix in (["_source","_mirror"] if surf.mirror is not None else [""]):
++                marker="wall_"+surf.name+"_"+name+suffix
++                fixed="wall_"+surf.name+suffix
++                if marker not in g or fixed not in g:
++                    seal.append(False)
++                    continue
++                def edges(tr):
++                    return facekeys(np.vstack([tr[:,[i-1,i]] for i in range(3)]))
++                seal.append(bool(np.intersect1d(edges(g[marker]),edges(g[fixed])).size))
++    out["control_gaps"]=result("sealed shared skins" if controls else "no controls",all(seal),"topology","neutral sealed CAD policy, closed shell and shared fixed/control edges")
++    planes={float(s.mirror) for s in surfs if s.mirror is not None}
++    out["full_symmetry"]=symmetry(p,t,w,g,chord,0.) if not planes else None
++    if planes:
++        # Mirrored coordinates have already been converted to metres.
++        mid=(p[g["farfield"]][:,:,1].max()+p[g["farfield"]][:,:,1].min())/2
++        out["full_symmetry"]=symmetry(p,t,w,g,chord,mid)
++    out["half_symmetry"]=dict(status="NOT_APPLICABLE",value=None,units="model",definition="converter generates the full external domain")
++    lo,hi=wake_bounds(frames,chord,wake_box)
++    lengths=[]
++    for start in range(0,len(t),8192):
++        xyz=p[t[start:start+8192]]
++        keep=((xyz.mean(axis=1)>=lo)&(xyz.mean(axis=1)<=hi)).all(axis=1)
++        if keep.any():
++            sub=xyz[keep]
++            lengths.extend(np.maximum.reduce([norm(sub[:,i]-sub[:,j]) for i in range(4) for j in range(i)])/chord)
++    out["wake_size"]=interval(lengths,.01,.02,"mean chord","maximum tetra edge per centroid inside wake box")
++    out["wake_size"]["bounds_m"]=[lo.tolist(),hi.tolist()]
++    return out
+--- /dev/null
++++ b/project/engineering/analysis/008/su2_mesh.py
+@@ -0,0 +1,193 @@
++"""Write/read native SU2 meshes and independently check the on-disk topology."""
++import numpy as np
++from scipy.sparse import coo_matrix
++from scipy.sparse.csgraph import connected_components
++from volume_mesh import TET_FACES, tetra_det, prism_min_det, det
++
++WEDGE_FACES = ((2,1,0),(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5))
++
++
++def write(path,p,t,w,groups):
++    with path.open("w",encoding="ascii") as f:
++        f.write(f"NDIME= 3\nNELEM= {len(t)+len(w)}\n")
++        np.savetxt(f,t,fmt="10 "+"%d "*3+"%d")
++        # Native SU2 uses inward-pointing marker normals and negative prism
++        # triple products relative to the isoparametric wedge used internally.
++        np.savetxt(f,w[:,[0,2,1,3,5,4]],fmt="13 "+"%d "*5+"%d")
++        f.write(f"NPOIN= {len(p)}\n")
++        np.savetxt(f,p,fmt="%.17g")
++        f.write(f"NMARK= {len(groups)}\n")
++        for marker,tri in groups.items():
++            f.write(f"MARKER_TAG= {marker}\nMARKER_ELEMS= {len(tri)}\n")
++            np.savetxt(f,tri[:,[0,2,1]],fmt="5 %d %d %d")
++
++
++def read(path, max_cells=None):
++    with path.open(encoding="ascii") as f:
++        def key(name):
++            lhs, sep, rhs = f.readline().strip().partition("=")
++            if lhs.strip()!=name or not sep or not rhs.strip():
++                raise ValueError(f"expected {name}")
++            return rhs.strip()
++        def positive(name):
++            v=int(key(name))
++            if v<=0:
++                raise ValueError(f"invalid {name}")
++            return v
++        if positive("NDIME")!=3:
++            raise ValueError("expected 3-D native mesh")
++        n = positive("NELEM")
++        if max_cells is not None and n>max_cells:
++            raise ValueError(f"cell budget {max_cells} exceeded by declared {n} cells")
++        tet,wed = np.empty((n,4),np.int32), np.empty((n,6),np.int32)
++        counts = {10:0,13:0}
++        for _ in range(n):
++            code,*ids = map(int,f.readline().split())
++            if code not in counts:
++                raise ValueError(f"unexpected cell type {code}")
++            arr = tet if code==10 else wed
++            arr[counts[code]] = ids
++            counts[code] += 1
++        point_count = positive("NPOIN")
++        if point_count>6*n:
++            raise ValueError("excessive point count")
++        p = np.empty((point_count,3))
++        for row in p:
++            row[:] = tuple(map(float,f.readline().split()))
++        groups={}
++        for _ in range(positive("NMARK")):
++            name = key("MARKER_TAG")
++            if name in groups:
++                raise ValueError("repeated marker")
++            count=positive("MARKER_ELEMS")
++            if count>5*n:
++                raise ValueError("excessive marker count")
++            tri = np.empty((count,3),np.int32)
++            for v in tri:
++                code,*ids = map(int,f.readline().split())
++                if code!=5:
++                    raise ValueError("expected triangular marker facet")
++                v[:] = ids
++            groups[name] = tri[:,[0,2,1]]
++        if f.read().strip():
++            raise ValueError("unexpected data at mesh end")
++    return p,tet[:counts[10]],wed[:counts[13]][:,[0,2,1,3,5,4]],groups
++
++
++def keyrows(arr):
++    a = np.ascontiguousarray(arr)
++    return a.view(np.dtype((np.void,a.dtype.itemsize*a.shape[1]))).ravel()
++
++
++def cyclic_sign(rows):
++    # A face's lexicographically minimal cyclic orientation (rotation invariant).
++    idx = np.argmin(rows,axis=1)
++    n = rows.shape[1]
++    inds = np.arange(len(rows))
++    return np.sign(rows[inds,(idx+1)%n]-rows[inds,(idx-1)%n])
++
++
++def face_pairs(chunks,owners,boundary=None):
++    f = np.vstack(chunks).astype(np.int32)
++    own = np.concatenate(owners)
++    order = np.argsort(keyrows(np.sort(f,axis=1)))
++    keys = keyrows(np.sort(f[order],axis=1))
++    first = np.r_[True,keys[1:]!=keys[:-1]]
++    starts = np.flatnonzero(first)
++    counts = np.diff(np.r_[starts,len(order)])
++    if max(counts)>2:
++        raise ValueError("non-manifold volume face")
++    idx = order[starts[counts==2]]
++    jdx = order[starts[counts==2]+1]
++    if np.any(cyclic_sign(f[idx]) == cyclic_sign(f[jdx])):
++        raise ValueError("cell faces with inconsistent winding")
++    singles = f[order[starts[counts==1]]]
++    if boundary is None:
++        if len(singles):
++            raise ValueError("exposed quadrilateral: open wall layer")
++    else:
++        orig = keyrows(np.sort(singles,axis=1))
++        marked = keyrows(np.sort(boundary.astype(f.dtype),axis=1))
++        a,b = np.argsort(orig),np.argsort(marked)
++        if not np.array_equal(orig[a],marked[b]):
++            raise ValueError("boundary declarations do not match every exterior face exactly once")
++        if np.any(cyclic_sign(singles[a]) != cyclic_sign(boundary[b])):
++            raise ValueError("inverted boundary winding")
++    return own[idx],own[jdx]
++
++
++def shells(tri):
++    edges = np.vstack([tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]]])
++    key = keyrows(np.sort(edges,axis=1))
++    order = np.argsort(key)
++    if len(key)%2 or not np.array_equal(key[order[::2]],key[order[1::2]]) or np.any(key[order[1:-1:2]]==key[order[2::2]]):
++        raise ValueError("boundary shell has an open or non-manifold edge")
++    left,right = edges[order[::2]],edges[order[1::2]]
++    if np.any(left[:,0]!=right[:,1]):
++        raise ValueError("shell edge has inconsistent orientation")
++    nodes = np.unique(edges)
++    i,j = np.searchsorted(nodes,edges).T
++    return connected_components(coo_matrix((np.ones(len(i),bool),(i,j)),shape=(len(nodes),)*2),
++                                directed=False,return_labels=False)
++
++
++def validate(path):
++    return validate_arrays(*read(path))
++
++
++def validate_arrays(p,t,w,g):
++    if "farfield" not in g or len(g)<2 or min(len(w),len(t))==0:
++        raise ValueError("missing farfield, wall markers, tetrahedra or prisms")
++    if len(p)>=2**31 or not np.all(np.isfinite(p)):
++        raise ValueError("invalid point table or unsupported index width")
++    for a in (t,w,*g.values()):
++        if a.min()<0 or a.max()>=len(p) or np.any(np.diff(np.sort(a,axis=1),axis=1)==0):
++            raise ValueError("invalid or repeated vertex index")
++    if len(np.unique(np.r_[t.ravel(),w.ravel()]))!=len(p):
++        raise ValueError("unused nodes")
++    if len(np.unique(keyrows(p)))!=len(p):
++        raise ValueError("duplicate node coordinates")
++    jt = tetra_det(p,t)
++    if not np.isfinite(jt).all() or jt.min() <= 0:
++        raise ValueError("inverted tetrahedron")
++    # Bound temporary allocations while checking every prism.
++    jw = np.concatenate([prism_min_det(p,w[i:i+20000]) for i in range(0,len(w),20000)])
++    if not np.all(np.isfinite(jw)) or jw.min()<=0:
++        raise ValueError("inverted/degenerate triangular prism")
++    i,j = np.arange(len(t),dtype=np.int32), np.arange(len(w),dtype=np.int32)+len(t)
++    pairs = []
++    for sides in (3,4):
++        rows,ids = [],[]
++        for cells,faces,owner in ((t,TET_FACES,i),(w,WEDGE_FACES,j)):
++            for face in faces:
++                if len(face)==sides:
++                    rows.append(cells[:,face].astype(np.int32))
++                    ids.append(owner)
++        pairs.append(face_pairs(rows,ids,np.vstack(list(g.values())) if sides==3 else None))
++    a,b = [np.concatenate(v) for v in zip(*pairs)]
++    n = len(t)+len(w)
++    nc = connected_components(coo_matrix((np.ones(len(a),bool),(a,b)),shape=(n,n)),
++                              directed=False,return_labels=False)
++    if nc!=1:
++        raise ValueError("disconnected fluid domain")
++    wall = np.vstack([v for k,v in g.items() if k!="farfield"])
++    if shells(g["farfield"])!=1:
++        raise ValueError("outer boundary has multiple shells")
++    nwall = shells(wall)
++    def signed_volume(tri):
++        a,b,c = np.moveaxis(p[tri],1,0)
++        return det(a,b,c).sum()/6
++    solid_v = -signed_volume(wall)
++    outer_v = signed_volume(g["farfield"])
++    if not 0<solid_v<outer_v:
++        raise ValueError("incorrect interior/exterior boundary orientation")
++    edge2 = sum(np.sum((p[t[:,a]]-p[t[:,b]])**2,axis=1) for a,b in
++                ((0,1),(0,2),(0,3),(1,2),(1,3),(2,3)))
++    quality = 12*(jt/2)**(2/3)/edge2  # 1 for a regular tetrahedron
++    return {"status":"PASS","points":len(p),"tetrahedra":len(t),"prisms":len(w),
++            "connected_fluid_regions":int(nc),"closed_inner_wall_shells":int(nwall),
++            "enclosed_solid_volume_m3":float(solid_v),"outer_domain_volume_m3":float(outer_v),
++            "minimum_tetrahedron_volume_m3":float(jt.min()/6),
++            "minimum_prism_jacobian_m3":float(jw.min()),
++            "tetrahedron_mean_ratio_min_p01_median":np.percentile(quality,[0,1,50]).tolist(),
++            "triangles_per_marker":{k:len(v) for k,v in g.items()}}
+--- /dev/null
++++ b/project/engineering/analysis/008/test_refinement_evidence.py
+@@ -0,0 +1,119 @@
++"""Small manufactured grid-pair regression. No CFD or aircraft data."""
++import csv
++import json
++import tempfile
++from pathlib import Path
++import numpy as np
++from mesh_quality import sha
++from su2_mesh import read, write, validate_arrays
++from flow_evidence import read_flow
++
++
++def fixture(fine=False):
++    # Two homothetic tetrahedral shells. Split each triangular skin four ways
++    # on the fine mesh, preserving the exact same planar wall and farfield.
++    base=[[0.,0.,0.],[1.,0.,0.],[0.,1.,0.],[0.,0.,1.]]
++    faces=[(1,2,3),(0,3,2),(0,1,3),(0,2,1)]
++    if fine:
++        mid={}
++        original=faces
++        faces=[]
++        def midpoint(a,b):
++            key=tuple(sorted((a,b)))
++            if key not in mid:
++                mid[key]=len(base); base.append(((np.array(base[a])+base[b])/2).tolist())
++            return mid[key]
++        for a,b,c in original:
++            ab,bc,ca=midpoint(a,b),midpoint(b,c),midpoint(c,a)
++            faces.extend(((a,ab,ca),(ab,b,bc),(ca,bc,c),(ab,bc,ca)))
++    base=np.array(base)-.25
++    scales=[1.,1.125,1.25,2.,3.] if fine else [1.,1.25,3.]
++    count=len(base)
++    p=np.vstack([base*r for r in scales])
++    first_core=2 if fine else 1
++    w=[];t=[]
++    for k in range(len(scales)-1):
++        for face in faces:
++            tri=np.array(face)+count*k
++            if k<first_core:
++                w.append(np.r_[tri,tri+count])
++            else:
++                a,b,c=sorted(tri); A,B,C=a+count,b+count,c+count
++                for item in ([a,b,c,C],[a,b,B,C],[a,A,B,C]):
++                    x,y,z,d=p[item]
++                    if np.dot(np.cross(y-x,z-x),d-x)<0:
++                        item[0],item[1]=item[1],item[0]
++                    t.append(item)
++    g={"wall":np.array(faces)[:,::-1],"farfield":np.array(faces)+(len(scales)-1)*count}
++    return p,np.array(t),np.array(w),g
++
++
++def run_tests():
++    with tempfile.TemporaryDirectory() as work:
++        d=Path(work); medium_path=d/'medium.su2'; fine_path=d/'fine.su2'
++        for file,is_fine in ((medium_path,False),(fine_path,True)):
++            arrays=fixture(is_fine)
++            validate_arrays(*arrays)
++            write(file,*arrays)
++        arrays=read(fine_path)
++        def entry(file):
++            return dict(path=file.name,sha256=sha(file))
++        ref_text='SOLVER= RANS\nMESH_FILENAME= MODEL.su2\n'
++        ref=dict(converged_same_case=True,medium_mesh=entry(medium_path))
++        bundles=dict(case_sha256='example-case',geometry_id='example-geometry',fine_mesh_sha256=sha(fine_path),refinement=ref)
++        record=dict(schema='gb2ap-grid-pair-v1',geometry_id='example-geometry',case_sha256='example-case',reviewer='test',refinement_method='uniform triangular refinement and additional radial divisions')
++        for role,mesh,cl,cd in (('fine',fine_path,.5,.04),('medium',medium_path,.504,.04024)):
++            cfg=d/(role+'.cfg'); cfg.write_text(ref_text.replace('MODEL.su2',mesh.name))
++            hist=d/(role+'.csv')
++            with hist.open('w') as stream:
++                writer=csv.writer(stream)
++                writer.writerow(['Inner_Iter','CL','CD','rms[Rho]','CMy'])
++                for i in range(501):
++                    writer.writerow([i,cl,cd,-1. if i==0 else -5.,.04])
++            ref[role+'_config']=entry(cfg);ref[role+'_history']=entry(hist)
++            record[role]=dict(mesh_sha256=sha(mesh),history_sha256=sha(hist),config_sha256=sha(cfg))
++        review=d/'review.json';bundle=d/'bundle.json'
++        def evaluate():
++            review.write_text(json.dumps(record))
++            ref['refinement_and_convergence_record']=entry(review)
++            bundle.write_text(json.dumps(bundles))
++            return read_flow(bundle,sha(fine_path),'example-case','example-geometry',len(arrays[1])+len(arrays[2]),arrays[3],
++                             fine_arrays=arrays,reference_case=ref_text,fine_name=fine_path.name,chord=1.)[1]
++        ref['drag_count_limit']=3.
++        assert evaluate()['status']=='PASS'
++        ref['drag_count_limit']=2.
++        assert evaluate()['status']=='FAIL'
++        del ref['drag_count_limit']
++        record['fine']['history_sha256']='unbound'
++        assert evaluate()['status']=='UNVERIFIED'
++        record['fine']['history_sha256']=ref['fine_history']['sha256']
++        cfg=d/'fine.cfg'; archived=cfg.read_text();cfg.write_text(archived+'MACH_NUMBER= 0.9\n')
++        ref['fine_config']=entry(cfg);record['fine']['config_sha256']=sha(cfg)
++        assert evaluate()['status']=='UNVERIFIED'
++        cfg.write_text(archived);ref['fine_config']=entry(cfg);record['fine']['config_sha256']=sha(cfg)
++        h=d/'fine.csv';archived=h.read_text();h.write_text(archived.replace('24,0.5,','24,0.40,'))
++        ref['fine_history']=entry(h);record['fine']['history_sha256']=sha(h)
++        assert evaluate()['status']=='UNVERIFIED'
++        h.write_text(archived.replace('-5.0','-1.0'))
++        ref['fine_history']=entry(h);record['fine']['history_sha256']=sha(h)
++        assert evaluate()['status']=='UNVERIFIED'
++        h.write_text(archived);ref['fine_history']=entry(h);record['fine']['history_sha256']=sha(h)
++        h.write_text("Inner_Iter,CL,CD,rms[Rho]\n0,9,.9,-1\n1,.504,.04024,-5\n")
++        ref['fine_history']=entry(h);record['fine']['history_sha256']=sha(h)
++        assert evaluate()['status']=='UNVERIFIED'
++        h.write_text(archived);ref['fine_history']=entry(h);record['fine']['history_sha256']=sha(h)
++        medium_path.write_text('NDIME= 3\nNELEM= 2\n')
++        ref['medium_mesh']=entry(medium_path);record['medium']['mesh_sha256']=sha(medium_path)
++        assert evaluate()['status']=='UNVERIFIED'
++        write(medium_path,*fixture())
++        ref['medium_mesh']=entry(medium_path);record['medium']['mesh_sha256']=sha(medium_path)
++        review.write_text('')
++        ref['refinement_and_convergence_record']=entry(review)
++        bundle.write_text(json.dumps(bundles))
++        assert read_flow(bundle,sha(fine_path),'example-case','example-geometry',len(arrays[1])+len(arrays[2]),arrays[3],
++                         fine_arrays=arrays,reference_case=ref_text,fine_name=fine_path.name,chord=1.)[1]['status']=='UNVERIFIED'
++        record.clear()
++        assert evaluate()['status']=='UNVERIFIED'
++        print('PASS: valid pair, drag-count rejection, artifact mismatch, case mismatch, terminal force jump, unconverged residual, header-only medium, empty record')
++if __name__=='__main__':
++    run_tests()
+--- /dev/null
++++ b/project/engineering/analysis/008/volume_mesh.py
+@@ -0,0 +1,312 @@
++"""Generate the outer tetrahedral mesh and insert graded triangular prisms."""
++from collections import defaultdict
++import numpy as np
++import gmsh
++from avl_geometry import parts
++
++
++def core(surfaces, args, cref):
++    # Even a single structured skin between successive closed section rings
++    # requires at least one lateral cell per contour interval. Each receives
++    # the complete prism stack. Evaluate before any CAD or surface build.
++    ring_budget=sum(149*(59 if "wing" in surf.name.lower() else 29)*
++                    (2 if surf.mirror is not None else 1)*args.layers for surf in surfaces)
++    if ring_budget>args.max_cells:
++        raise ValueError(f"requested section/station resolution estimates at least {ring_budget} wall prisms before junction clipping; cell budget {args.max_cells}")
++    occ, model = gmsh.model.occ, gmsh.model
++    solids, owners, expected = parts(occ, surfaces, args.metres_per_unit,
++                                     args.incidence == "rotate")
++    bounds = np.array([occ.getBoundingBox(*s) for s in solids])
++    lo, hi = bounds[:,:3].min(axis=0), bounds[:,3:].max(axis=0)
++    margin = args.farfield_chords*cref if args.farfield_spans is None else args.farfield_spans*max(hi-lo)
++    # For verified bilateral source geometry mesh a half-domain, then mirror
++    # every tetrahedron and marker. Preserve original full geometry CAD labels.
++    planes={s.mirror*args.metres_per_unit for s in surfaces if s.mirror is not None}
++    plane=next(iter(planes)) if len(planes)==1 else None
++    if plane is not None:
++        for s in surfaces:
++            if s.mirror is None:
++                # A centerline vertical fin may be mirrored only if its
++                # thickness profile is symmetric about that plane.
++                from avl_geometry import branches
++                for st in s.sections:
++                    upper,lower=branches(st.profile)
++                    u=np.unique(np.r_[upper[:,0],lower[:,0]])
++                    ordinates=np.interp(u,*upper.T)+np.interp(u,*lower.T)
++                    if abs((st.data[1]*s.scale[1]+s.translate[1])*args.metres_per_unit-plane)>1.e-10*cref or np.max(abs(ordinates))>1.e-9 or (args.incidence=="rotate" and (s.incidence or st.data[4])):
++                        plane=None
++                        break
++                if plane is None:
++                    break
++    boxlo=lo-margin
++    boxhi=hi+margin
++    if plane is not None:
++        boxlo[1]=plane
++    box=occ.addBox(*boxlo,*(boxhi-boxlo))
++    _, mapping = occ.fragment([(3,box)], solids)
++    solid_labels = defaultdict(set)
++    for label, fragments in zip(owners, mapping[1:]):
++        for ent in fragments:
++            solid_labels[ent].add(label)
++    exterior = set(mapping[0])-solid_labels.keys()
++    if len(exterior)!=1:
++        raise ValueError(f"expected one connected exterior fluid volume, found {len(exterior)}")
++    fluid, = exterior
++    occ.synchronize()
++    fluid_faces = {t for d,t in model.getBoundary([fluid], oriented=False)}
++    labels = defaultdict(set)
++    for solid, names in solid_labels.items():
++        for d,t in model.getBoundary([solid], oriented=False):
++            if t in fluid_faces:
++                labels[t].update(names)
++    if any(len(names)!=1 for names in labels.values()):
++        raise ValueError("ambiguous coincident skins from different AVL surfaces")
++    face_groups = {t:next(iter(names)) for t,names in labels.items()}
++    far = fluid_faces - labels.keys()
++    sym=set()
++    if plane is not None:
++        sym={tag for tag in far if abs(occ.getCenterOfMass(2,tag)[1]-plane)<1e-8*cref
++             and occ.getBoundingBox(2,tag)[4]-occ.getBoundingBox(2,tag)[1]<1e-5*cref}
++        far-=sym
++    covered=set(face_groups.values())
++    def flipped(label):
++        if label.endswith("_source"):
++            return label[:-7]+"_mirror"
++        if label.endswith("_mirror"):
++            return label[:-7]+"_source"
++        return label
++    if plane is not None:
++        covered|={flipped(v) for v in covered}
++    if len(far)!=(6 if plane is None else 5) or covered!=expected:
++        raise ValueError("missing CAD markers or invalid far-field box")
++    face_groups.update(dict.fromkeys(far,"farfield"))
++    face_groups.update(dict.fromkeys(sym,"symmetry_plane"))
++    occ.remove(list(solid_labels), recursive=True)
++    occ.synchronize()
++    gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
++    # Resolve the curvature around airfoil noses on the CAD skin.
++    # Limit the smallest size so tiny intersection curves cannot control the entire mesh.
++    gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 28)
++    gmsh.option.setNumber("Mesh.MeshSizeMin", cref/(args.chord_cells*12))
++    gmsh.option.setNumber("Mesh.MeshSizeFromPoints", 0)
++    gmsh.option.setNumber("Mesh.Algorithm", 6)
++    gmsh.option.setNumber("Mesh.Algorithm3D", 1)
++    gmsh.option.setNumber("Mesh.MeshOnlyVisible", 1)
++    model.setVisibility(model.getEntities(), 0)
++    model.setVisibility([fluid], 1, recursive=True)
++    # Use nested distance thresholds so a small leading-edge radius can be resolved
++    # without propagating its spacing to the outer domain.
++    field = model.mesh.field
++    wall = sorted(labels)
++    distance = field.add("Distance")
++    field.setNumbers(distance,"SurfacesList",wall)
++    field.setNumber(distance,"Sampling",50)
++    size = cref/args.chord_cells
++    growth = field.add("MathEval")
++    field.setString(growth,"F", f"{size:.16g} + {args.core_growth:.16g}*F{distance}")
++    field.setAsBackgroundMesh(growth)
++    gmsh.option.setNumber("Mesh.MeshSizeMax", margin/3)
++    from wall_resolution import panels, configure_te, shock_fields
++    frame_list=list(panels(surfaces,args.metres_per_unit,args.incidence=="rotate"))
++    # Estimate cost before meshing. This is a conservative budget policy,
++    # never a geometric lower bound or quality measurement.
++    estimate=sum(occ.getMass(2,tag) for tag in wall)*args.layers/(0.5*size**2)
++    if estimate>args.max_cells:
++        raise ValueError(f"estimated wall stack {estimate:.0f} cells exceeds cell budget {args.max_cells}")
++    configure_te(model, wall, frame_list,size)
++    from revised_surface import wake_bounds, configure_surface
++    configure_surface(model,wall,frame_list)
++    lo_w,hi_w=wake_bounds(frame_list,cref,args.wake_box)
++    wake=field.add("Box")
++    for axis,lower,upper in zip("XYZ",lo_w,hi_w):
++        field.setNumber(wake,axis+"Min",lower)
++        field.setNumber(wake,axis+"Max",upper)
++    field.setNumber(wake,"VIn",.015*cref)
++    field.setNumber(wake,"VOut",margin)
++    background=field.add("Min")
++    field.setNumbers(background,"FieldsList",[growth,wake])
++    field.setAsBackgroundMesh(background)
++    shock_fields(field,background,frame_list,args.shock_targets or {n:[.4,.75] for n,_,_,_ in frame_list if "wing" in n.lower()},margin)
++    model.mesh.generate(2)
++    wall_faces=sum(sum(len(x) for x in model.mesh.getElements(2,tag)[1]) for tag in wall)
++    if wall_faces*args.layers>=args.max_cells:
++        raise ValueError(f"actual wall stack {wall_faces*args.layers} cells exceeds cell budget {args.max_cells}")
++    model.mesh.generate(3)
++    types, _, connectivity = model.mesh.getElements(*fluid)
++    if list(types)!=[4]:
++        raise ValueError(f"expected linear tetrahedra, got Gmsh types {types}")
++    tet_tags = connectivity[0].reshape(-1,4)
++    if len(tet_tags)+wall_faces*args.layers>args.max_cells:
++        raise ValueError("actual core + prism count exceeds cell budget")
++    node_ids = np.unique(tet_tags)
++    ids, coords, _ = model.mesh.getNodes()
++    order = np.argsort(ids)
++    xyz = coords.reshape(-1,3)[order][np.searchsorted(ids[order],node_ids)].copy()
++    tet = np.searchsorted(node_ids,tet_tags)
++    groups = defaultdict(list)
++    for tag,label in sorted(face_groups.items()):
++        types, _, conn = model.mesh.getElements(2,tag)
++        if list(types)!=[2]:
++            raise ValueError(f"expected triangles on {label}")
++        ids2 = conn[0].reshape(-1,3)
++        idx = np.searchsorted(node_ids,ids2)
++        if idx.max()>=len(node_ids) or not np.array_equal(node_ids[idx],ids2):
++            raise ValueError("detached marker nodes")
++        groups[label].append(idx)
++    boundaries = {k:np.vstack(v) for k,v in sorted(groups.items())}
++    if plane is not None:
++        cut=np.unique(boundaries.pop("symmetry_plane"))
++        off=np.ones(len(xyz),bool)
++        off[cut]=False
++        xyz[cut,1]=plane
++        clone=xyz[off].copy()
++        clone[:,1]=2*plane-clone[:,1]
++        idx=np.arange(len(xyz))
++        idx[off]=len(xyz)+np.arange(len(clone))
++        if 2*(len(tet)+wall_faces*args.layers)>args.max_cells:
++            raise ValueError("mirrored core and prism stack exceed generation budget")
++        xyz=np.vstack([xyz,clone])
++        tet=np.vstack([tet,idx[tet[:,[0,2,1,3]]]])
++        for key,rows in list(boundaries.items()):
++            dest=flipped(key)
++            extra=idx[rows[:,[0,2,1]]]
++            boundaries[dest]=np.vstack([boundaries[dest],extra]) if dest in boundaries else extra
++    return xyz,tet,boundaries,{"CAD_bounds_m":[lo.tolist(),hi.tolist()],
++                              "farfield_clearance_m":margin,
++                              "nominal_wall_edge_m":size}
++
++
++def det(a,b,c):
++    return np.einsum("...i,...i->...",np.cross(a,b),c)
++
++
++def tetra_det(xyz,tet):
++    a,b,c,d = np.moveaxis(xyz[tet],1,0)
++    return det(b-a,c-a,d-a)
++
++
++def prism_min_det(xyz,wedge):
++    # For a linear wedge the Jacobian determinant is affine on the triangular
++    # base and quadratic through the layer. Check vertices and quadratic minima.
++    a,b,c,d,e,f = np.moveaxis(xyz[wedge],1,0)
++    minima = []
++    for edge in (d-a,e-b,f-c):
++        v0 = det(b-a,c-a,edge)
++        v1 = det(e-d,f-d,edge)
++        mid = det(((b-a)+(e-d))/2,((c-a)+(f-d))/2,edge)
++        qa = 2*(v0+v1-2*mid)
++        qb = v1-v0-qa
++        at = np.clip(np.divide(-qb,2*qa,out=np.zeros_like(qa),where=qa>0),0,1)
++        minima.append(np.minimum(np.minimum(v0,v1),v0+at*(qb+at*qa)))
++    return np.min(minima,axis=0)
++
++
++TET_FACES = ((1,2,3),(0,3,2),(0,1,3),(0,2,1))
++
++
++def oriented_boundary(tet,groups):
++    """Match only the boundary keys, carrying the tetrahedron's outward winding."""
++    wanted = {tuple(sorted(face)):None for faces in groups.values() for face in faces}
++    for face_ids in TET_FACES:
++        for face in tet[:,face_ids]:
++            key = tuple(sorted(face))
++            if key in wanted:
++                if wanted[key] is not None:
++                    raise ValueError("interior facet marked as boundary")
++                wanted[key] = face
++    if any(x is None for x in wanted.values()):
++        raise ValueError("orphaned boundary facet")
++    return {k:np.array([wanted[tuple(sorted(face))] for face in faces]) for k,faces in groups.items()}
++
++
++def inflate(xyz,tet,groups,first,ratio,count):
++    if np.min(tetra_det(xyz,tet))<=0:
++        raise ValueError("inverted base tetrahedron")
++    groups = oriented_boundary(tet,groups)
++    triangles = np.vstack([v for k,v in groups.items() if k!="farfield"])
++    # Outward normal of the fluid points into the solid. Stack from wall into air.
++    triangles = triangles[:,[0,2,1]]
++    nodes = np.unique(triangles)
++    local = np.searchsorted(nodes,triangles)
++    p = xyz[triangles]
++    normals = np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0])
++    normals /= np.linalg.norm(normals,axis=1)[:,None]
++    direction = np.zeros((len(nodes),3))
++    for j in range(3):
++        v,w = p[:,(j+1)%3]-p[:,j], p[:,(j+2)%3]-p[:,j]
++        ang = np.arctan2(np.linalg.norm(np.cross(v,w),axis=1),np.sum(v*w,axis=1))
++        np.add.at(direction,local[:,j],normals*ang[:,None])
++    direction /= np.linalg.norm(direction,axis=1)[:,None]
++    # At sharp convex/concave joints, project normals into the shared
++    # admissible half-spaces. Report an error if no outward extrusion exists.
++    for _ in range(250):
++        worst = 1.
++        for j in range(3):
++            idx = local[:,j]
++            dot = np.einsum("ij,ij->i",direction[idx],normals)
++            worst = min(worst,dot.min())
++            bad = dot < .045
++            if np.any(bad):
++                np.add.at(direction,idx[bad],(.05-dot[bad,None])*normals[bad])
++        direction /= np.linalg.norm(direction,axis=1)[:,None]
++        if worst >= .04:
++            break
++    if worst<=0:
++        # Accumulated projections can oscillate at tight seams. Find a common
++        # direction by solving the small incident-normal cone at each bad node.
++        from scipy.optimize import linprog
++        dots=np.einsum("tji,ti->tj",direction[local],normals)
++        unresolved=np.unique(local[dots<=0.])
++        for node in unresolved:
++            incident=normals[np.any(local==node,axis=1)]
++            constraints=np.column_stack((-incident,np.ones(len(incident))))
++            solved=linprog([0.,0.,0.,-1.],A_ub=constraints,b_ub=np.zeros(len(incident)),
++                           bounds=[(-1.,1.)]*3+[(None,None)],method="highs")
++            if not solved.success or solved.x[3]<=1.e-10:
++                raise ValueError(f"no common outward wall extrusion at node {nodes[node]}")
++            direction[node]=solved.x[:3]/np.linalg.norm(solved.x[:3])
++    base = xyz[nodes].copy()
++    # Clip only columns that would invert a prism or consume a core tetrahedron.
++    # A full-height wedge bounds the Jacobian of every subdivision of that wedge.
++    h = sum(first*ratio**k for k in range(count))
++    scale = np.ones(len(nodes))
++    to_local = np.full(len(xyz), -1)
++    to_local[nodes] = np.arange(len(nodes))
++    adjacent = tet[np.any(to_local[tet]>=0, axis=1)]
++    original_det = tetra_det(xyz,adjacent)
++    for _ in range(48):
++        cap = base + (h*scale)[:,None]*direction
++        trial = xyz.copy()
++        trial[nodes] = cap
++        failed_tets = tetra_det(trial,adjacent) <= .05*original_det
++        full = np.c_[local,local+len(nodes)]
++        failed_prisms = prism_min_det(np.vstack((base,cap)),full) <= 0
++        if not (failed_tets.any() or failed_prisms.any()):
++            break
++        ids = np.r_[to_local[adjacent[failed_tets]].ravel(),local[failed_prisms].ravel()]
++        scale[np.unique(ids[ids>=0])] *= .6
++    else:
++        raise ValueError("could not insert nonintersecting wall prisms")
++    direction *= scale[:,None]
++    layers, wedges = [], []
++    previous = nodes
++    start = len(xyz)
++    h = 0.
++    for k in range(count):
++        h += first * ratio**k
++        layers.append(base + direction*h)
++        next_nodes = np.arange(start,start+len(nodes))
++        wedges.append(np.c_[previous[local],next_nodes[local]])
++        start += len(nodes)
++        previous = next_nodes
++    mapping = np.arange(len(xyz))
++    mapping[nodes] = previous
++    out = np.vstack([xyz,*layers])
++    outer = mapping[tet]
++    wedge = np.vstack(wedges)
++    spacing = np.einsum("tji,ti->tj",direction[local],normals)*first
++    return out,outer,wedge,groups,{"prism_layers":count,"growth_ratio":ratio,
++            "requested_first_extrusion_m":first,"requested_total_extrusion_m":h,
++            "clipped_columns":int(np.sum(scale<1)),
++            "actual_total_extrusion_m":[float(h*scale.min()),float(h*scale.max())],
++            "first_normal_spacing_m":[float(spacing.min()),float(spacing.max())]}
+--- /dev/null
++++ b/project/engineering/analysis/008/wall_resolution.py
+@@ -0,0 +1,227 @@
++"""Measure surface spacing in source-section coordinates and trace blunt TE skins."""
++import math
++import re
++import numpy as np
++from scipy.sparse import coo_matrix
++from scipy.sparse.csgraph import shortest_path
++from avl_geometry import branches
++from mesh_quality import norm, dot, result
++
++
++def panels(surfaces,units,rotate):
++    """Station frames used by the converter, after incidence, scale and mirror."""
++    for surf in surfaces:
++        sec=surf.sections
++        span=np.diff([s.data[1:3] for s in sec],axis=0)
++        span/=norm(span)[:,None]
++        station=np.vstack((span[0],span[:-1]+span[1:],span[-1]))
++        station/=norm(station)[:,None]
++        normal=np.c_[np.zeros(len(sec)),-station[:,1],station[:,0]]
++        for k in (0,len(sec)-1):
++            if surf.mirror is not None and abs(sec[k].data[1]*surf.scale[1]+surf.translate[1]-surf.mirror)<=1e-12:
++                normal[k]=[0.,0.,np.sign(normal[k,2])]
++        name=re.sub(r"[^a-zA-Z0-9_]+","_",surf.name)
++        for mirrored in ([False,True] if surf.mirror is not None else [False]):
++            stations=[]
++            for st,n in zip(sec,normal):
++                a=math.radians(surf.incidence+st.data[4]) if rotate else 0.
++                scale=np.array(surf.scale)*units
++                origin=(np.array(st.data[:3])*surf.scale+surf.translate)*units
++                ex=np.array([1.,0.,0.])
++                chord=(math.cos(a)*ex-math.sin(a)*n)*scale*st.data[3]
++                thick=(math.sin(a)*ex+math.cos(a)*n)*scale*st.data[3]
++                if mirrored:
++                    origin[1]=2*surf.mirror*units-origin[1]
++                    chord[1]*=-1; thick[1]*=-1
++                top,low=branches(st.profile)
++                rails=[origin+chord+thick*x[-1,1] for x in (low,top)]
++                stations.append((origin,chord,thick,*rails,[st.profile[:,1].min(),st.profile[:,1].max(),0.]))
++            suffix=("_mirror" if mirrored else "_source") if surf.mirror is not None else ""
++            for j,(left,right) in enumerate(zip(stations,stations[1:])):
++                yield name,suffix,j,np.array([left,right])
++
++
++def trailing_uv(points,panel):
++    """Invert the ruled quadrilateral joining lower and upper TE rails."""
++    a,b=panel[:,3]
++    c,d=panel[:,4]
++    ds=b-a; dt=c-a; warp=(d-b)-dt
++    s=np.full(len(points),.5); t=s.copy()
++    for _ in range(7):
++        x=a+s[:,None]*ds+t[:,None]*dt+(s*t)[:,None]*warp
++        u=ds+t[:,None]*warp; v=dt+s[:,None]*warp
++        e=points-x
++        uu,uv,vv=dot(u,u),dot(u,v),dot(v,v)
++        denom=uu*vv-uv*uv
++        if np.any(denom<=0):
++            raise ValueError("degenerate trailing-edge panel")
++        ue,ve=dot(u,e),dot(v,e)
++        s+=(ue*vv-ve*uv)/denom
++        t+=(ve*uu-ue*uv)/denom
++    err=norm(points-(a+s[:,None]*ds+t[:,None]*dt+(s*t)[:,None]*warp))
++    return np.column_stack((s,t)),err
++
++
++def configure_te(model, wall_faces, panel_list, nominal):
++    """Put nine intervals along CAD thickness curves and triangulate ruled strips."""
++    for tag in wall_faces:
++        edges=model.getBoundary([(2,tag)],oriented=False)
++        if len(edges)!=4:
++            continue
++        ends=[model.getBoundary([edge],oriented=False) for edge in edges]
++        if any(len(pair)!=2 for pair in ends):
++            continue
++        pts=np.array([model.getValue(0,node,[]) for pair in ends for _,node in pair])
++        for _,_,_,panel in panel_list:
++            span=norm(panel[1,3]-panel[0,3])
++            if min(norm(panel[:,4]-panel[:,3]))<=0:
++                continue
++            lo=panel[:,3:5].min(axis=(0,1)); hi=panel[:,3:5].max(axis=(0,1))
++            eps=1e-7*span
++            if (pts<lo-eps).any() or (pts>hi+eps).any():
++                continue
++            uv,error=trailing_uv(pts,panel)
++            if error.max()>eps or np.max(np.abs(uv-uv.round()))>1e-5:
++                continue
++            if len(np.unique(uv.round(),axis=0))!=4:
++                continue
++            for edge,pair in zip(edges,uv.reshape(4,2,2)):
++                thickness=abs(pair[1,1]-pair[0,1])>.5
++                count=4 if thickness else max(2,math.ceil(span/nominal)+1)
++                model.mesh.setTransfiniteCurve(edge[1],count)
++            model.mesh.setTransfiniteSurface(tag)
++            break
++
++
++def section_coordinates(points,panel):
++    # Invert the interpolated section frame. u is x/c, s is segment fraction,
++    # and z is the airfoil ordinate. This removes spanwise sweep from spacing.
++    origin,chord,thick=panel[0,:3]
++    do,dc,dn=panel[1,:3]-panel[0,:3]
++    q=np.zeros((len(points),3)); q[:,0]=.5
++    for _ in range(7):
++        s,u,z=q.T
++        ex=chord+s[:,None]*dc; ez=thick+s[:,None]*dn
++        err=points-(origin+s[:,None]*do+u[:,None]*ex+z[:,None]*ez)
++        mat=np.stack((do+u[:,None]*dc+z[:,None]*dn,ex,ez),axis=2)
++        q+=np.linalg.solve(mat,err[:,:,None])[:,:,0]
++    return q
++
++
++def te_rows(tri,uv):
++    # At any span, moving wall-tangentially from lower to upper rail must
++    # cross at least this many triangles (shortest edge-connected route).
++    n=len(tri)
++    if n==0:
++        return None
++    bottom=np.flatnonzero((np.abs(uv[:,:,1])<1e-7).sum(axis=1)>=2)
++    top=np.flatnonzero((np.abs(uv[:,:,1]-1)<1e-7).sum(axis=1)>=2)
++    if not len(bottom) or not len(top):
++        return None
++    edges=np.sort(np.vstack([tri[:,[j-1,j]] for j in range(3)]),axis=1)
++    order=np.lexsort(edges.T)
++    match=np.all(edges[order[1:]]==edges[order[:-1]],axis=1)
++    a=order[1:][match]%n; b=order[:-1][match]%n
++    i=np.r_[a,b,np.full(len(bottom),n)]
++    j=np.r_[b,a,bottom]
++    graph=coo_matrix((np.ones(len(i)),(i,j)),shape=(n+1,n+1)).tocsr()
++    distances=shortest_path(graph,indices=n,unweighted=True)
++    count=distances[top].min()
++    return int(count) if np.isfinite(count) else None
++
++
++def measure_walls(p, groups, panel_list, shock_region=None):
++    """Default shock certificate checks the full lifting surfaces on both sides."""
++    expected={k for k in groups if k!="farfield"}
++    visited={k:np.zeros(len(groups[k]),bool) for k in expected}
++    shock_max=0.; te_counts=[]; incomplete=False; sharp=False; band_seen=False
++    for name,suffix,j,panel in panel_list:
++        prefix="wall_"+name
++        labels=[k for k in expected if (k==prefix or k.startswith(prefix+"_")) and k.endswith(suffix)]
++        te_tri=[]; te_uv=[]
++        requested=(0.,1.) if shock_region is None else shock_region.get(name)
++        for k in labels:
++            tri=groups[k]
++            nodes,inv=np.unique(tri,return_inverse=True)
++            index=inv.reshape(-1,3)
++            q=section_coordinates(p[nodes],panel)
++            s,u=q[:,:2].T
++            in_panel=((s[index]>=-2e-6)&(s[index]<=1+2e-6)).all(axis=1)
++            if not in_panel.any():
++                continue
++            visited[k]|=in_panel
++            utri=u[index[in_panel]]
++            if requested is not None:
++                low,high=requested
++                within=(utri.min(axis=1)<=high)&(utri.max(axis=1)>=low)
++                if within.any():
++                    band_seen=True
++                    shock_max=max(shock_max,float(np.ptp(utri[within],axis=1).max()))
++            if min(norm(panel[:,4]-panel[:,3]))<=0:
++                sharp=True
++                continue
++            # Bound expensive inversions to the TE skin's physical bounding box.
++            eps=1e-7*max(norm(panel[1,3]-panel[0,3]),norm(panel[0,1]))
++            lo=panel[:,3:5].min(axis=(0,1))-eps; hi=panel[:,3:5].max(axis=(0,1))+eps
++            box=((p[nodes]>=lo)&(p[nodes]<=hi)).all(axis=1)
++            close=box[index].all(axis=1)
++            if not close.any():
++                continue
++            subset=tri[close]
++            distinct,idx=np.unique(subset,return_inverse=True)
++            uv,error=trailing_uv(p[distinct],panel)
++            idx=idx.reshape(-1,3)
++            valid=((error<=eps)&(uv>=-1e-6).all(axis=1)&(uv<=1+1e-6).all(axis=1))[idx].all(axis=1)
++            te_tri.append(subset[valid]); te_uv.append(uv[idx[valid]])
++        if te_tri:
++            uv=np.concatenate(te_uv); faces=np.vstack(te_tri)
++            if len(faces):
++                d1=uv[:,1]-uv[:,0]; d2=uv[:,2]-uv[:,0]
++                area=.5*np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum()
++                rows=te_rows(faces,uv)
++                if rows is not None:
++                    te_counts.append(rows)
++                if rows is None or abs(area-1)>1e-5:
++                    incomplete=True
++                continue
++        incomplete=True
++    count=min(te_counts) if te_counts else None
++    enough=(None if incomplete else True) if count is not None and 4<=count and max(te_counts)<=8 else (False if count is not None else None)
++    if sharp:
++        enough=False
++    te=result(count,enough,"triangular wall cells","minimum edge-connected TE crossing from lower to upper rail, 4 to 8 cells; full blunt strips required",strip_shortest_crossings=te_counts,sharp_section=sharp,incomplete_strips=incomplete)
++    coverage=all(v.all() for v in visited.values())
++    passed=None if not coverage or not band_seen else (True if shock_max<=.006 else (False if shock_region else None))
++    shock=result(shock_max if band_seen else None,passed,"local chord","largest per-facet x/c span over supplied shock bands, or whole-surface sufficient bound",complete_surface_mapping=coverage,
++                 band_source="external, condition-specific" if shock_region else "entire lifting surface")
++    return dict(trailing_edge=te,shock_spacing=shock)
++
++def shock_fields(field,growth,panel_list,bands,margin):
++    """Refine the predicted shock corridor with CAD-space box size fields."""
++    if not bands:
++        return
++    names={x[0] for x in panel_list}
++    if not set(bands)<=names or not all(len(v)==2 and 0<=v[0]<v[1]<=1 for v in bands.values()):
++        raise ValueError("invalid design shock bands or surface names")
++    local=[]
++    for name,_,_,panel in panel_list:
++        if name not in bands:
++            continue
++        low,high=bands[name]
++        # Include the entire airfoil ordinate envelope from source stations.
++        # Box bounds at the two station frames enclose their ruled interpolation.
++        corners=[station[0]+x*station[1]+z*station[2] for station in panel
++                 for x in (low,high) for z in station[5,:2]]
++        lo,hi=np.min(corners,axis=0),np.max(corners,axis=0)
++        size=.005*min(norm(panel[:,1]))
++        box=field.add("Box")
++        for i,axis in enumerate("XYZ"):
++            field.setNumber(box,axis+"Min",lo[i]-size)
++            field.setNumber(box,axis+"Max",hi[i]+size)
++        field.setNumber(box,"VIn",size)
++        field.setNumber(box,"VOut",margin)
++        field.setNumber(box,"Thickness",6*size)
++        local.append(box)
++    background=field.add("Min")
++    field.setNumbers(background,"FieldsList",[growth,*local])
++    field.setAsBackgroundMesh(background)
+--- /dev/null
++++ b/project/engineering/analysis/008/sweptjet-diagnostic.audit.json
+@@ -0,0 +1,378 @@
++{
++  "requirements": "task 008",
++  "solver_executed": false,
++  "quality": {
++    "positive_volumes": {
++      "status": "PASS",
++      "value": true,
++      "units": "m\u00b3",
++      "definition": "all tetra volumes and wedge Jacobians strictly positive",
++      "minimum_tet_m3": 3.931951592309151e-10,
++      "minimum_prism_jacobian_m3": 8.288569373310359e-14
++    },
++    "orthogonality": {
++      "status": "FAIL",
++      "value": 7.8943365810794095,
++      "units": "degree",
++      "definition": "SU2 vertex-centered median dual",
++      "regions": {
++        "domain": {
++          "value": 7.8943365810794095,
++          "node_id": 47216
++        },
++        "prism_nodes": {
++          "value": 7.8943365810794095,
++          "node_id": 47216
++        },
++        "tetrahedron_nodes": {
++          "value": 10.807859828026084,
++          "node_id": 48814
++        },
++        "farfield_nodes": {
++          "value": 61.926504667274976,
++          "node_id": 89
++        },
++        "outside_prisms": {
++          "value": 27.491663635707862,
++          "node_id": 1931
++        }
++      },
++      "limit": 20
++    },
++    "cv_subvolume_ratio": {
++      "status": "FAIL",
++      "value": 17617345712.7353,
++      "units": "1",
++      "definition": "SU2 vertex-centered median dual",
++      "regions": {
++        "domain": {
++          "value": 17617345712.7353,
++          "node_id": 48812
++        },
++        "prism_nodes": {
++          "value": 17617345712.7353,
++          "node_id": 48812
++        },
++        "tetrahedron_nodes": {
++          "value": 17617345712.7353,
++          "node_id": 48812
++        },
++        "farfield_nodes": {
++          "value": 5.279804265046922,
++          "node_id": 958
++        },
++        "outside_prisms": {
++          "value": 2172870.114035367,
++          "node_id": 2205
++        }
++      },
++      "limit": 200
++    },
++    "cv_face_area_ratio": {
++      "status": "FAIL",
++      "value": 136485.13084132943,
++      "units": "1",
++      "definition": "SU2 vertex-centered median dual",
++      "regions": {
++        "domain": {
++          "value": 1270425838.1032655,
++          "node_id": 787
++        },
++        "prism_nodes": {
++          "value": 1270425838.1032655,
++          "node_id": 787
++        },
++        "tetrahedron_nodes": {
++          "value": 59123639.78192274,
++          "node_id": 49264
++        },
++        "farfield_nodes": {
++          "value": 14.10999078253949,
++          "node_id": 102
++        },
++        "outside_prisms": {
++          "value": 136485.13084132943,
++          "node_id": 2126
++        }
++      },
++      "limit": 500
++    },
++    "skewness": {
++      "status": "FAIL",
++      "value": 0.999997720628455,
++      "units": "1",
++      "definition": "maximum normalized face and dihedral angular deviation",
++      "regions": {
++        "tetrahedra": {
++          "value": 0.999997720628455,
++          "index_within_type": 284
++        },
++        "prisms": {
++          "value": 0.9998958791280987,
++          "index_within_type": 23
++        }
++      },
++      "limit": 0.85
++    },
++    "dt_ratio": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no admissible measurement"
++    },
++    "wall_y_plus": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": "1",
++      "definition": "TODO: first off-wall y+ at every wall sample from the matching solution"
++    },
++    "prism_layers": {
++      "status": "PASS",
++      "value": [
++        30,
++        30
++      ],
++      "units": "layers",
++      "definition": "min/max across all wall-to-tet columns"
++    },
++    "prism_growth": {
++      "status": "FAIL",
++      "value": [
++        0.9143267132673031,
++        1.2290332858914004
++      ],
++      "units": "1",
++      "definition": "largest successive wall-normal height ratio in a stack"
++    },
++    "prism_to_tet": {
++      "status": "FAIL",
++      "value": [
++        7.879244447057691e-08,
++        10.148285698300846
++      ],
++      "units": "1",
++      "definition": "last prism height / adjacent tetrahedron altitude over the common face"
++    },
++    "collapsed_prisms": {
++      "status": "PASS",
++      "value": 0,
++      "units": "cells",
++      "definition": "strictly positive prism Jacobian throughout every wedge"
++    },
++    "section_points": {
++      "status": "FAIL",
++      "value": [
++        0.0,
++        27.0
++      ],
++      "units": "nodes",
++      "definition": "mesh nodes on section skin-edge rings"
++    },
++    "leading_spacing": {
++      "status": "FAIL",
++      "value": [
++        0.026402108893014975,
++        0.4620062528657006
++      ],
++      "units": "local chord",
++      "definition": "x/c extent of leading-edge incident skin facets"
++    },
++    "shock_spacing": {
++      "status": "FAIL",
++      "value": [
++        0.09152019719547733,
++        0.5211849973142224
++      ],
++      "units": "local chord",
++      "definition": "upper wing facet x/c extent over 40\u201375% chord"
++    },
++    "trailing_edge": {
++      "status": "FAIL",
++      "value": 18,
++      "units": "triangular wall cells",
++      "definition": "minimum edge-connected TE crossing from lower to upper rail, 4 to 8 cells; full blunt strips required",
++      "strip_shortest_crossings": [
++        18,
++        18,
++        18,
++        18,
++        18,
++        18,
++        18,
++        18,
++        18,
++        18,
++        18
++      ],
++      "sharp_section": false,
++      "incomplete_strips": false
++    },
++    "span_stations": {
++      "status": "FAIL",
++      "value": {
++        "Wing_source": 103,
++        "Wing_mirror": 103,
++        "HorizontalTail_source": 0,
++        "HorizontalTail_mirror": 0,
++        "VerticalTail": 21
++      },
++      "units": "stations",
++      "definition": "LE mesh stations per modeled surface side"
++    },
++    "tip_caps": {
++      "status": "FAIL",
++      "value": [
++        2,
++        2,
++        2,
++        2,
++        2
++      ],
++      "units": "facets",
++      "definition": "exterior tip cap facets across mid-chord; several interpreted as at least three"
++    },
++    "control_gaps": {
++      "status": "PASS",
++      "value": "sealed shared skins",
++      "units": "topology",
++      "definition": "neutral sealed CAD policy, closed shell and shared fixed/control edges"
++    },
++    "half_symmetry": {
++      "status": "NOT_APPLICABLE",
++      "value": null,
++      "units": "model",
++      "definition": "converter generates the full external domain"
++    },
++    "full_symmetry": {
++      "status": "FAIL",
++      "value": false,
++      "units": "boolean",
++      "definition": "bijection of reflected volume nodes and cell vertex sets",
++      "max_node_error_m": 53.043730580639455
++    },
++    "neighbor_growth": {
++      "status": "FAIL",
++      "value": 93.6522247898502,
++      "units": "1",
++      "definition": "max(V_large/V_small)^(1/3) over every shared face"
++    },
++    "wake_size": {
++      "status": "FAIL",
++      "value": [
++        1.6759927142630568,
++        2.639742869821984
++      ],
++      "units": "mean chord",
++      "definition": "maximum tetra edge per centroid inside wake box",
++      "bounds_m": [
++        [
++          11.3,
++          -3.01655706488,
++          0.6065529351200001
++        ],
++        [
++          12.955706488,
++          3.01655706488,
++          3.2365570648800004
++        ]
++      ]
++    },
++    "farfield": {
++      "status": "PASS",
++      "value": 101.00000006039717,
++      "units": "reference chords",
++      "definition": "minimum wall-to-box clearance / AVL reference chord",
++      "clearance_m": 167.226355388
++    },
++    "residual_drop": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no admissible measurement"
++    },
++    "force_stability": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no admissible measurement"
++    },
++    "force_symmetry": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no admissible measurement"
++    },
++    "mesh_independence": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": "%",
++      "definition": "TODO: comparable converged medium/fine CL and CD histories and refinement evidence"
++    }
++  },
++  "mesh_sha256": "eb7c585ce7f8c803c4a05870c08c43c9daadbe6e45105bbc560d7213d0c5efc6",
++  "errors": [
++    "source-to-marker error exceeds 1% of local chord"
++  ],
++  "topology": {
++    "status": "PASS",
++    "points": 50360,
++    "tetrahedra": 8718,
++    "prisms": 95640,
++    "connected_fluid_regions": 1,
++    "closed_inner_wall_shells": 2,
++    "enclosed_solid_volume_m3": 5.239580947032708,
++    "outer_domain_volume_m3": 41473375.73286378,
++    "minimum_tetrahedron_volume_m3": 3.931951592309151e-10,
++    "minimum_prism_jacobian_m3": 8.288569373310359e-14,
++    "tetrahedron_mean_ratio_min_p01_median": [
++      2.9205563391440013e-06,
++      1.7400540054196648e-05,
++      0.44795838365311025
++    ],
++    "triangles_per_marker": {
++      "farfield": 662,
++      "wall_HorizontalTail_elevator_mirror": 66,
++      "wall_HorizontalTail_elevator_source": 66,
++      "wall_HorizontalTail_mirror": 190,
++      "wall_HorizontalTail_source": 192,
++      "wall_VerticalTail": 158,
++      "wall_VerticalTail_rudder": 72,
++      "wall_Wing_aileron_mirror": 87,
++      "wall_Wing_aileron_source": 87,
++      "wall_Wing_flap_mirror": 141,
++      "wall_Wing_flap_source": 141,
++      "wall_Wing_mirror": 1003,
++      "wall_Wing_source": 985
++    }
++  },
++  "input_title": "GB2A-P S32 | task 003 | full-fuel static screening",
++  "source_sha256": {
++    "../../../../../results/003/GB2A-P-sweptjet/sweptjet.avl": "a7747c7c65ca4e0e2dffc8402cea65a0bf1dac28c26a7b7e58d2559f2290967a"
++  },
++  "geometry_id": "b09b12cb672ba8ac310a0b1f5e05339e7f5f0e4f09b197e29b0624526ff39f6e",
++  "case_sha256": "7ef2981abb8326785b1bf43cf06042fdfa29b7e310475eab7abd9286190033a0",
++  "reference_chord_m": 1.655706488,
++  "fixture_geometry": {
++    "status": "FAIL",
++    "worst_probe": {
++      "marker": "wall_Wing_source",
++      "interval_from_zero": 1,
++      "side": "lower",
++      "span_fraction": 0.5,
++      "reference_point_m": [
++        5.4227835865,
++        4.32253833408979,
++        0.038192366114250156
++      ],
++      "x_over_chord": 0.45,
++      "distance_m": 0.03945151078401413,
++      "distance_over_local_chord": 0.02307105893801996
++    },
++    "sample_points": 726,
++    "worst_distance_m": 0.03945151078401413,
++    "worst_fraction_local_chord": 0.02307105893801996,
++    "tolerance_fraction_local_chord": 0.01,
++    "samples": []
++  },
++  "status": "FAIL"
++}
+--- /dev/null
++++ b/project/engineering/analysis/008/generation.mesh.json
+@@ -0,0 +1,171 @@
++{
++  "status": "UNVERIFIED",
++  "solver_executed": false,
++  "errors": [
++    "requested section/station resolution estimates at least 1069075 wall prisms before junction clipping; cell budget 120000"
++  ],
++  "quality": {
++    "positive_volumes": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "orthogonality": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "cv_subvolume_ratio": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "cv_face_area_ratio": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "skewness": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "dt_ratio": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "wall_y_plus": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "prism_layers": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "prism_growth": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "prism_to_tet": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "collapsed_prisms": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "section_points": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "leading_spacing": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "shock_spacing": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "trailing_edge": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "span_stations": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "tip_caps": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "control_gaps": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "half_symmetry": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "full_symmetry": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "neighbor_growth": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "wake_size": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "farfield": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "residual_drop": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "force_stability": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "force_symmetry": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    },
++    "mesh_independence": {
++      "status": "UNVERIFIED",
++      "value": null,
++      "units": null,
++      "definition": "TODO: no serialized candidate was produced"
++    }
++  }
++}
+--- a/project/engineering/log.md
++++ b/project/engineering/log.md
+@@ -9,3 +9,5 @@
+ - 2026-12-23 · task 006 · Measured the existing sweptjet against all mesh and flow-evidence criteria, added bounded generation, and withheld analysis output on FAIL or UNVERIFIED. The existing sweptjet fails the quality gate. [Measurements and source units](analysis/006/sweptjet.quality.json).
+ 
+ - 2026-12-23 · task 006 · Rejected a bounded task 003 sweptjet candidate after geometry readback, preserved matching orientation evidence, and tightened medium/fine convergence and mesh provenance checks. [Candidate audit](analysis/006/sweptjet-diagnostic.mesh.json) · [Evidence checks](analysis/006/refinement_evidence.py).
++
++- 2026-12-25 · task 008 · Added the revised AVL-to-SU2 converter, mesh requirements, and bounded generation and qualification evidence in [analysis/008](analysis/008/README.md). The task 006 diagnostic mesh fails the new criteria.

@@ -1,0 +1,9 @@
+{
+  "temperature_K": 288.15,
+  "pressure_Pa": 101325.0,
+  "alpha_deg": 0.0,
+  "beta_deg": 0.0,
+  "turbulence_intensity": 0.05,
+  "turbulent_to_laminar_viscosity": 10.0,
+  "source": "Numerical reference condition for neutral controls and zero incidence of the freestream. Standard sea-level atmosphere matches the atmosphere in task 003 case 1. Temperature, pressure and illustrative SST inlet values follow the SU2 v8.6.0 config_template.cfg. Mach is read from the AVL header. Neither turbulence intensity nor this condition is measured."
+}

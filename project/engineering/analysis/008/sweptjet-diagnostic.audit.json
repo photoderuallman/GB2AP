@@ -1,0 +1,378 @@
+{
+  "requirements": "task 008",
+  "solver_executed": false,
+  "quality": {
+    "positive_volumes": {
+      "status": "PASS",
+      "value": true,
+      "units": "m\u00b3",
+      "definition": "all tetra volumes and wedge Jacobians strictly positive",
+      "minimum_tet_m3": 3.931951592309151e-10,
+      "minimum_prism_jacobian_m3": 8.288569373310359e-14
+    },
+    "orthogonality": {
+      "status": "FAIL",
+      "value": 7.8943365810794095,
+      "units": "degree",
+      "definition": "SU2 vertex-centered median dual",
+      "regions": {
+        "domain": {
+          "value": 7.8943365810794095,
+          "node_id": 47216
+        },
+        "prism_nodes": {
+          "value": 7.8943365810794095,
+          "node_id": 47216
+        },
+        "tetrahedron_nodes": {
+          "value": 10.807859828026084,
+          "node_id": 48814
+        },
+        "farfield_nodes": {
+          "value": 61.926504667274976,
+          "node_id": 89
+        },
+        "outside_prisms": {
+          "value": 27.491663635707862,
+          "node_id": 1931
+        }
+      },
+      "limit": 20
+    },
+    "cv_subvolume_ratio": {
+      "status": "FAIL",
+      "value": 17617345712.7353,
+      "units": "1",
+      "definition": "SU2 vertex-centered median dual",
+      "regions": {
+        "domain": {
+          "value": 17617345712.7353,
+          "node_id": 48812
+        },
+        "prism_nodes": {
+          "value": 17617345712.7353,
+          "node_id": 48812
+        },
+        "tetrahedron_nodes": {
+          "value": 17617345712.7353,
+          "node_id": 48812
+        },
+        "farfield_nodes": {
+          "value": 5.279804265046922,
+          "node_id": 958
+        },
+        "outside_prisms": {
+          "value": 2172870.114035367,
+          "node_id": 2205
+        }
+      },
+      "limit": 200
+    },
+    "cv_face_area_ratio": {
+      "status": "FAIL",
+      "value": 136485.13084132943,
+      "units": "1",
+      "definition": "SU2 vertex-centered median dual",
+      "regions": {
+        "domain": {
+          "value": 1270425838.1032655,
+          "node_id": 787
+        },
+        "prism_nodes": {
+          "value": 1270425838.1032655,
+          "node_id": 787
+        },
+        "tetrahedron_nodes": {
+          "value": 59123639.78192274,
+          "node_id": 49264
+        },
+        "farfield_nodes": {
+          "value": 14.10999078253949,
+          "node_id": 102
+        },
+        "outside_prisms": {
+          "value": 136485.13084132943,
+          "node_id": 2126
+        }
+      },
+      "limit": 500
+    },
+    "skewness": {
+      "status": "FAIL",
+      "value": 0.999997720628455,
+      "units": "1",
+      "definition": "maximum normalized face and dihedral angular deviation",
+      "regions": {
+        "tetrahedra": {
+          "value": 0.999997720628455,
+          "index_within_type": 284
+        },
+        "prisms": {
+          "value": 0.9998958791280987,
+          "index_within_type": 23
+        }
+      },
+      "limit": 0.85
+    },
+    "dt_ratio": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no admissible measurement"
+    },
+    "wall_y_plus": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": "1",
+      "definition": "TODO: first off-wall y+ at every wall sample from the matching solution"
+    },
+    "prism_layers": {
+      "status": "PASS",
+      "value": [
+        30,
+        30
+      ],
+      "units": "layers",
+      "definition": "min/max across all wall-to-tet columns"
+    },
+    "prism_growth": {
+      "status": "FAIL",
+      "value": [
+        0.9143267132673031,
+        1.2290332858914004
+      ],
+      "units": "1",
+      "definition": "largest successive wall-normal height ratio in a stack"
+    },
+    "prism_to_tet": {
+      "status": "FAIL",
+      "value": [
+        7.879244447057691e-08,
+        10.148285698300846
+      ],
+      "units": "1",
+      "definition": "last prism height / adjacent tetrahedron altitude over the common face"
+    },
+    "collapsed_prisms": {
+      "status": "PASS",
+      "value": 0,
+      "units": "cells",
+      "definition": "strictly positive prism Jacobian throughout every wedge"
+    },
+    "section_points": {
+      "status": "FAIL",
+      "value": [
+        0.0,
+        27.0
+      ],
+      "units": "nodes",
+      "definition": "mesh nodes on section skin-edge rings"
+    },
+    "leading_spacing": {
+      "status": "FAIL",
+      "value": [
+        0.026402108893014975,
+        0.4620062528657006
+      ],
+      "units": "local chord",
+      "definition": "x/c extent of leading-edge incident skin facets"
+    },
+    "shock_spacing": {
+      "status": "FAIL",
+      "value": [
+        0.09152019719547733,
+        0.5211849973142224
+      ],
+      "units": "local chord",
+      "definition": "upper wing facet x/c extent over 40\u201375% chord"
+    },
+    "trailing_edge": {
+      "status": "FAIL",
+      "value": 18,
+      "units": "triangular wall cells",
+      "definition": "minimum edge-connected TE crossing from lower to upper rail, 4 to 8 cells; full blunt strips required",
+      "strip_shortest_crossings": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "sharp_section": false,
+      "incomplete_strips": false
+    },
+    "span_stations": {
+      "status": "FAIL",
+      "value": {
+        "Wing_source": 103,
+        "Wing_mirror": 103,
+        "HorizontalTail_source": 0,
+        "HorizontalTail_mirror": 0,
+        "VerticalTail": 21
+      },
+      "units": "stations",
+      "definition": "LE mesh stations per modeled surface side"
+    },
+    "tip_caps": {
+      "status": "FAIL",
+      "value": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "units": "facets",
+      "definition": "exterior tip cap facets across mid-chord; several interpreted as at least three"
+    },
+    "control_gaps": {
+      "status": "PASS",
+      "value": "sealed shared skins",
+      "units": "topology",
+      "definition": "neutral sealed CAD policy, closed shell and shared fixed/control edges"
+    },
+    "half_symmetry": {
+      "status": "NOT_APPLICABLE",
+      "value": null,
+      "units": "model",
+      "definition": "converter generates the full external domain"
+    },
+    "full_symmetry": {
+      "status": "FAIL",
+      "value": false,
+      "units": "boolean",
+      "definition": "bijection of reflected volume nodes and cell vertex sets",
+      "max_node_error_m": 53.043730580639455
+    },
+    "neighbor_growth": {
+      "status": "FAIL",
+      "value": 12691572.227758782,
+      "units": "1",
+      "definition": "same-type cubic-root-volume ratios; mixed-face normal heights at each vertex, larger/smaller"
+    },
+    "wake_size": {
+      "status": "FAIL",
+      "value": [
+        1.6759927142630568,
+        2.639742869821984
+      ],
+      "units": "mean chord",
+      "definition": "maximum tetra edge per centroid inside wake box",
+      "bounds_m": [
+        [
+          11.3,
+          -3.01655706488,
+          0.6065529351200001
+        ],
+        [
+          12.955706488,
+          3.01655706488,
+          3.2365570648800004
+        ]
+      ]
+    },
+    "farfield": {
+      "status": "PASS",
+      "value": 101.00000006039717,
+      "units": "reference chords",
+      "definition": "minimum wall-to-box clearance / AVL reference chord",
+      "clearance_m": 167.226355388
+    },
+    "residual_drop": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no admissible measurement"
+    },
+    "force_stability": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no admissible measurement"
+    },
+    "force_symmetry": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no admissible measurement"
+    },
+    "mesh_independence": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": "%",
+      "definition": "TODO: comparable converged medium/fine CL and CD histories and refinement evidence"
+    }
+  },
+  "mesh_sha256": "eb7c585ce7f8c803c4a05870c08c43c9daadbe6e45105bbc560d7213d0c5efc6",
+  "errors": [
+    "source-to-marker error exceeds 1% of local chord"
+  ],
+  "topology": {
+    "status": "PASS",
+    "points": 50360,
+    "tetrahedra": 8718,
+    "prisms": 95640,
+    "connected_fluid_regions": 1,
+    "closed_inner_wall_shells": 2,
+    "enclosed_solid_volume_m3": 5.239580947032708,
+    "outer_domain_volume_m3": 41473375.73286378,
+    "minimum_tetrahedron_volume_m3": 3.931951592309151e-10,
+    "minimum_prism_jacobian_m3": 8.288569373310359e-14,
+    "tetrahedron_mean_ratio_min_p01_median": [
+      2.9205563391440013e-06,
+      1.7400540054196648e-05,
+      0.44795838365311025
+    ],
+    "triangles_per_marker": {
+      "farfield": 662,
+      "wall_HorizontalTail_elevator_mirror": 66,
+      "wall_HorizontalTail_elevator_source": 66,
+      "wall_HorizontalTail_mirror": 190,
+      "wall_HorizontalTail_source": 192,
+      "wall_VerticalTail": 158,
+      "wall_VerticalTail_rudder": 72,
+      "wall_Wing_aileron_mirror": 87,
+      "wall_Wing_aileron_source": 87,
+      "wall_Wing_flap_mirror": 141,
+      "wall_Wing_flap_source": 141,
+      "wall_Wing_mirror": 1003,
+      "wall_Wing_source": 985
+    }
+  },
+  "input_title": "GB2A-P S32 | task 003 | full-fuel static screening",
+  "source_sha256": {
+    "results/003/GB2A-P-sweptjet/sweptjet.avl": "a7747c7c65ca4e0e2dffc8402cea65a0bf1dac28c26a7b7e58d2559f2290967a"
+  },
+  "geometry_id": "b09b12cb672ba8ac310a0b1f5e05339e7f5f0e4f09b197e29b0624526ff39f6e",
+  "case_sha256": "7ef2981abb8326785b1bf43cf06042fdfa29b7e310475eab7abd9286190033a0",
+  "reference_chord_m": 1.655706488,
+  "fixture_geometry": {
+    "status": "FAIL",
+    "worst_probe": {
+      "marker": "wall_Wing_source",
+      "interval_from_zero": 1,
+      "side": "lower",
+      "span_fraction": 0.5,
+      "reference_point_m": [
+        5.4227835865,
+        4.32253833408979,
+        0.038192366114250156
+      ],
+      "x_over_chord": 0.45,
+      "distance_m": 0.03945151078401413,
+      "distance_over_local_chord": 0.02307105893801996
+    },
+    "sample_points": 726,
+    "worst_distance_m": 0.03945151078401413,
+    "worst_fraction_local_chord": 0.02307105893801996,
+    "tolerance_fraction_local_chord": 0.01,
+    "samples": []
+  },
+  "status": "FAIL"
+}

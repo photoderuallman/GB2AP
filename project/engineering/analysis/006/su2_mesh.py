@@ -22,7 +22,7 @@ def write(path,p,t,w,groups):
             np.savetxt(f,tri[:,[0,2,1]],fmt="5 %d %d %d")
 
 
-def read(path):
+def read(path, max_cells=None):
     with path.open(encoding="ascii") as f:
         def key(name):
             lhs, sep, rhs = f.readline().strip().partition("=")
@@ -37,7 +37,9 @@ def read(path):
         if positive("NDIME")!=3:
             raise ValueError("expected 3-D native mesh")
         n = positive("NELEM")
-        tet,wed = np.empty((n,4),int), np.empty((n,6),int)
+        if max_cells is not None and n>max_cells:
+            raise ValueError(f"cell budget {max_cells} exceeded by declared {n} cells")
+        tet,wed = np.empty((n,4),np.int32), np.empty((n,6),np.int32)
         counts = {10:0,13:0}
         for _ in range(n):
             code,*ids = map(int,f.readline().split())
@@ -46,7 +48,10 @@ def read(path):
             arr = tet if code==10 else wed
             arr[counts[code]] = ids
             counts[code] += 1
-        p = np.empty((positive("NPOIN"),3))
+        point_count = positive("NPOIN")
+        if point_count>6*n:
+            raise ValueError("excessive point count")
+        p = np.empty((point_count,3))
         for row in p:
             row[:] = tuple(map(float,f.readline().split()))
         groups={}
@@ -54,7 +59,10 @@ def read(path):
             name = key("MARKER_TAG")
             if name in groups:
                 raise ValueError("repeated marker")
-            tri = np.empty((positive("MARKER_ELEMS"),3),int)
+            count=positive("MARKER_ELEMS")
+            if count>5*n:
+                raise ValueError("excessive marker count")
+            tri = np.empty((count,3),np.int32)
             for v in tri:
                 code,*ids = map(int,f.readline().split())
                 if code!=5:
@@ -124,7 +132,10 @@ def shells(tri):
 
 
 def validate(path):
-    p,t,w,g = read(path)
+    return validate_arrays(*read(path))
+
+
+def validate_arrays(p,t,w,g):
     if "farfield" not in g or len(g)<2 or min(len(w),len(t))==0:
         raise ValueError("missing farfield, wall markers, tetrahedra or prisms")
     if len(p)>=2**31 or not np.all(np.isfinite(p)):
@@ -137,7 +148,7 @@ def validate(path):
     if len(np.unique(keyrows(p)))!=len(p):
         raise ValueError("duplicate node coordinates")
     jt = tetra_det(p,t)
-    if jt.min() <= 0:
+    if not np.isfinite(jt).all() or jt.min() <= 0:
         raise ValueError("inverted tetrahedron")
     # Bound temporary allocations while checking every prism.
     jw = np.concatenate([prism_min_det(p,w[i:i+20000]) for i in range(0,len(w),20000)])

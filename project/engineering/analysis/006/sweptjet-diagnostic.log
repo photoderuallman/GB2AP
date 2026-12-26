@@ -1,0 +1,8 @@
+Warning : 654 ill-shaped tets are still in the mesh
+Warning : ------------------------------
+Warning : Mesh generation error summary
+Warning :     1 warning
+Warning :     0 errors
+Warning : Check the full log for details
+Warning : ------------------------------
+{"status": "FAIL", "files": ["agents/engineer/work/006/final-review/sweptjet-diagnostic.mesh.json", "agents/engineer/work/006/final-review/sweptjet-diagnostic.candidate.su2"]}

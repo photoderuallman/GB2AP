@@ -1,0 +1,960 @@
+--- a/project/engineering/analysis/008/README.md
++++ b/project/engineering/analysis/008/README.md
+@@ -38,7 +38,19 @@
+ 
+ The same command line supports --keep-candidate, --evidence and --wake-box. Use --help for the other controls. Generation requests 35 layers, growth 1.18, curved leading-edge segments, spanwise and chordwise distributions, blunt TE strips and a refined wake. Actual measurements determine all verdicts.
+ 
+-This task 008 continuation removes the internal generation/audit cell budgets, runtime deadline, RSS monitor and forced single-thread settings. No --max-cells argument is needed. The old argument is accepted for command compatibility but ignored with a status message. Numerical libraries and Gmsh use their own defaults and any externally configured machine environment. Connectivity uses the platform-native index width rather than a fixed 32-bit ceiling. The process runs until completion, an input/geometry/quality error, interruption, or a machine/operating-system resource failure. Memory-efficient batch sizes and the prism algorithm's convergence safeguards remain numerical implementation details; they do not truncate the cells examined. Geometry size fields and all task 008 qualification thresholds retain their existing meaning.
++## Running on a 24 GiB Mac
++
++Use the same conversion command with a fresh output basename. From this directory, for example:
++
++```sh
++python3 avl_to_su2.py sweptjet.avl -o rerun/sweptjet.su2 --case neutral-sea-level.json --keep-candidate 2>mesh-run.log
++```
++
++The supervisor reads physical memory from macOS and reserves one third for system headroom. On a 24 GiB machine it stops the numerical worker when the combined sampled Darwin physical footprint reaches **16 GiB**. It also checks the critical macOS system pressure flag. On Linux it uses RSS plus swap and the smaller of physical RAM and the cgroup v2 root memory.max when available. `--memory-gib` can set a lower budget. For example, `--memory-gib 12` leaves more headroom for other applications. There is no runtime deadline or cell ceiling. `--max-cells` is a deprecated, ignored argument.
++
++Gmsh and numerical libraries run single-threaded in the worker to limit concurrent native allocations. The shock size field applies on the named CAD surfaces. Large face matching operations partition records in a temporary directory on the output filesystem, requiring free disk space. The reader counts tetrahedra and prisms first, uses the smallest supported signed index width that fits, then reads the entire mesh. Prism extrusion writes directly into the final arrays. These changes keep the same criteria and visit every cell.
++
++The budget is a **sampled stop threshold**, not an OS-enforced allocation quota. Native allocations can grow between 0.1-second samples. Known large readback, reflection and extrusion buffers are checked before allocation. The numerical worker writes only inside scratch. The supervisor publishes completed files after normal exit, and on a memory stop writes an UNVERIFIED report with the reason, last phase, peak phase, sampled peak and budget in bytes. During a read-only audit without an output basename the report goes to stdout. Exit 2 means the mesh was rejected or remains unverified. If macOS kills the supervisor too, a report cannot be guaranteed. A full-size run completing within 24 GiB has not been demonstrated. See the [bounded measurements](memory-evidence.json).
+ 
+ Phase messages and elapsed-time updates go to stderr, leaving stdout as JSON. Long phases report elapsed time every 10 s (a reporting interval, not a deadline). Prism insertion displays a bar for the actual number of layers assembled. CAD, Gmsh meshing and quality analysis have no reliable time estimate, so they show phase status rather than a speculative overall percentage. This does not execute CFD.
+ 
+--- a/project/engineering/analysis/008/avl_to_su2.py
++++ b/project/engineering/analysis/008/avl_to_su2.py
+@@ -9,14 +9,16 @@
+ import tempfile
+ import sys
+ 
+-import numpy as np
+-import gmsh
+-from avl_geometry import load_avl
+-from volume_mesh import core,inflate
+-from su2_mesh import write,read,validate_arrays
+-from mesh_quality import NAMES,sha,result,dual,cell_skew,layers_and_neighbors,farfield
+-from flow_evidence import read_flow
+-from wall_resolution import panels,measure_walls
++# The supervisor stays small. Load native numerical libraries only in the worker.
++if __name__ != "__main__":
++    import numpy as np
++    import gmsh
++    from avl_geometry import load_avl
++    from volume_mesh import core,inflate
++    from su2_mesh import write,read,validate_arrays
++    from mesh_quality import NAMES,sha,result,dual,cell_skew,layers_and_neighbors,farfield
++    from flow_evidence import read_flow
++    from wall_resolution import panels,measure_walls
+ from process_status import phase,status
+ 
+ 
+@@ -102,6 +104,7 @@
+     p.add_argument("--max-cells",type=int,help="deprecated compatibility option; ignored (no internal resource limits)")
+     p.add_argument("--wake-box",type=float,nargs=6,metavar=("XMIN","YMIN","ZMIN","XMAX","YMAX","ZMAX"),help="tail wake sampling box in metres")
+     p.add_argument("--symmetry-zero-tolerance",type=float,help="approved absolute dimensionless limit on CSF, CMx and CMz")
++    p.add_argument("--memory-gib",type=float,help="optional lower combined process budget in GiB (default two thirds of physical RAM)")
+     return p.parse_args()
+ 
+ 
+@@ -172,20 +175,12 @@
+ 
+ 
+ def publish(dest,files):
+-    installed=[]
+-    try:
+-        for path in files:
+-            os.link(dest/path.name,path)
+-            installed.append(path)
+-    except BaseException:
+-        for path in installed:
+-            path.unlink()
+-        raise
++    (dest/"publish.json").write_text(json.dumps([str(p) for p in files]))
+ 
+ 
+ def work(a,scratch):
+     if a.max_cells is not None:
+-        status("--max-cells is deprecated and ignored; no internal resource ceilings apply")
++        status("--max-cells is deprecated and ignored; memory supervision remains active")
+     a.shock_targets=json.loads(a.shock_bands.read_text()) if a.shock_bands else None
+     avl=a.source_avl if a.validate_only else a.input
+     opts=[a.metres_per_unit,a.farfield_chords,a.chord_cells,a.core_growth,a.layer_growth]
+@@ -222,6 +217,7 @@
+             raise ValueError("invalid first prism height")
+         gmsh.initialize()
+         try:
++            gmsh.option.setNumber("General.NumThreads",1)
+             gmsh.option.setNumber("General.Verbosity",2)
+             try:
+                 p,t,g,meta=core(surfaces,a,ref[1])
+@@ -271,8 +267,20 @@
+     out=args.output or args.input
+     out.parent.mkdir(parents=True,exist_ok=True)
+     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+-        with phase("Conversion" if not args.validate_only else "Mesh audit"):
+-            return work(args,Path(tmp))
++        from memory_budget import supervise
++        return supervise(Path(__file__),args,Path(tmp))
++
++
++def worker(tmp):
++    from process_status import set_scratch
++    set_scratch(tmp)
++    args=arguments()
++    with phase("Conversion" if not args.validate_only else "Mesh audit"):
++        try:
++            return work(args,tmp)
++        except MemoryError as err:
++            (tmp/"memory-error").write_text(str(err) or "allocation failed")
++            return 2
+ 
+ 
+ if __name__=="__main__":
+--- /dev/null
++++ b/project/engineering/analysis/008/memory-evidence.json
+@@ -0,0 +1,40 @@
++{
++  "sampled_peak_bytes": {
++    "baseline": 160121600,
++    "revised": 121980032
++  },
++  "sampling_interval_s": 0.1,
++  "all_prior_report_fields_equal": true,
++  "cell_count": 104358,
++  "metric": "Darwin physical footprint; revised value includes supervisor and native worker",
++  "scope": "read-only native mesh audit; single worker, same source and case, no CFD",
++  "host_physical_bytes": 25769803776,
++  "default_budget_bytes": 17179869184,
++  "source": "agents/engineer/work/008/memory/compare.py, baseline.json, revised.json; macOS proc_pid_rusage",
++  "forced_refusal": {
++    "cli_option": "--memory-gib 0.02",
++    "status": "UNVERIFIED",
++    "outputs": "report only"
++  },
++  "field_fixture": {
++    "description": "0.06 m cube; task 008 shock band on one face, identical Gmsh settings and surface target",
++    "baseline_tetrahedra": 8257,
++    "revised_tetrahedra": 745,
++    "baseline_target_wall_triangles": 346,
++    "revised_target_wall_triangles": 344,
++    "source": "agents/engineer/work/008/memory/check_field.py"
++  },
++  "mesh_generation_fixture": {
++    "tetrahedra": 42558,
++    "prisms": 29194,
++    "passed": "SU2 readback, shell closure, connectivity and full symmetry",
++    "source": "test_generation_path.py + agents/engineer/work/008/memory/generation.log"
++  },
++  "failed_user_run": {
++    "elapsed_reported": "22:09\u201303:43",
++    "memory_display_reported": "74.24 GB",
++    "last_completed_phase": null,
++    "cause": "OOM plausible; no phase or OS kill evidence available"
++  },
++  "full_size_conversion": "UNVERIFIED"
++}
+--- /dev/null
++++ b/project/engineering/analysis/008/memory_budget.py
+@@ -0,0 +1,170 @@
++"""Supervise the complete numerical worker, including native Gmsh allocations."""
++import ctypes
++import json
++import math
++import os
++from pathlib import Path
++import subprocess
++import sys
++import time
++
++GIB=1<<30
++POLL_SECONDS=.1
++if sys.platform=="darwin":
++    _lib=ctypes.CDLL("/usr/lib/libproc.dylib",use_errno=True)
++    _lib.proc_pid_rusage.argtypes=[ctypes.c_int,ctypes.c_int,ctypes.c_void_p]
++    _lib.proc_pid_rusage.restype=ctypes.c_int
++
++
++def physical_bytes():
++    if sys.platform=="darwin":
++        return int(subprocess.check_output(["/usr/sbin/sysctl","-n","hw.memsize"],text=True))
++    if sys.platform.startswith("linux"):
++        ram=os.sysconf("SC_PAGE_SIZE")*os.sysconf("SC_PHYS_PAGES")
++        limit=Path("/sys/fs/cgroup/memory.max")
++        if limit.exists() and (value:=limit.read_text().strip()).isdigit():
++            return min(ram,int(value))
++        return ram
++    raise ValueError("the worker memory monitor supports macOS and Linux")
++
++
++def footprint(pid):
++    if sys.platform=="darwin":
++        # Darwin SDK sys/resource.h, rusage_info_v0: 16-byte UUID followed
++        # by uint64 words. ri_phys_footprint is word 9 (offset 72 bytes).
++        words=(ctypes.c_uint64*12)()
++        if _lib.proc_pid_rusage(pid,0,ctypes.byref(words))!=0:
++            raise OSError(ctypes.get_errno(),"cannot measure process physical footprint")
++        return int(words[9])
++    stats={}
++    for line in Path(f"/proc/{pid}/status").read_text().splitlines():
++        if line.startswith(("VmRSS:","VmSwap:")):
++            key,size,*_=line.split()
++            stats[key]=int(size)*1024
++    if "VmRSS:" not in stats:
++        raise OSError("no process RSS measurement")
++    return sum(stats.values())
++
++
++def require_allocation(bytes_needed,label):
++    """Reject known large buffers before allocating them in the worker."""
++    raw=os.environ.get("_GB2AP_WORKER_MEMORY_BYTES")
++    if raw is not None:
++        current=footprint(os.getpid())+footprint(os.getppid())
++        if current+int(bytes_needed)>int(raw):
++            raise MemoryError(f"{label} would require {int(bytes_needed)} additional bytes; current combined footprint {current} bytes")
++
++
++def critical_host_pressure():
++    if sys.platform!="darwin":
++        return False
++    value=ctypes.c_int()
++    length=ctypes.c_size_t(ctypes.sizeof(value))
++    sysctl=ctypes.CDLL(None).sysctlbyname
++    ok=sysctl(b"kern.memorystatus_vm_pressure_level",ctypes.byref(value),ctypes.byref(length),None,0)==0
++    return ok and bool(value.value & 4)
++
++
++def transact(scratch,files):
++    installed=[]
++    try:
++        for path in files:
++            os.link(scratch/path.name,path)
++            installed.append(path)
++    except BaseException:
++        for path in installed:
++            path.unlink()
++        raise
++
++
++def supervise(script,args,scratch):
++    ram=physical_bytes()
++    limit=ram*2//3
++    if args.memory_gib is not None:
++        if not math.isfinite(args.memory_gib) or args.memory_gib<=0:
++            raise ValueError("--memory-gib must be finite and positive")
++        limit=min(limit,int(args.memory_gib*GIB))
++    own=footprint(os.getpid())
++    print(f"[mesh] memory budget {limit/GIB:.2f} GiB of {ram/GIB:.2f} GiB physical; monitoring combined worker and supervisor",file=sys.stderr,flush=True)
++    # The supervisor owns the scratch and final hard links. The worker can
++    # never partially publish a mesh while the guard is stopping it.
++    code=("import sys; sys.path.insert(0,sys.argv.pop(1)); "
++          "from pathlib import Path; tmp=Path(sys.argv.pop(1)); "
++          "import avl_to_su2 as m; sys.exit(m.worker(tmp))")
++    cmd=[sys.executable,"-c",code,str(script.parent.resolve()),str(scratch.resolve()),*sys.argv[1:]]
++    env=dict(os.environ,_GB2AP_WORKER_MEMORY_BYTES=str(limit))
++    for name in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","VECLIB_MAXIMUM_THREADS"):
++        env[name]="1"
++    output=scratch/"stdout"
++    peak=own
++    peak_phase=last_phase="Startup"
++    reason=None
++    with output.open("wb") as stream:
++        proc=subprocess.Popen(cmd,stdout=stream,env=env)
++        try:
++            while proc.poll() is None:
++                phase=scratch/"phase"
++                if phase.exists():
++                    last_phase=phase.read_text()
++                try:
++                    current=footprint(proc.pid)+footprint(os.getpid())
++                except OSError:
++                    if proc.poll() is not None:
++                        break
++                    reason="process memory accounting unavailable"
++                    break
++                if current>=peak:
++                    peak,peak_phase=current,last_phase
++                if critical_host_pressure():
++                    reason="macOS reported critical system memory pressure"
++                    break
++                if current>=limit:
++                    reason="worker reached the machine-derived memory budget"
++                    break
++                time.sleep(POLL_SECONDS)
++        finally:
++            if proc.poll() is None:
++                proc.kill()
++            proc.wait()
++    meta=dict(available_physical_bytes=ram,budget_bytes=limit,
++              sampled_peak_bytes=peak,sampling_interval_s=POLL_SECONDS,
++              peak_phase=peak_phase,last_phase=last_phase,
++              accounting="Darwin physical footprint" if sys.platform=="darwin" else "Linux RSS + swap")
++    print(f"[mesh] sampled peak {peak/GIB:.3f} GiB during {peak_phase}",file=sys.stderr,flush=True)
++    if (scratch/"memory-error").is_file():
++        reason=(scratch/"memory-error").read_text()
++    if proc.returncode<0 and not reason:
++        reason=f"worker terminated by signal {-proc.returncode}; cause unknown"
++    if reason:
++        from mesh_schema import NAMES,result
++        report={"status":"UNVERIFIED","solver_executed":False,"errors":[reason],"memory":meta,
++                "quality":{name:result(None,None,None,"audit did not complete") for name in NAMES}}
++        if args.output or not args.validate_only:
++            out=args.output or args.input.with_suffix(".su2")
++            target=out.with_suffix(".mesh.json")
++            (scratch/target.name).write_text(json.dumps(report,indent=2)+"\n")
++            transact(scratch,[target])
++            print(json.dumps({"status":"UNVERIFIED","report":str(target),"reason":reason,"memory":meta}))
++        else:
++            print(json.dumps(report,indent=2))
++        return 2
++    if proc.returncode not in (0,2):
++        return proc.returncode
++    publication=scratch/"publish.json"
++    if publication.exists():
++        files=list(map(Path,json.loads(publication.read_text())))
++        for target in files:
++            if target.name.endswith(".mesh.json"):
++                staged=scratch/target.name
++                report=json.loads(staged.read_text())
++                report["memory"]=meta
++                staged.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
++        transact(scratch,files)
++        sys.stdout.write(output.read_text())
++    elif args.validate_only and not args.output:
++        report=json.loads(output.read_text())
++        report["memory"]=meta
++        print(json.dumps(report,indent=2,allow_nan=False))
++    else:
++        raise ValueError("worker exited without a publication record")
++    return proc.returncode
+--- a/project/engineering/analysis/008/mesh_quality.py
++++ b/project/engineering/analysis/008/mesh_quality.py
+@@ -7,11 +7,7 @@
+ from volume_mesh import det, tetra_det
+ 
+ SHAPES = (TET_FACES, WEDGE_FACES)
+-NAMES = ("positive_volumes","orthogonality","cv_subvolume_ratio","cv_face_area_ratio","skewness","dt_ratio",
+-         "wall_y_plus","prism_layers","prism_growth","prism_to_tet","collapsed_prisms","section_points",
+-         "leading_spacing","shock_spacing","trailing_edge","span_stations","tip_caps","control_gaps",
+-         "half_symmetry","full_symmetry","neighbor_growth","wake_size","farfield","residual_drop",
+-         "force_stability","force_symmetry","mesh_independence")
++from mesh_schema import NAMES,result
+ 
+ 
+ def sha(path):
+@@ -19,9 +15,6 @@
+         return hashlib.file_digest(stream, "sha256").hexdigest()
+ 
+ 
+-def result(value, passed, units, definition, **more):
+-    return dict(status="UNVERIFIED" if passed is None else ("PASS" if passed else "FAIL"),
+-                value=value, units=units, definition=definition, **more)
+ 
+ 
+ def norm(a):
+@@ -64,19 +57,25 @@
+                     for nodes in (a,b):
+                         np.minimum.at(vmin,nodes,sub)
+                         np.maximum.at(vmax,nodes,sub)
+-    lo, hi = edge_keys//n, edge_keys%n
+-    area = norm(area_vec)
+-    edges = p[hi]-p[lo]
+-    if np.any(area<=0) or np.any(vmin<=0):
+-        raise ValueError("degenerate median dual face or sub-volume")
+-    angle = np.degrees(np.arcsin(np.clip(dot(area_vec,edges)/(area*norm(edges)),-1.,1.)))
+-    total, moment = np.zeros(n), np.zeros(n)
+-    amin, amax = np.full(n,np.inf), np.zeros(n)
+-    for nodes in (lo,hi):
+-        np.add.at(total,nodes,area)
+-        np.add.at(moment,nodes,area*angle)
+-        np.minimum.at(amin,nodes,area)
+-        np.maximum.at(amax,nodes,area)
++    if np.any(vmin<=0):
++        raise ValueError("degenerate median dual sub-volume")
++    total, moment=np.zeros(n),np.zeros(n)
++    amin,amax=np.full(n,np.inf),np.zeros(n)
++    for start in range(0,len(edge_keys),65536):
++        keys=edge_keys[start:start+65536]
++        lo,hi=keys//n,keys%n
++        vec=area_vec[start:start+len(keys)]
++        area=norm(vec)
++        if np.any(area<=0):
++            raise ValueError("degenerate median dual face")
++        edges=p[hi]-p[lo]
++        angle=np.degrees(np.arcsin(np.clip(dot(vec,edges)/(area*norm(edges)),-1.,1.)))
++        for nodes in (lo,hi):
++            np.add.at(total,nodes,area)
++            np.add.at(moment,nodes,area*angle)
++            np.minimum.at(amin,nodes,area)
++            np.maximum.at(amax,nodes,area)
++    del area_vec,edge_keys,vec
+     for tri in groups.values():
+         idx,inv = np.unique(tri.ravel(), return_inverse=True)
+         a,b,c = np.moveaxis(p[tri],1,0)
+@@ -245,24 +244,16 @@
+         raise ValueError("nonpositive integrated wedge volume")
+     h=np.cbrt(np.r_[v_t,v_w])
+     worst=1.
++    from su2_mesh import bounded_face_pairs
+     for size in (3,4):
+-        rows=[]; owners=[]
+-        for c,faces,offset in ((t,TET_FACES,0),(w,WEDGE_FACES,len(t))):
+-            for face in faces:
+-                if len(face)==size:
+-                    rows.append(c[:,face])
+-                    owners.append(np.arange(len(c))+offset)
+-        keys=facekeys(np.vstack(rows))
+-        order=np.argsort(keys)
+-        same=keys[order[1:]]==keys[order[:-1]]
+-        owner=np.concatenate(owners)[order]
+-        # For a mixed pair compare distances normal to its common face.
+-        # Cubic-root volume ratios include the tet/prism shape factor.
+-        mixed=(owner[1:][same]<len(t)) != (owner[:-1][same]<len(t))
+-        a=h[owner[1:][same][~mixed]]
+-        b=h[owner[:-1][same][~mixed]]
+-        if len(a):
+-            worst=max(worst,float(np.maximum(a/b,b/a).max()))
++        left,right=bounded_face_pairs(t,w,g,size)
++        for start in range(0,len(left),65536):
++            u,v=left[start:start+65536],right[start:start+65536]
++            same=(u<len(t))==(v<len(t))
++            if same.any():
++                a,b=h[u[same]],h[v[same]]
++                worst=max(worst,float(np.maximum(a/b,b/a).max()))
++        del left,right
+     worst=max(worst,mixed_neighbor_ratio(prism_h,tet_h[:,None]))
+     return dict(prism_layers=result([min(depths),max(depths)],min(depths)>=30 and max(depths)<=40,"layers","min/max across all wall-to-tet columns"),
+                 prism_growth=result([min_growth,growth],1.15<=min_growth and growth<=1.2,"1","largest successive wall-normal height ratio in a stack"),
+--- /dev/null
++++ b/project/engineering/analysis/008/mesh_schema.py
+@@ -0,0 +1,12 @@
++"""Dependency-free task 008 qualification report schema."""
++NAMES = ("positive_volumes","orthogonality","cv_subvolume_ratio","cv_face_area_ratio","skewness","dt_ratio",
++         "wall_y_plus","prism_layers","prism_growth","prism_to_tet","collapsed_prisms","section_points",
++         "leading_spacing","shock_spacing","trailing_edge","span_stations","tip_caps","control_gaps",
++         "half_symmetry","full_symmetry","neighbor_growth","wake_size","farfield","residual_drop",
++         "force_stability","force_symmetry","mesh_independence")
++
++
++def result(value, passed, units, definition, **more):
++    return dict(status="UNVERIFIED" if passed is None else ("PASS" if passed else "FAIL"),
++                value=value, units=units, definition=definition, **more)
++
+--- a/project/engineering/analysis/008/process_status.py
++++ b/project/engineering/analysis/008/process_status.py
+@@ -12,6 +12,10 @@
+ @contextmanager
+ def phase(label):
+     """Report elapsed work indefinitely, without a time or memory ceiling."""
++    if _work_directory is not None:
++        pending=_work_directory/"phase.next"
++        pending.write_text(label)
++        pending.replace(_work_directory/"phase")
+     started=time.monotonic()
+     finished=threading.Event()
+     status(f"{label}: started")
+@@ -42,3 +46,12 @@
+         print("\r"+text,end="\n" if completed==total else "",file=sys.stderr,flush=True)
+     else:
+         print(text,file=sys.stderr,flush=True)
++
++_work_directory=None
++
++def set_scratch(path):
++    global _work_directory
++    _work_directory=path
++
++def scratch_directory():
++    return _work_directory
+--- a/project/engineering/analysis/008/su2_mesh.py
++++ b/project/engineering/analysis/008/su2_mesh.py
+@@ -13,7 +13,8 @@
+         np.savetxt(f,t,fmt="10 "+"%d "*3+"%d")
+         # Native SU2 uses inward-pointing marker normals and negative prism
+         # triple products relative to the isoparametric wedge used internally.
+-        np.savetxt(f,w[:,[0,2,1,3,5,4]],fmt="13 "+"%d "*5+"%d")
++        for i in range(0,len(w),32768):
++            np.savetxt(f,w[i:i+32768,[0,2,1,3,5,4]],fmt="13 "+"%d "*5+"%d")
+         f.write(f"NPOIN= {len(p)}\n")
+         np.savetxt(f,p,fmt="%.17g")
+         f.write(f"NMARK= {len(groups)}\n")
+@@ -38,18 +39,37 @@
+         if positive("NDIME")!=3:
+             raise ValueError("expected 3-D native mesh")
+         n = positive("NELEM")
+-        tet,wed = np.empty((n,4),np.intp), np.empty((n,6),np.intp)
+-        counts = {10:0,13:0}
++        cell_start=f.tell()
++        counts={10:0,13:0}
+         for _ in range(n):
+-            code,*ids = map(int,f.readline().split())
+-            if code not in counts:
+-                raise ValueError(f"unexpected cell type {code}")
+-            arr = tet if code==10 else wed
+-            arr[counts[code]] = ids
+-            counts[code] += 1
+-        point_count = positive("NPOIN")
++            line=f.readline()
++            tag=line.split(None,1)[0] if line.strip() else ""
++            if tag not in ("10","13"):
++                raise ValueError("unexpected or incomplete element table")
++            counts[int(tag)]+=1
++        point_count=positive("NPOIN")
+         if point_count>6*n:
+             raise ValueError("excessive point count")
++        dtype=np.int32 if point_count<=np.iinfo(np.int32).max else np.int64
++        from memory_budget import require_allocation
++        require_allocation((4*counts[10]+6*counts[13])*np.dtype(dtype).itemsize+24*point_count,"native point and cell tables")
++        tet=np.empty((counts[10],4),dtype)
++        wed=np.empty((counts[13],6),dtype)
++        f.seek(cell_start)
++        it=iw=0
++        for _ in range(n):
++            code,*ids=map(int,f.readline().split())
++            if min(ids)<0 or max(ids)>=point_count:
++                raise ValueError("invalid point index")
++            if code==10:
++                tet[it]=ids
++                it+=1
++            else:
++                a,b,c,d,e,h=ids
++                wed[iw]=(a,c,b,d,h,e)
++                iw+=1
++        if positive("NPOIN")!=point_count:
++            raise ValueError("mesh changed during read")
+         p = np.empty((point_count,3))
+         for row in p:
+             row[:] = tuple(map(float,f.readline().split()))
+@@ -61,7 +81,7 @@
+             count=positive("MARKER_ELEMS")
+             if count>5*n:
+                 raise ValueError("excessive marker count")
+-            tri = np.empty((count,3),np.intp)
++            tri = np.empty((count,3),dtype)
+             for v in tri:
+                 code,*ids = map(int,f.readline().split())
+                 if code!=5:
+@@ -70,7 +90,7 @@
+             groups[name] = tri[:,[0,2,1]]
+         if f.read().strip():
+             raise ValueError("unexpected data at mesh end")
+-    return p,tet[:counts[10]],wed[:counts[13]][:,[0,2,1,3,5,4]],groups
++    return p,tet,wed,groups
+ 
+ 
+ def keyrows(arr):
+@@ -87,10 +107,12 @@
+ 
+ 
+ def face_pairs(chunks,owners,boundary=None):
+-    f = np.vstack(chunks).astype(np.intp)
++    f = np.vstack(chunks)
+     own = np.concatenate(owners)
+-    order = np.argsort(keyrows(np.sort(f,axis=1)))
+-    keys = keyrows(np.sort(f[order],axis=1))
++    canonical=keyrows(np.sort(f,axis=1))
++    order=np.argsort(canonical)
++    keys=canonical[order]
++    del canonical
+     first = np.r_[True,keys[1:]!=keys[:-1]]
+     starts = np.flatnonzero(first)
+     counts = np.diff(np.r_[starts,len(order)])
+@@ -115,6 +137,66 @@
+     return own[idx],own[jdx]
+ 
+ 
++def bounded_face_pairs(t,w,g,sides,bucket_faces=250000):
++    """Match identical faces in the same disk bucket. Check every orientation."""
++    import tempfile
++    from pathlib import Path
++    from process_status import scratch_directory
++    total=4*len(t)+2*len(w) if sides==3 else 3*len(w)
++    partitions=max(1,(total+bucket_faces-1)//bucket_faces)
++    n=len(t)+len(w)
++    dtype=np.result_type(t.dtype,w.dtype,np.int32 if n<2**31 else np.int64)
++    if partitions==1:
++        faces=[]; owners=[]
++        for cells,shape,offset in ((t,TET_FACES,0),(w,WEDGE_FACES,len(t))):
++            for face in shape:
++                if len(face)==sides:
++                    faces.append(cells[:,face])
++                    owners.append(np.arange(offset,offset+len(cells),dtype=dtype))
++        return face_pairs(faces,owners,np.vstack(list(g.values())) if sides==3 else None)
++    a=np.empty(total//2,dtype)
++    b=np.empty_like(a)
++    k=0
++    with tempfile.TemporaryDirectory(dir=scratch_directory()) as tmp:
++        paths=[Path(tmp)/str(i) for i in range(partitions)]
++        def spill(rows,owner):
++            # Integer operations are permutation-invariant. Equality is
++            # always checked using the complete sorted face, never this hash.
++            key=(rows.min(axis=1).astype(np.int64)*73856093 +
++                 rows.max(axis=1).astype(np.int64)*19349663 + rows.sum(axis=1))%partitions
++            order=np.argsort(key)
++            bucket,starts=np.unique(key[order],return_index=True)
++            data=np.column_stack((owner,rows)).astype(dtype,copy=False)[order]
++            for i,lo,hi in zip(bucket,starts,np.r_[starts[1:],len(rows)]):
++                with paths[i].open("ab") as f:
++                    data[lo:hi].tofile(f)
++        for cells,shape,offset in ((t,TET_FACES,0),(w,WEDGE_FACES,len(t))):
++            for start in range(0,len(cells),65536):
++                block=cells[start:start+65536]
++                owner=np.arange(offset+start,offset+start+len(block),dtype=dtype)
++                for face in shape:
++                    if len(face)==sides:
++                        spill(block[:,face],owner)
++        if sides==3:
++            for marker in g.values():
++                for start in range(0,len(marker),65536):
++                    block=marker[start:start+65536]
++                    spill(block,np.full(len(block),-1,dtype))
++        for path in paths:
++            if not path.exists():
++                continue
++            rows=np.fromfile(path,dtype=dtype).reshape(-1,sides+1)
++            path.unlink()
++            intern=rows[:,0]>=0
++            if not intern.any():
++                raise ValueError("orphaned exterior faces")
++            x,y=face_pairs([rows[intern,1:]],[rows[intern,0]],rows[~intern,1:] if sides==3 else None)
++            a[k:k+len(x)]=x
++            b[k:k+len(y)]=y
++            k+=len(x)
++    return a[:k],b[:k]
++
++
+ def shells(tri):
+     edges = np.vstack([tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]]])
+     key = keyrows(np.sort(edges,axis=1))
+@@ -140,35 +222,37 @@
+     if not np.all(np.isfinite(p)):
+         raise ValueError("invalid point table")
+     for a in (t,w,*g.values()):
+-        if a.min()<0 or a.max()>=len(p) or np.any(np.diff(np.sort(a,axis=1),axis=1)==0):
+-            raise ValueError("invalid or repeated vertex index")
+-    if len(np.unique(np.r_[t.ravel(),w.ravel()]))!=len(p):
++        for i in range(0,len(a),65536):
++            block=a[i:i+65536]
++            if block.min()<0 or block.max()>=len(p) or np.any(np.diff(np.sort(block,axis=1),axis=1)==0):
++                raise ValueError("invalid or repeated vertex index")
++    used=np.zeros(len(p),bool)
++    used[t]=True
++    used[w]=True
++    if not used.all():
+         raise ValueError("unused nodes")
++    del used
+     if len(np.unique(keyrows(p)))!=len(p):
+         raise ValueError("duplicate node coordinates")
+     jt = tetra_det(p,t)
+     if not np.isfinite(jt).all() or jt.min() <= 0:
+         raise ValueError("inverted tetrahedron")
+     # Bound temporary allocations while checking every prism.
+-    jw = np.concatenate([prism_min_det(p,w[i:i+20000]) for i in range(0,len(w),20000)])
+-    if not np.all(np.isfinite(jw)) or jw.min()<=0:
+-        raise ValueError("inverted/degenerate triangular prism")
+-    i,j = np.arange(len(t),dtype=np.intp), np.arange(len(w),dtype=np.intp)+len(t)
+-    pairs = []
+-    for sides in (3,4):
+-        rows,ids = [],[]
+-        for cells,faces,owner in ((t,TET_FACES,i),(w,WEDGE_FACES,j)):
+-            for face in faces:
+-                if len(face)==sides:
+-                    rows.append(cells[:,face].astype(np.intp))
+-                    ids.append(owner)
+-        pairs.append(face_pairs(rows,ids,np.vstack(list(g.values())) if sides==3 else None))
+-    a,b = [np.concatenate(v) for v in zip(*pairs)]
+-    n = len(t)+len(w)
++    min_wedge=float("inf")
++    for start in range(0,len(w),20000):
++        j=prism_min_det(p,w[start:start+20000])
++        if not np.isfinite(j).all() or j.min()<=0:
++            raise ValueError("inverted/degenerate triangular prism")
++        min_wedge=min(min_wedge,float(j.min()))
++    pairs=[bounded_face_pairs(t,w,g,s) for s in (3,4)]
++    a,b=[np.concatenate(v) for v in zip(*pairs)]
++    n=len(t)+len(w)
++    del pairs
+     nc = connected_components(coo_matrix((np.ones(len(a),bool),(a,b)),shape=(n,n)),
+                               directed=False,return_labels=False)
+     if nc!=1:
+         raise ValueError("disconnected fluid domain")
++    del a,b
+     wall = np.vstack([v for k,v in g.items() if k!="farfield"])
+     if shells(g["farfield"])!=1:
+         raise ValueError("outer boundary has multiple shells")
+@@ -180,13 +264,16 @@
+     outer_v = signed_volume(g["farfield"])
+     if not 0<solid_v<outer_v:
+         raise ValueError("incorrect interior/exterior boundary orientation")
+-    edge2 = sum(np.sum((p[t[:,a]]-p[t[:,b]])**2,axis=1) for a,b in
+-                ((0,1),(0,2),(0,3),(1,2),(1,3),(2,3)))
+-    quality = 12*(jt/2)**(2/3)/edge2  # 1 for a regular tetrahedron
++    quality=np.empty(len(t))
++    for start in range(0,len(t),32768):
++        block=t[start:start+32768]
++        edge2=sum(np.sum((p[block[:,a]]-p[block[:,b]])**2,axis=1) for a,b in
++                  ((0,1),(0,2),(0,3),(1,2),(1,3),(2,3)))
++        quality[start:start+len(block)]=12*(jt[start:start+len(block)]/2)**(2/3)/edge2
+     return {"status":"PASS","points":len(p),"tetrahedra":len(t),"prisms":len(w),
+             "connected_fluid_regions":int(nc),"closed_inner_wall_shells":int(nwall),
+             "enclosed_solid_volume_m3":float(solid_v),"outer_domain_volume_m3":float(outer_v),
+             "minimum_tetrahedron_volume_m3":float(jt.min()/6),
+-            "minimum_prism_jacobian_m3":float(jw.min()),
++            "minimum_prism_jacobian_m3":min_wedge,
+             "tetrahedron_mean_ratio_min_p01_median":np.percentile(quality,[0,1,50]).tolist(),
+             "triangles_per_marker":{k:len(v) for k,v in g.items()}}
+--- /dev/null
++++ b/project/engineering/analysis/008/test_memory_path.py
+@@ -0,0 +1,44 @@
++"""Small regressions for disk face joins, exact SU2 readback, and memory refusal."""
++import os
++from pathlib import Path
++import tempfile
++import numpy as np
++from memory_budget import require_allocation
++from su2_mesh import read,write,validate_arrays,bounded_face_pairs
++from test_refinement_evidence import fixture
++
++
++def run():
++    with tempfile.TemporaryDirectory() as tmp:
++        path=Path(tmp)/"candidate.su2"
++        supplied=fixture(True)
++        write(path,*supplied)
++        p,t,w,g=read(path)
++        assert all(np.array_equal(a,b) for a,b in zip(supplied[:3],(p,t,w)))
++        assert all(np.array_equal(supplied[3][k],v) for k,v in g.items())
++        assert validate_arrays(p,t,w,g)["status"]=="PASS"
++        for size in (3,4):
++            def edges(parts):
++                x,y=bounded_face_pairs(t,w,g,size,bucket_faces=parts)
++                return sorted(map(tuple,np.sort(np.column_stack([x,y]),axis=1)))
++            assert edges(12)==edges(250000)
++        wrong=dict(g,wall=g["wall"][:-1])
++        try:
++            bounded_face_pairs(t,w,wrong,3,bucket_faces=12)
++        except ValueError:
++            pass
++        else:
++            raise AssertionError("an undeclared boundary was accepted")
++        os.environ["_GB2AP_WORKER_MEMORY_BYTES"]="1"
++        try:
++            require_allocation(128,"fixture")
++        except MemoryError:
++            pass
++        else:
++            raise AssertionError("an over-budget allocation was accepted")
++        finally:
++            del os.environ["_GB2AP_WORKER_MEMORY_BYTES"]
++    print("PASS exact wire ordering, partitioned face neighbors, missing boundary rejection and allocation preflight")
++
++if __name__=="__main__":
++    run()
+--- a/project/engineering/analysis/008/volume_mesh.py
++++ b/project/engineering/analysis/008/volume_mesh.py
+@@ -117,7 +117,7 @@
+     background=field.add("Min")
+     field.setNumbers(background,"FieldsList",[growth,wake])
+     field.setAsBackgroundMesh(background)
+-    shock_fields(field,background,frame_list,args.shock_targets or {n:[.4,.75] for n,_,_,_ in frame_list if "wing" in n.lower()},margin)
++    shock_fields(field,background,frame_list,args.shock_targets or {n:[.4,.75] for n,_,_,_ in frame_list if "wing" in n.lower()},margin,face_groups)
+     with phase("Generate surface mesh"):
+         model.mesh.generate(2)
+     with phase("Generate tetrahedral core"):
+@@ -126,11 +126,17 @@
+     if list(types)!=[4]:
+         raise ValueError(f"expected linear tetrahedra, got Gmsh types {types}")
+     tet_tags = connectivity[0].reshape(-1,4)
++    del connectivity, _
+     node_ids = np.unique(tet_tags)
+     ids, coords, _ = model.mesh.getNodes()
+     order = np.argsort(ids)
+-    xyz = coords.reshape(-1,3)[order][np.searchsorted(ids[order],node_ids)].copy()
+-    tet = np.searchsorted(node_ids,tet_tags)
++    xyz = coords.reshape(-1,3)[order[np.searchsorted(ids[order],node_ids)]]
++    del coords,order,ids
++    dtype=np.int32 if len(node_ids)<=np.iinfo(np.int32).max//2 else np.int64
++    tet=np.empty(tet_tags.shape,dtype)
++    for i in range(0,len(tet),65536):
++        tet[i:i+65536]=np.searchsorted(node_ids,tet_tags[i:i+65536])
++    del tet_tags
+     groups = defaultdict(list)
+     for tag,label in sorted(face_groups.items()):
+         types, _, conn = model.mesh.getElements(2,tag)
+@@ -148,12 +154,24 @@
+         off=np.ones(len(xyz),bool)
+         off[cut]=False
+         xyz[cut,1]=plane
+-        clone=xyz[off].copy()
+-        clone[:,1]=2*plane-clone[:,1]
+-        idx=np.arange(len(xyz))
+-        idx[off]=len(xyz)+np.arange(len(clone))
+-        xyz=np.vstack([xyz,clone])
+-        tet=np.vstack([tet,idx[tet[:,[0,2,1,3]]]])
++        mirrored_count=int(off.sum())
++        idx=np.arange(len(xyz),dtype=dtype)
++        idx[off]=len(xyz)+np.arange(mirrored_count)
++        from memory_budget import require_allocation
++        require_allocation((len(xyz)+mirrored_count)*24+2*tet.nbytes,"reflected core")
++        full=np.empty((len(xyz)+mirrored_count,3))
++        full[:len(xyz)]=xyz
++        for start in range(0,len(xyz),65536):
++            sub=np.flatnonzero(off[start:start+65536])+start
++            full[idx[sub]]=xyz[sub]
++            full[idx[sub],1]=2*plane-xyz[sub,1]
++        xyz=full
++        reflected=np.empty((2*len(tet),4),dtype)
++        reflected[:len(tet)]=tet
++        for start in range(0,len(tet),65536):
++            block=tet[start:start+65536]
++            reflected[len(tet)+start:len(tet)+start+len(block)]=idx[block[:,[0,2,1,3]]]
++        tet=reflected
+         for key,rows in list(boundaries.items()):
+             dest=flipped(key)
+             extra=idx[rows[:,[0,2,1]]]
+@@ -168,8 +186,11 @@
+ 
+ 
+ def tetra_det(xyz,tet):
+-    a,b,c,d = np.moveaxis(xyz[tet],1,0)
+-    return det(b-a,c-a,d-a)
++    values=np.empty(len(tet))
++    for start in range(0,len(tet),32768):
++        a,b,c,d=np.moveaxis(xyz[tet[start:start+32768]],1,0)
++        values[start:start+len(a)]=det(b-a,c-a,d-a)
++    return values
+ 
+ 
+ def prism_min_det(xyz,wedge):
+@@ -261,9 +282,9 @@
+     to_local[nodes] = np.arange(len(nodes))
+     adjacent = tet[np.any(to_local[tet]>=0, axis=1)]
+     original_det = tetra_det(xyz,adjacent)
++    trial=xyz.copy()
+     for _ in range(48):
+         cap = base + (h*scale)[:,None]*direction
+-        trial = xyz.copy()
+         trial[nodes] = cap
+         failed_tets = tetra_det(trial,adjacent) <= .05*original_det
+         full = np.c_[local,local+len(nodes)]
+@@ -275,23 +296,31 @@
+     else:
+         raise ValueError("could not insert nonintersecting wall prisms")
+     direction *= scale[:,None]
+-    layers, wedges = [], []
++    del trial,adjacent,original_det,full
++    point_count=len(xyz)+count*len(nodes)
++    dtype=np.int32 if point_count<=np.iinfo(np.int32).max else np.int64
++    from memory_budget import require_allocation
++    require_allocation(point_count*24+(count*len(local)*6+tet.size)*np.dtype(dtype).itemsize,"prism stack and reflected core output")
++    out=np.empty((point_count,3))
++    out[:len(xyz)]=xyz
++    wedge=np.empty((count*len(local),6),dtype)
++
+     previous = nodes
+     start = len(xyz)
+     h = 0.
+     for k in range(count):
+         h += first * ratio**k
+-        layers.append(base + direction*h)
+-        next_nodes = np.arange(start,start+len(nodes))
+-        wedges.append(np.c_[previous[local],next_nodes[local]])
++        out[start:start+len(nodes)]=base+direction*h
++        next_nodes = np.arange(start,start+len(nodes),dtype=dtype)
++        slab=wedge[k*len(local):(k+1)*len(local)]
++        slab[:,:3]=previous[local]
++        slab[:,3:]=next_nodes[local]
+         start += len(nodes)
+         previous = next_nodes
+         progress("Prism layers",k+1,count)
+-    mapping = np.arange(len(xyz))
++    mapping = np.arange(len(xyz),dtype=dtype)
+     mapping[nodes] = previous
+-    out = np.vstack([xyz,*layers])
+     outer = mapping[tet]
+-    wedge = np.vstack(wedges)
+     spacing = np.einsum("tji,ti->tj",direction[local],normals)*first
+     return out,outer,wedge,groups,{"prism_layers":count,"growth_ratio":ratio,
+             "requested_first_extrusion_m":first,"requested_total_extrusion_m":h,
+--- a/project/engineering/analysis/008/wall_resolution.py
++++ b/project/engineering/analysis/008/wall_resolution.py
+@@ -196,8 +196,8 @@
+                  band_source="external, condition-specific" if shock_region else "entire lifting surface")
+     return dict(trailing_edge=te,shock_spacing=shock)
+ 
+-def shock_fields(field,growth,panel_list,bands,margin):
+-    """Refine the predicted shock corridor with CAD-space box size fields."""
++def shock_fields(field,growth,panel_list,bands,margin,face_groups):
++    """Apply the chordwise size target on named CAD skin faces only."""
+     if not bands:
+         return
+     names={x[0] for x in panel_list}
+@@ -221,7 +221,14 @@
+         field.setNumber(box,"VIn",size)
+         field.setNumber(box,"VOut",margin)
+         field.setNumber(box,"Thickness",6*size)
+-        local.append(box)
++        restrict=field.add("Restrict")
++        field.setNumber(restrict,"InField",box)
++        marker="wall_"+name
++        surfaces=[tag for tag,label in face_groups.items() if label==marker or label.startswith(marker+"_")]
++        if not surfaces:
++            raise ValueError(f"no CAD faces for shock target {name}")
++        field.setNumbers(restrict,"SurfacesList",surfaces)
++        local.append(restrict)
+     background=field.add("Min")
+     field.setNumbers(background,"FieldsList",[growth,*local])
+     field.setAsBackgroundMesh(background)
+--- a/project/engineering/log.md
++++ b/project/engineering/log.md
+@@ -13,3 +13,5 @@
+ - 2026-12-25 · task 008 · Added the revised AVL-to-SU2 converter, mesh requirements, and bounded generation and qualification evidence in [analysis/008](analysis/008/README.md). The task 006 diagnostic mesh fails the new criteria.
+ 
+ - 2026-12-25 · task 008 continuation: removed converter cell/time/RSS/thread/index resource policy and added stderr phase status with prism-layer progress at the user’s direction; retained geometry and qualification checks. Source: conversation and results/008/engineer.md.
++
++- 2026-12-26 · task 008 · Reduced native meshing and audit allocations and added machine-derived memory supervision after the reported macOS kill. [Memory evidence](analysis/008/memory-evidence.json).
+--- a/results/008/engineer.files
++++ b/results/008/engineer.files
+@@ -3,17 +3,21 @@
+ project/engineering/analysis/008/avl_to_su2.py
+ project/engineering/analysis/008/check_sweptjet.py
+ project/engineering/analysis/008/flow_evidence.py
++project/engineering/analysis/008/generation.mesh.json
+ project/engineering/analysis/008/history_quality.py
++project/engineering/analysis/008/memory-evidence.json
++project/engineering/analysis/008/memory_budget.py
+ project/engineering/analysis/008/mesh_quality.py
++project/engineering/analysis/008/mesh_schema.py
++project/engineering/analysis/008/process_status.py
+ project/engineering/analysis/008/refinement_evidence.py
+ project/engineering/analysis/008/revised_surface.py
+ project/engineering/analysis/008/su2_mesh.py
++project/engineering/analysis/008/sweptjet-diagnostic.audit.json
++project/engineering/analysis/008/test_generation_path.py
++project/engineering/analysis/008/test_memory_path.py
++project/engineering/analysis/008/test_quality_regressions.py
+ project/engineering/analysis/008/test_refinement_evidence.py
+ project/engineering/analysis/008/volume_mesh.py
+ project/engineering/analysis/008/wall_resolution.py
+-project/engineering/analysis/008/sweptjet-diagnostic.audit.json
+-project/engineering/analysis/008/generation.mesh.json
+ project/engineering/log.md
+-project/engineering/analysis/008/test_quality_regressions.py
+-project/engineering/analysis/008/test_generation_path.py
+-project/engineering/analysis/008/process_status.py
+--- a/results/008/engineer.md
++++ b/results/008/engineer.md
+@@ -46,3 +46,14 @@
+ The removed limits were 120 s, 768 MiB worker RSS, and default budgets of 120,000 generated or 1,200,000 audited cells, with fixed 32-bit mesh indices. Source: the pre-continuation converter and reader. Batch sizes, numerical convergence safeguards, geometry size fields, mesh-quality criteria, generated-case physics and output publication rules keep their existing meaning. External libraries and the caller's environment control thread use.
+ 
+ Verification used `agents/engineer/work/008/resource-status/verify.py` and the existing small evidence/transition regression fixtures. All passed: above-cap compatibility mesh read, native indices, direct orchestration, phase/layer output, unchanged generated case text, valid/invalid grid-pair evidence and contradictory-history rejection. No CFD or full sweptjet generation was run. TODO: establish full sweptjet memory/runtime requirements and qualification; operating-system and library representation limits still apply. No qualified mesh is introduced.
++
++
++## Memory correction · 2026-12-26
++
++The user reported a process kill after 5 h 34 min and a 74.24 GB application reading. Local hw.memsize is 25,769,803,776 bytes (24 GiB). The 22:09 scratch directory contains no serialized candidate. There is no phase or kill transcript for this run, so the exact failing stage and OOM cause remain unconfirmed. Volumetric fine boxes around swept wing surfaces, retained per-layer prism arrays, simultaneous oversized readback tables and duplicate global face sort buffers were concrete sources of excessive memory demand.
++
++The revised converter applies the shock size target on CAD walls, builds prism and reflected-core buffers directly, reads exact-sized tables, chunks coordinate calculations and partitions large native face joins on disk. A separate supervisor samples combined worker and supervisor physical footprint, including native Gmsh allocations. On the observed 24 GiB Mac it stops the worker at 16 GiB, with 8 GiB headroom. Known large buffers have explicit allocation preflights. The monitor reports the peak and phase and exclusively publishes results from scratch. Limits and method details are in the converter README. Machine load, native allocation bursts and the actual production mesh determine feasibility. A full-size successful production conversion remains unverified.
++
++The archived 104,358-cell audit returned every previous report field unchanged. Peak footprints at 0.1 s sampling on this run were 160,121,600 bytes (old) and 121,980,032 bytes (revised, includes supervisor). A small field experiment produced 745 tetrahedra versus 8,257 before the surface restriction. The one-layer native fixture passed topology and symmetry. The forced low-budget CLI published an UNVERIFIED report only. The test_memory_path regression checked native cell ordering, sharded neighbor identity, missing-boundary rejection and allocation preflight. Existing refinement and convergence tests passed. No CFD or full production meshing was run. See project/engineering/analysis/008/memory-evidence.json for sources.
++
++Changed the task 008 CLI, status, mesh schema, native reader/writer, volume generator, shock field, mesh-quality calculations and README. Added memory_budget.py, mesh_schema.py, test_memory_path.py, memory-evidence.json. The task 008 engineering manifest includes these alongside the earlier task changes.

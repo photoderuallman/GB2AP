@@ -1,0 +1,171 @@
+{
+  "status": "UNVERIFIED",
+  "solver_executed": false,
+  "errors": [
+    "requested section/station resolution estimates at least 1069075 wall prisms before junction clipping; cell budget 120000"
+  ],
+  "quality": {
+    "positive_volumes": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "orthogonality": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "cv_subvolume_ratio": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "cv_face_area_ratio": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "skewness": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "dt_ratio": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "wall_y_plus": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "prism_layers": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "prism_growth": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "prism_to_tet": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "collapsed_prisms": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "section_points": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "leading_spacing": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "shock_spacing": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "trailing_edge": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "span_stations": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "tip_caps": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "control_gaps": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "half_symmetry": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "full_symmetry": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "neighbor_growth": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "wake_size": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "farfield": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "residual_drop": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "force_stability": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "force_symmetry": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    },
+    "mesh_independence": {
+      "status": "UNVERIFIED",
+      "value": null,
+      "units": null,
+      "definition": "TODO: no serialized candidate was produced"
+    }
+  }
+}

@@ -2,24 +2,115 @@
 
 [sweptjet.su2](sweptjet.su2) contains the external fluid around the neutral task 003 wing, horizontal tail and fin. [sweptjet.cfg](sweptjet.cfg) supplies a compressible RANS/SST reference case for that mesh. Keep those files together and use their directory as the working directory. SU2's mesh preprocessor read both the mesh and the physical boundary assignments. No flow iterations were run.
 
-## Reproduce the conversion
+## Qualify or generate a mesh without CFD
 
-Run from the repository root. This machine has Python 3.13.14, NumPy 2.4.6 and SciPy 1.17.1 in the indicated environment. Homebrew supplies the Gmsh 4.15.2 Python module. Other machines can run the same scripts with an environment containing Python 3.11 or later, NumPy, SciPy and the Gmsh Python package with OpenCASCADE support. Keep the four converter modules together.
+**The bundled sweptjet is rejected.** It remains the historical task 003 conversion. The revised converter measures the native file and publishes the requested analysis mesh only if every required check passes. The [full qualification report](sweptjet.quality.json) records the worst cells or nodes for the dual and skewness checks, all thresholds, and missing evidence. The geometry and mesh tables later on this page describe the original export.
+
+From the repository root, use the installed Python environment with NumPy, SciPy and the Gmsh Python module. Set the following shell variables:
 
 ```sh
 export PYTHONPATH=/opt/homebrew/lib
-mesh_python=/Users/photoderu/venvs/headroom/bin/python
-converter=project/engineering/analysis/006/avl_to_su2.py
-case_dir=project/engineering/analysis/006
-input_avl=results/003/GB2A-P-sweptjet/sweptjet.avl
-out_dir=$(mktemp -d)
-"$mesh_python" "$converter" "$input_avl" -o "$out_dir/sweptjet.su2" \
-    --case "$case_dir/neutral-sea-level.json"
-"$mesh_python" "$converter" --validate-only "$out_dir/sweptjet.su2"
-"$mesh_python" "$case_dir/check_sweptjet.py" "$input_avl" "$out_dir/sweptjet.su2"
+py=/Users/photoderu/venvs/headroom/bin/python
+dir=project/engineering/analysis/006
+avl=results/003/GB2A-P-sweptjet/sweptjet.avl
 ```
 
-With only an AVL path the script writes a mesh and validation report beside the input. Supply `-o` for another destination. The optional JSON provides dimensional flow conditions for the companion CFG. Its Mach field can override the AVL header. The converter refuses to replace existing output files. The sample uses metres per AVL length unit from the [task 003 geometry record](../003/README.md). For other units set `--metres-per-unit` explicitly. Run `--help` for mesh spacing, far-field clearance and incidence options.
+Audit an existing mesh without writing to it:
+
+```sh
+"$py" "$dir/avl_to_su2.py" --validate-only "$dir/sweptjet.su2" \
+  --source-avl "$avl" --case "$dir/neutral-sea-level.json"
+```
+
+Generate into a fresh output directory:
+
+```sh
+"$py" "$dir/avl_to_su2.py" "$avl" -o /tmp/mesh006-new/sweptjet.su2 \
+  --case "$dir/neutral-sea-level.json"
+```
+
+Exit 0 means every check passed. Exit 2 identifies failed or unverified criteria. The JSON uses individual PASS, FAIL and UNVERIFIED states. For generation, the ordinary output mesh is withheld until PASS. Use `--keep-candidate` to retain an explicitly named `.candidate.su2` for obtaining independent flow evidence. To qualify that saved candidate, repeat the audit with `--source-avl`, `--case`, `--evidence bundle.json` and optionally `-o qualified.su2`. A basename collision stops publication. Input, software or process errors have a nonzero exit status. Validation of a mesh without its AVL conservatively leaves source-dependent checks unverified.
+
+One Gmsh and BLAS thread, a supervised wall time of 120 s and a 768 MiB worker RSS limit bound the operation on macOS and Linux. The project resource policy budgets 120,000 generated cells or 1,200,000 cells for a read-only audit. Use `--max-cells` to lower the applicable limit. A surface-area estimate rejects over-budget generation before surface meshing. The actual surface triangle count is checked before volume meshing, and the final count before prism insertion. These implementation limits are not aircraft design requirements. No SU2 executable is called by the converter.
+
+### Bounded task 003 diagnostic
+
+The [104,358-cell sweptjet candidate](sweptjet-diagnostic.candidate.su2) is a rejected diagnostic export of the requested AVL. It has 30 layers, a shortest trailing-edge path of 18 triangular cells and minimum clearance of 101.00000006 reference chords. SU2_DEF 8.6.0 read it with no deformation and reported correct interior and surface orientation. Its maximum geometry error over 726 probes is 2.3071% of local chord, exceeding the 1% criterion. At the specific critic point on the outer-wing upper nose, the error is 11.163 mm or 1.861% of its 0.600 m chord. Several cell-quality limits also fail. The [full qualification report](sweptjet-diagnostic.mesh.json) binds the mesh, [geometry probes](sweptjet-diagnostic.geometry.json), [native reader settings](sweptjet-diagnostic-read.cfg), [reader transcript](sweptjet-diagnostic-su2-def.log) and [Gmsh warnings](sweptjet-diagnostic.log) by digest. This candidate cannot serve as a qualified analysis mesh.
+
+To reproduce the bounded attempt with the variables above, use a fresh output directory:
+
+```sh
+"$py" "$dir/avl_to_su2.py" "$avl" --chord-cells 1.0 --layers 30 \
+  --layer-growth 1.16 --core-growth 0.80 --keep-candidate \
+  --case "$dir/neutral-sea-level.json" -o /tmp/mesh006-diagnostic/sweptjet-diagnostic.su2
+```
+
+The nominal 22 cells per reference chord require an estimated 1,147,582 wall prisms. The 2 cells per reference chord trial generated enough wall triangles to require 193,680 prisms before the tetrahedral core. Both exceed the 120,000-cell resource budget. The coarser exported candidate improves several individual criteria but worsens geometry representation and cell shape. No tested sweptjet passes the full geometric specification under this budget.
+
+### What the checks measure
+
+The numerical thresholds below come from the task 006 amendment. The converter reads coordinates, volume connectivity and boundary markers from the serialized mesh. It measures each prism column and the entire domain, including the far field.
+
+| Checks | Definition and acceptance |
+|---|---|
+| 1–3 | SU2's vertex-centered median dual with control-volume boundary areas accumulated per marker. Minimum area-weighted orthogonality ≥30°, max/min sub-volume ≤100 and max/min face area ≤200. Report overall extrema and extrema at prism, tetrahedron and far-field nodes. |
+| 4–5 | Maximum normalized face-angle and dihedral-angle deviation from a regular tetrahedron or right equilateral prism ≤0.85. Positive signed tetrahedron volumes and strictly positive Jacobian throughout each linear prism. |
+| 6 | Maximum externally measured first off-wall y+ ≤2 at all wall-node/marker pairs. A nominal first height does not supply wall shear. |
+| 7–8 | Every wall triangle has a connected column of 30–40 prisms terminating at a tetrahedron. Maximum successive actual height ratio ≤1.2. Heights are projected on the local prism base, with matched vertices. |
+| 9–10 | Largest last-prism height divided by adjacent tetrahedron altitude over their common face ≤2, in the requested direction. Across every interior face compare the larger and smaller characteristic lengths V^(1/3), with ratio ≤1.2. The prism check also measures directional growth. |
+| 11 | Maximum chordwise spread of each wall facet intersecting a condition-specific shock band ≤0.006 local chord. A full-chord bound can pass conservatively. If it exceeds the limit, an unknown shock location remains UNVERIFIED. `--shock-bands` takes a design JSON such as `{"Wing":[0.4,0.6]}`; that illustrative interval only drives meshing. A reviewed solved-flow band is supplied separately for qualification. |
+| 12 | Source upper and lower trailing-edge rails must be distinct. Measure the shortest edge-connected path of wall triangles across each full ruled TE strip. Require ≥9 triangles, the conservative interpretation of “more than 4–8 cells.” Unresolved clipping or missing strip coverage prevents PASS. A sharp input section fails without changing its geometry. |
+| 13 | Minimum clearance from actual wall nodes to the six planes of the verified axis-aligned box, divided by AVL reference chord, strictly >100. |
+| 14 | Compare final CL and CD in external, comparable, converged medium/fine histories. Require absolute relative differences vs fine <2% for CL and <1% for CD (conservative end of the requested range). Also report absolute drag counts (one count = 0.0001 CD). A numerical absolute count limit is optional until the user specifies “a few.” |
+
+The generation defaults request 35 layers, growth 1.18, 101 reference chords of clearance and curvature refinement at airfoil noses. The generator targets nine thickness intervals on identifiable four-sided trailing-edge CAD faces. Target settings never stand in for measured results. Source-specific probes at 726 upper/lower points include the outer-wing leading edge, retaining the 1% local-chord tolerance. Curvature refinement passed these probes on the historical intermediate mesh and SU2_DEF accepted its orientation. That intermediate still misses the new layer requirements and is not qualified.
+
+### External evidence format
+
+The quality report exposes the fine-mesh digest, the geometry ID (ordered AVL/airfoil content hashes, unit scale and incidence policy) and the case digest (canonical generated RANS configuration with a fixed mesh-name placeholder). The evidence producer must verify the exported solution really used that geometry, fine mesh, physics, boundary data and reference quantities. A source attribution and checksums associate the external artifacts with that declaration. Paths are relative to the bundle. This is the structure, with placeholders for actual data:
+
+```json
+{
+  "fine_mesh_sha256": "<mesh_sha256>",
+  "geometry_id": "<geometry_id>",
+  "case_sha256": "<case_sha256>",
+  "wall_y_plus": {"path":"wall.csv","sha256":"<hash>","location":"first_off_wall","provenance":"<solver, run, sample mapping>"},
+  "shock_bands": {"source":{"path":"shock-record.txt","sha256":"<hash>"},"covers_all_shocks":true,"surface_x_over_c":{"Wing":[0.4,0.6]}},
+  "refinement": {
+    "converged_same_case":true,
+    "refinement_and_convergence_record":{"path":"review.json","sha256":"<hash>"},
+    "medium_mesh":{"path":"medium.su2","sha256":"<hash>"},
+    "medium_config":{"path":"medium.cfg","sha256":"<hash>"},
+    "fine_config":{"path":"fine.cfg","sha256":"<hash>"},
+    "medium_history":{"path":"medium.csv","sha256":"<hash>"},
+    "fine_history":{"path":"fine.csv","sha256":"<hash>"}
+  }
+}
+```
+
+The example shock interval is illustrative. The y+ CSV requires `marker,wall_node_id,y_plus`, one finite nonnegative value for each zero-based wall-node/marker pair. The checker reads and validates the entire medium mesh, including its boundary shells, topology and signed cells. It compares all marker names, outer box coordinates, and per-wall geometry. Current screening tolerances are 1% of reference chord for wall bounding coordinates and 2% for marker area. Require smaller mean surface spacing on every wall and more tetrahedra and prisms on the fine mesh. Both archived run configurations must match the declared solver setup and name the correct meshes. Only run length, mesh filename and output options may differ.
+
+For this steady case the histories must contain unique `Inner_Iter`, `CL`, `CD` and SU2 log-residual `rms[Rho]` fields. The task screening policy requires strictly increasing iterations and at least 20 terminal samples, all at least three decimal orders below the initial density residual. Relative to the last sample, terminal peak-to-peak CL variation must be below 0.2% and CD variation below 0.1%, one tenth of the respective mesh sensitivity limits. The checker reads the histories and reports these values. The reviewer must also assess iterative convergence of relevant forces and flow variables in the actual study. Missing, malformed, unstable, mismatched or unsupported evidence leaves mesh independence UNVERIFIED.
+
+The referenced `review.json` must describe the mesh-family refinement method, name its reviewer, and bind both meshes, configurations and histories to their actual runs. Its format is:
+
+```json
+{
+  "schema":"gb2ap-grid-pair-v1",
+  "geometry_id":"<geometry_id>",
+  "case_sha256":"<case_sha256>",
+  "reviewer":"<reviewer>",
+  "refinement_method":"<describe actual systematic refinement>",
+  "medium":{"mesh_sha256":"<hash>","history_sha256":"<hash>","config_sha256":"<hash>"},
+  "fine":{"mesh_sha256":"<hash>","history_sha256":"<hash>","config_sha256":"<hash>"}
+}
+```
+
+Supply a positive optional `drag_count_limit` in the refinement object if a strict absolute limit applies. Omitting an evidence section leaves its check unverified unless geometry proves the full-chord shock bound. A single history or an estimated y+ cannot qualify the mesh.
+
+Metric definitions follow [SU2 8.6.0 geometry statistics](https://github.com/su2code/SU2/blob/v8.6.0/Common/src/geometry/CPhysicalGeometry.cpp). The method for comparing solutions on successive grids is described in the [NASA spatial convergence guide](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html).
+
+The [manufactured mesh-pair regression](test_refinement_evidence.py) exercises passing evidence and rejection of truncated meshes, empty reviews, mismatched artifacts or physics, unconverged residuals and unstable forces. Run it with the same Python environment as the converter.
 
 ## Geometry interpretation
 

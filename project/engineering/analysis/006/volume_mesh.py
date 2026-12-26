@@ -11,7 +11,7 @@ def core(surfaces, args, cref):
                                      args.incidence == "rotate")
     bounds = np.array([occ.getBoundingBox(*s) for s in solids])
     lo, hi = bounds[:,:3].min(axis=0), bounds[:,3:].max(axis=0)
-    margin = args.farfield_spans * max(hi-lo)
+    margin = args.farfield_chords*cref if args.farfield_spans is None else args.farfield_spans*max(hi-lo)
     box = occ.addBox(*(lo-margin), *(hi-lo+2*margin))
     _, mapping = occ.fragment([(3,box)], solids)
     solid_labels = defaultdict(set)
@@ -39,7 +39,10 @@ def core(surfaces, args, cref):
     occ.remove(list(solid_labels), recursive=True)
     occ.synchronize()
     gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
-    gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 0)
+    # Resolve the curvature around airfoil noses on the CAD skin.
+    # Limit the smallest size so tiny intersection curves cannot control the entire mesh.
+    gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 28)
+    gmsh.option.setNumber("Mesh.MeshSizeMin", cref/(args.chord_cells*12))
     gmsh.option.setNumber("Mesh.MeshSizeFromPoints", 0)
     gmsh.option.setNumber("Mesh.Algorithm", 6)
     gmsh.option.setNumber("Mesh.Algorithm3D", 1)
@@ -58,11 +61,26 @@ def core(surfaces, args, cref):
     field.setString(growth,"F", f"{size:.16g} + {args.core_growth:.16g}*F{distance}")
     field.setAsBackgroundMesh(growth)
     gmsh.option.setNumber("Mesh.MeshSizeMax", margin/3)
+    from wall_resolution import panels, configure_te, shock_fields
+    frame_list=list(panels(surfaces,args.metres_per_unit,args.incidence=="rotate"))
+    # Estimate cost before meshing. This is a conservative budget policy,
+    # never a geometric lower bound or quality measurement.
+    estimate=sum(occ.getMass(2,tag) for tag in wall)*args.layers/(0.5*size**2)
+    if estimate>args.max_cells:
+        raise ValueError(f"estimated wall stack {estimate:.0f} cells exceeds cell budget {args.max_cells}")
+    configure_te(model, wall, frame_list,size)
+    shock_fields(field,growth,frame_list,args.shock_targets,margin)
+    model.mesh.generate(2)
+    wall_faces=sum(sum(len(x) for x in model.mesh.getElements(2,tag)[1]) for tag in wall)
+    if wall_faces*args.layers>=args.max_cells:
+        raise ValueError(f"actual wall stack {wall_faces*args.layers} cells exceeds cell budget {args.max_cells}")
     model.mesh.generate(3)
     types, _, connectivity = model.mesh.getElements(*fluid)
     if list(types)!=[4]:
         raise ValueError(f"expected linear tetrahedra, got Gmsh types {types}")
     tet_tags = connectivity[0].reshape(-1,4)
+    if len(tet_tags)+wall_faces*args.layers>args.max_cells:
+        raise ValueError("actual core + prism count exceeds cell budget")
     node_ids = np.unique(tet_tags)
     ids, coords, _ = model.mesh.getNodes()
     order = np.argsort(ids)
@@ -160,7 +178,19 @@ def inflate(xyz,tet,groups,first,ratio,count):
         if worst >= .04:
             break
     if worst<=0:
-        raise ValueError(f"no common outward wall extrusion direction ({worst:.6g})")
+        # Accumulated projections can oscillate at tight seams. Find a common
+        # direction by solving the small incident-normal cone at each bad node.
+        from scipy.optimize import linprog
+        dots=np.einsum("tji,ti->tj",direction[local],normals)
+        unresolved=np.unique(local[dots<=0.])
+        for node in unresolved:
+            incident=normals[np.any(local==node,axis=1)]
+            constraints=np.column_stack((-incident,np.ones(len(incident))))
+            solved=linprog([0.,0.,0.,-1.],A_ub=constraints,b_ub=np.zeros(len(incident)),
+                           bounds=[(-1.,1.)]*3+[(None,None)],method="highs")
+            if not solved.success or solved.x[3]<=1.e-10:
+                raise ValueError(f"no common outward wall extrusion at node {nodes[node]}")
+            direction[node]=solved.x[:3]/np.linalg.norm(solved.x[:3])
     base = xyz[nodes].copy()
     # Clip only columns that would invert a prism or consume a core tetrahedron.
     # A full-height wedge bounds the Jacobian of every subdivision of that wedge.
