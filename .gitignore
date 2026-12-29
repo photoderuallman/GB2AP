@@ -1,2 +1,3 @@
 agents/*/work/
 .DS_Store
+.obsidian/
