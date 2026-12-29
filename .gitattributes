@@ -1,0 +1,4 @@
+# Data and solver files, excluded from language stats
+*.fs   linguist-generated
+*.st   linguist-generated
+results/** linguist-generated
